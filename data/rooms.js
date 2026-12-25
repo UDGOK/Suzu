@@ -78,7 +78,8 @@ export const rooms = [
       ['What if I have several concerns?', 'Mention them at the beginning. You and your clinician can decide what to cover today and what deserves a separate conversation.'],
       ['How can I describe a look I want to keep?', 'Point out the features or expressions you value. It’s useful to say what you want to leave alone, too.']
     ],
-    care: 'skin-health'
+    care: 'skin-health',
+    otherCare: ['migraine']
   },
   {
     key: 'assessment',
@@ -105,7 +106,8 @@ export const rooms = [
       ['Is there a standard set of checks for every visit?', 'The proposed assessment depends on the reason for your visit and your conversation with the clinician. Ask which checks are optional.'],
       ['What if I already had a similar check elsewhere?', 'Mention the date and bring the result if it’s available. Ask whether it answers the question you’re discussing today.']
     ],
-    care: 'preventive-care'
+    care: 'preventive-care',
+    otherCare: ['migraine']
   },
   {
     key: 'scan',

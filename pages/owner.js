@@ -159,20 +159,22 @@ function Study({machine:m,data,choose,viewAssets}) {
 const sections=['Equipment','Files','Research']
 const topics=['Trade shows','References','Equipment groups','Source links']
 function Reader({data,logout,leaving}) {
-  const [tab,change]=useState(()=>data.assets && window.location.hash==='#assets'?3:0)
+  const [tab,change]=useState(()=>window.location.hash==='#migraine'?1:data.assets && window.location.hash==='#assets'?3:0)
   const [photos,setPhotos]=useState(()=>window.location.hash==='#photos')
   const returnTo=useRef(0)
   useEffect(()=>{
     const hash=()=>{
       setPhotos(window.location.hash==='#photos')
-      change(window.location.hash==='#assets' && data.assets?3:0)
+      const migraine=window.location.hash==='#migraine'
+      change(migraine?1:window.location.hash==='#assets' && data.assets?3:0)
+      search(migraine?'migraine':'');narrow('');byStatus('')
       show(false)
     }
     window.addEventListener('hashchange',hash)
     return ()=>window.removeEventListener('hashchange',hash)
   },[data.assets])
   const [topic,setTopic]=useState(0)
-  const [q,search]=useState('')
+  const [q,search]=useState(()=>window.location.hash==='#migraine'?'migraine':'')
   const [filter,narrow]=useState('')
   const [selection,select]=useState({id:data.machines[0]?.id})
   const body=useRef(null)

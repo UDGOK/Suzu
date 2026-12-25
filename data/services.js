@@ -54,6 +54,34 @@ export const services = [
     roomKeys: ['garden', 'consult', 'assessment']
   },
   {
+    slug: 'migraine',
+    name: 'Migraine care',
+    lead: 'What would you like to get back to doing on the days a headache gets in the way? That’s where our planned Tulsa visits begin.',
+    story: [
+      [
+        'Your headache history',
+        'Describe a recent attack, what you felt before it started and how long it lasted. Your clinician would review your medicines, check for warning signs and perform a neurological exam. You can also talk about sleep, neck or jaw pain and your menstrual cycle, if relevant.',
+        'Which parts of my history matter most?'
+      ],
+      [
+        'A plan in writing',
+        'Together, you’d choose a goal and discuss what to do during an attack, whether preventive treatment makes sense and when to seek urgent help. Your written plan would include any referrals and a date to check in.',
+        'What can I do if an attack starts at work?'
+      ],
+      [
+        'How are your days?',
+        'We’d plan to check in after four weeks. Compare your headache days, days you took medicine for an attack and days you missed activities. Discuss any side effects and what you’d like to change.',
+        'The pain is less intense, but I’m still missing family time. What can we change?'
+      ]
+    ],
+    faq: [
+      ['Can I ask for less light and sound?', 'Yes. We’re planning a quiet place to wait, adjustable lighting and optional rest after the visit. You could choose silence or soft music and ask for a break at any point.'],
+      ['Will I need a scan?', 'Migraine is usually diagnosed from your history and examination. Your clinician would explain when a specific test, imaging study or specialist visit might help and how it could change your care.'],
+      ['Can I book a visit?', 'The program is in development. Appointments are not yet available. Please continue care with your current clinician.']
+    ],
+    roomKeys: ['consult', 'assessment']
+  },
+  {
     slug: 'follow-up',
     name: 'Follow-up',
     lead: 'Return to the question you started with. What has changed, and what still deserves attention?',

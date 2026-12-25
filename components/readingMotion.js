@@ -27,6 +27,11 @@ export function movePod(svg,closed){
 }
 
 export function bindReading(root,effect){
+  // Quiet visits start silent even after a visitor played music elsewhere.
+  if(effect==='quiet'){
+    document.getElementById('suzu-garden-music')?.pause()
+    return
+  }
   const select=s=>root.querySelector(s)
   const all=s=>Array.from(root.querySelectorAll(s))
   const top=select('.rd-top'), cover=select('.rd-cover'), scene=select('.rd-view img')

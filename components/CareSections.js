@@ -12,11 +12,11 @@ const rooms = [
   ['Treatment', 'A private suite', 'A reclining chair, task lamp and pale oak cabinetry in a private skin care suite.'],
   [pod.photo, 'The imaging pod', pod.alt]
 ]
-const destinations = ['/care/skin-health/','/care/preventive-care/','/care/follow-up/']
 const care = [
-  ['Skin health', 'Tell your clinician what’s changed and what you’d like to address. If you choose to take photographs, you can look at them together at a later visit to see how your skin has changed.', 3],
-  ['Preventive care', 'Talk through your health history and priorities. Your clinician may suggest checking vital signs, taking body measurements or ordering selected lab work, and explain what each could tell you.', 1],
-  ['Follow-up', 'Compare your latest measurements or photos with earlier ones. Discuss what needs attention now and decide together when to check in again.', 2]
+  ['Skin health', 'Tell your clinician what’s changed and what you’d like to address. If you choose to take photographs, you can look at them together at a later visit to see how your skin has changed.', 3, 'skin-health'],
+  ['Preventive care', 'Talk through your health history and priorities. Your clinician may suggest checking vital signs, taking body measurements or ordering selected lab work, and explain what each could tell you.', 1, 'preventive-care'],
+  ['Migraine care', 'In a quiet room with lighting you can adjust, talk with a clinician about your headaches. Our planned program includes a written plan for managing attacks and a follow-up to see how daily life has changed.', 0, 'migraine'],
+  ['Follow-up', 'Compare your latest measurements or photos with earlier ones. Discuss what needs attention now and decide together when to check in again.', 2, 'follow-up']
 ]
 const questions = [
   ['Is Suzu open for appointments?', 'Suzu is in development in Tulsa, Oklahoma. We haven’t announced an opening date or street address yet. Appointments are not available.'],
@@ -38,13 +38,13 @@ function Care(){
       <p className="su-eyebrow">The care</p>
       <h2 id="care-title">What brings<br/>you <em>in?</em></h2>
       <div className="su-list">
-        {care.map(([name, text, photo], i) => <div className="su-option" key={name}>
+        {care.map(([name, text, photo, slug], i) => <div className="su-option" key={name}>
           <h3><button aria-expanded={active===i} aria-controls={'care-detail-'+i}
             onClick={()=>{setActive(active===i ? -1 : i); setImage(photo)}}>
             {name}<Plus aria-hidden="true"/>
           </button></h3>
           <div className="su-detail" id={'care-detail-'+i} aria-hidden={active!==i}>
-            <div><p>{text}</p><Link tabIndex={active===i?0:-1} className="su-read" href={destinations[i]}>Explore {name.toLowerCase()} <ArrowUpRight/></Link></div>
+            <div><p>{text}</p><Link tabIndex={active===i?0:-1} className="su-read" href={'/care/'+slug+'/'}>Explore {name.toLowerCase()} <ArrowUpRight/></Link></div>
           </div>
         </div>)}
       </div>

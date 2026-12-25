@@ -1,6 +1,7 @@
-import {motionPreference} from './MotionPreference'
+import {applyTourLighting} from './tourLighting'
+import {MotionToggle,motionPreference} from './MotionPreference'
 import React,{useEffect,useRef,useState} from 'react'
-import {ChevronsLeftRight,ChevronsRightLeft,Play,Pause,RotateCcw,ArrowUp,ArrowDown,ArrowLeft,ArrowRight,Box,Footprints,Images,Map as PlanIcon,Maximize2,Minimize2,RotateCw} from 'lucide-react'
+import {ChevronsLeftRight,ChevronsRightLeft,Play,Pause,RotateCcw,ArrowUp,ArrowDown,ArrowLeft,ArrowRight,Box,Footprints,Images,Map as PlanIcon,Maximize2,Minimize2,RotateCw,ChevronLeft,ChevronRight,Film} from 'lucide-react'
 import {MusicToggle} from './Ambience'
 import {canWalk,inDoorway,nearImaging,roomViews,duration as DURATION} from '../data/virtual_nav.mjs'
 
@@ -13,12 +14,20 @@ const destinations={
  private:['B',55,38.1],recovery:['C',74,34.6]
 }
 const stops=roomViews.map(([image,name,eye,focus,lens])=>({image,name,eye,focus,lens,pin:destinations[image]}))
-const order=Object.keys(destinations).map(key=>stops.findIndex(stop=>stop.image===key))
+// Twelve shots with a half-second dissolve, including both states of Suite 02.
+const order=['reception','garden','consult','corridor','assessment','exam','scan','skin','energy','treatment','private','recovery']
+ .map(key=>stops.findIndex(stop=>stop.image===key))
 const podView=i=>['scan','exam'].includes(stops[i].image)
 const locations=order.filter(i=>stops[i].image!=='exam')
-const still=(i,closed=stops[i].image==='exam')=>podView(i)
- ? '/suzu/pod/'+(closed?'closed':'open')+'.webp'
- : '/suzu/virtual/'+stops[i].image+'.jpg?v='+revision
+const still=i=>'/suzu/cinema/'+stops[i].image+'.webp'
+const filmDuration=54.5
+const shot=t=>order[Math.min(11,Math.max(0,Math.floor((t-.25)/4.5)))]
+const startOf=i=>stops[i].image==='exam'?26.96:stops[i].image==='scan'?31:order.indexOf(i)*4.5+.5
+const details={
+ reception:'reception',garden:'garden-lounge',consult:'consultation',assessment:'assessment',
+ exam:'body-imaging',scan:'body-imaging',skin:'skin-imaging',corridor:'gallery',energy:'treatment-suite',treatment:'treatment-suite'
+}
+const centers={reception:'17%',energy:'28%',treatment:'37%',consult:'43%',corridor:'46%'}
 const marker=i=>stops[i].pin[0]
 function FloorPlan({active,onChoose,viewRef,showLocation}){
  if(stops[active]?.image==='exam')active=stops.findIndex(stop=>stop.image==='scan')
@@ -36,7 +45,7 @@ function FloorPlan({active,onChoose,viewRef,showLocation}){
   </div>
  </div>
 }
-const modes=[['photo','Gallery',Images],['tour','Guided tour',Play],['walk','Free walk',Footprints],['orbit','Cutaway',Box]]
+const modes=[['film','Guided tour',Film],['walk','Free walk',Footprints],['orbit','Cutaway',Box],['photo','Gallery',Images]]
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0')
 // Meshopt stores quantized attributes; dequantize before applying world matrices to static batches.
 function floatGeometry(src,THREE){
@@ -76,10 +85,12 @@ function batchStatic(root,THREE,mergeGeometries){
   for(const g of new Set(sources))if(!retained.has(g))g.dispose()
 }
 function frameLens(camera,lens,room){
- // Preserve the Blender frame at 16:10, with a wider vertical view on a phone.
- camera.fov=2*Math.atan(18/(lens*Math.max(1.06,Math.min(camera.aspect,1.68))))*180/Math.PI
- // Frame the entire threshold and both leaves at the entry stop.
- if(room==='scan'||room==='exam')camera.fov=Math.min(105,Math.max(90,2*Math.atan(.79/camera.aspect)*180/Math.PI))
+ // Bound horizontal angle on wide screens so the edges stay rectilinear.
+ const portrait=camera.aspect<1
+ const pod=room==='scan'||room==='exam'
+ const horizontal=pod?108:Math.min(94,Math.max(79,2*Math.atan(18/lens)*180/Math.PI))
+ const vertical=2*Math.atan(Math.tan(horizontal*Math.PI/360)/camera.aspect)*180/Math.PI
+ camera.fov=Math.min(pod?89:82,Math.max(pod?73:portrait?71:47,vertical))
  camera.updateProjectionMatrix()
 }
 function makeCameraAt(camera,s){
@@ -101,21 +112,45 @@ function release(root){
  })
 }
 export default function VirtualWalkthrough(){
- const viewRef=useRef(null),host=useRef(null),api=useRef(null),state=useRef({t:0,i:1,mode:'photo',play:false,closed:false})
- const [ready,status]=useState('idle'),[mode,setMode]=useState('photo'),[playing,setPlaying]=useState(false)
- const [time,setTime]=useState(0),[selected,setSelected]=useState(1),[progress,setProgress]=useState(0)
- const [mapOpen,setMapOpen]=useState(false)
- const [closed,setClosed]=useState(false),[inSuite,setInSuite]=useState(false)
- function setDoors(value){
-  state.current.closed=value;setClosed(value)
+ const viewRef=useRef(null),host=useRef(null),api=useRef(null),movie=useRef(null),strip=useRef(null)
+ const state=useRef({t:0,i:0,mode:'film',play:false,closed:false})
+ const [ready,status]=useState('idle'),[mode,setMode]=useState('film'),[playing,setPlaying]=useState(false)
+ const [time,setTime]=useState(0),[selected,setSelected]=useState(0),[progress,setProgress]=useState(0)
+ const [mapOpen,setMapOpen]=useState(false),[closed,setClosed]=useState(false),[inSuite,setInSuite]=useState(false)
+ const [large,enlarge]=useState(false),[notice,warn]=useState(''),[attempt,reload]=useState(0)
+ const [filmTime,record]=useState(0),[filmError,report]=useState(false)
+ const [waiting,buffer]=useState(false),[opened,openFilm]=useState(false),[quiet,reduceMotion]=useState(false)
+ const film=mode==='film'
+ const live=['tour','orbit','walk'].includes(mode)&&ready==='ready'
+ const slides=mode==='slides'
+ const activeRoom=film?shot(filmTime):slides?order[Math.min(order.length-1,Math.floor(time*order.length/DURATION))]:selected
+ const current=stops[activeRoom]
+ const timeline=film?filmTime:time
+ const duration=film?filmDuration:DURATION
+ function play(value){
+  const s=state.current
+  if(s.mode==='film'){
+   const video=movie.current
+   if(value&&video){
+    if(!video.hasAttribute('src')){video.src='/suzu/cinema/visit.mp4'}
+    if(video.ended||video.currentTime>=filmDuration-.04)video.currentTime=0
+    openFilm(true)
+    video.play().catch(e=>{
+     if(e.name==='AbortError'||s.mode!=='film')return
+     if(video.error)report(true)
+     s.play=false;setPlaying(false);buffer(false)
+    })
+   }else video?.pause()
+  }
+  s.play=value;setPlaying(value)
  }
+ function setDoors(value){state.current.closed=value;setClosed(value)}
  function toggleDoors(){
   const s=state.current
   if(s.mode==='walk'&&!s.closed&&api.current?.atDoor()){
-   warn('Step clear of the doorway before closing the doors.')
-   return
+   warn('Step clear of the doorway before closing the doors.');return
   }
-  if(s.mode==='tour'||s.mode==='slides'||s.mode==='light')play(false)
+  if(s.mode==='tour'||s.mode==='slides')play(false)
   warn('')
   const next=!s.closed
   setDoors(next)
@@ -124,62 +159,110 @@ export default function VirtualWalkthrough(){
    setSelected(s.i)
   }
  }
- useEffect(()=>{if(mapOpen)api.current?.refresh()},[mapOpen])
- const [large,enlarge]=useState(false),[notice,warn]=useState(''),[attempt,reload]=useState(0)
- const live=['tour','orbit','walk'].includes(mode)&&ready==='ready'
- const slides=mode==='slides'||mode==='light'||(mode==='tour'&&ready==='failed')
- function play(value){state.current.play=value;setPlaying(value)}
- function switchTo(value,full=false,target){
-  if(value==='tour'&&state.current.software&&!full)value='light'
-  if(value==='tour')state.current.force=full
-  if(value==='walk'&&slides)state.current.i=target??(podView(activeRoom)?stops.findIndex(stop=>stop.image===(state.current.closed?'exam':'scan')):activeRoom)
-  if(value==='tour'||value==='light'||value==='slides')setDoors(false)
-  else if(value!==state.current.mode)setDoors(stops[state.current.i].image==='exam')
-  state.current.mode=value;setMode(value);warn('')
-  if(['tour','walk','orbit'].includes(value)&&(ready==='idle'||(ready==='failed'&&value!=='tour'))){status('loading');setProgress(0);reload(n=>n+1)}
-  if((value==='tour'||value==='slides'||value==='light')&&state.current.t>=DURATION)seek(0)
-  if(value==='walk'){setSelected(state.current.i);api.current?.jump(state.current.i)}
-  play(value==='tour'||value==='slides'||value==='light')
+ function positionFilm(v){
+  const point=Math.min(filmDuration,Math.max(0,v))
+  if(movie.current){
+   if(!movie.current.hasAttribute('src')){movie.current.src='/suzu/cinema/visit.mp4'}
+   movie.current.currentTime=point
+  }
+  openFilm(true);record(point)
+ }
+ function seek(v){
+  if(state.current.mode==='film')return positionFilm(v)
+  state.current.t=v;api.current?.seek(v);setTime(v)
+ }
+ function switchTo(value,target=activeRoom,run=true){
+  const s=state.current
+  play(false);setMapOpen(false);warn('');buffer(false)
+  if(value==='film'&&filmError)value='slides'
+  if(s.mode!==value && (value==='slides'||value==='tour')){s.t=0;setTime(0)}
+  s.i=target;setSelected(target)
+  if(value==='tour'||value==='slides')setDoors(false)
+  else if(value!==s.mode||value==='walk'||value==='photo')setDoors(stops[target].image==='exam')
+  s.mode=value;setMode(value)
+  if(['tour','walk','orbit'].includes(value)&&(ready==='idle'||ready==='failed')){
+   status('loading');setProgress(0);reload(n=>n+1)
+  }
+  if(value==='walk')api.current?.jump(target)
+  if(value==='film'&&target!==shot(filmTime))positionFilm(startOf(target))
+  else if(value==='film'&&!opened)positionFilm(0)
+  if(value==='tour'||value==='slides'||value==='film')play(run)
  }
  function focusView(){
-  if(large)return
   requestAnimationFrame(()=>{
    const stage=host.current?.closest('.szt-stage')
    if(!stage)return
+   const shell=stage.closest('.szt-shell')
+   if(shell.classList.contains('szt-large')){shell.scrollTop=0;return}
    const head=document.querySelector('.site-head')?.getBoundingClientRect().height||0
-   const rect=stage.getBoundingClientRect()
-   if(rect.top<head || rect.bottom>innerHeight){
-    const bar=stage.closest('.szt-shell')?.querySelector('.szt-bar')?.offsetHeight||0
-    const room=Math.min(bar+6,Math.max(0,innerHeight-head-rect.height-62))
-    window.scrollBy({top:rect.top-head-room,behavior:motionPreference().matches?'instant':'smooth'})
+   const rect=shell.querySelector('.szt-bar').getBoundingClientRect()
+   const bottom=stage.getBoundingClientRect().bottom
+   if(rect.top<head || bottom+64>innerHeight){
+    window.scrollTo({top:window.scrollY+rect.top-head,behavior:motionPreference().matches?'instant':'smooth'})
    }
   })
  }
- function enterRoom(i){
-  state.current.i=i;setSelected(i);warn('');setDoors(stops[i].image==='exam')
-  switchTo('walk',false,i)
+ function enterRoom(i){switchTo('walk',i);focusView()}
+ function choose(i){
+  setMapOpen(false)
+  if(film&&!filmError){
+   play(false);positionFilm(startOf(i))
+  }else switchTo((mode==='photo'||slides||film)?'photo':'walk',i)
   focusView()
  }
- function choose(i){
-  state.current.i=i;setSelected(i);warn('');setDoors(stops[i].image==='exam')
-  if(slides){state.current.mode='photo';setMode('photo');play(false)}
-  else if(mode==='tour'||mode==='orbit')switchTo('walk')
-  api.current?.jump(i)
- }
- function seek(v){state.current.t=v;api.current?.seek(v);setTime(v)}
+ function advance(step){choose(order[(order.indexOf(activeRoom)+step+order.length)%order.length])}
  useEffect(()=>{
-  // Resolve once after hydration. The mode ref also guards Strict Mode's effect replay.
-  if(state.current.mode!=='photo')return
+  const pref=motionPreference()
+  const sync=()=>{
+   reduceMotion(pref.matches)
+   if(pref.matches){
+    play(false)
+    if(state.current.mode==='film')switchTo('photo',shot(movie.current?.currentTime||0))
+   }
+  }
+  sync()
+  const pause=()=>{if(document.hidden)play(false)}
+  pref.addEventListener('change',sync)
+  document.addEventListener('visibilitychange',pause)
   const search=new URLSearchParams(window.location.search)
-  if(search.get('view')==='plan')setMapOpen(true)
-  if(search.get('view')==='guided'){switchTo('tour');focusView();return}
-  if(search.get('view')==='cutaway'){switchTo('orbit');return}
-  const room=search.get('room')
-  const i=stops.findIndex(stop=>stop.image===room)
-  if(i<0)return
-  choose(i)
-  switchTo('walk');focusView()
+  const view=search.get('view')
+  const i=stops.findIndex(stop=>stop.image===search.get('room'))
+  if(view==='plan')setMapOpen(true)
+  else if(view==='guided'&&!pref.matches){switchTo('film');focusView()}
+  else if(view==='cutaway')switchTo('orbit')
+  else if(i>=0)enterRoom(i)
+  else if(!pref.matches&&state.current.mode==='film'){
+   // A silent preview travels just through the entrance. The full film is opt-in.
+   const v=movie.current
+   if(!v.hasAttribute('src')){v.src='/suzu/cinema/visit.mp4'}
+   v.play().catch(()=>{})
+  }
+  return ()=>{
+   pref.removeEventListener('change',sync)
+   document.removeEventListener('visibilitychange',pause)
+  }
  },[])
+ useEffect(()=>{if(mapOpen)api.current?.refresh()},[mapOpen])
+ useEffect(()=>{
+  const rail=strip.current
+  const item=rail?.querySelector('[aria-pressed=true]')
+  if(!item||rail.scrollWidth<=rail.clientWidth)return
+  const r=item.getBoundingClientRect(),b=rail.getBoundingClientRect()
+  if(r.left<b.left||r.right>b.right)rail.scrollBy({left:r.left-b.left+(r.width-b.width)/2,behavior:quiet?'instant':'smooth'})
+ },[activeRoom,mode,quiet])
+ function filmFrame(e){
+  if(state.current.mode!=='film')return
+  const v=e.currentTarget
+  if(!opened){
+   if(v.currentTime>3.85)v.pause()
+   return
+  }
+  record(v.currentTime)
+ }
+ function begin(){
+  if(!opened)positionFilm(0)
+  play(true);focusView()
+ }
  useEffect(()=>{
   if(!slides||!playing)return
   let prev=performance.now()
@@ -203,15 +286,16 @@ export default function VirtualWalkthrough(){
  useEffect(()=>{
   if(!attempt)return
   const node=host.current
+  let disposeLighting=()=>{}
   let dead=false,renderer,control,observer,frame,env,root,drag,dirty=true,unbind=()=>{}
   function cleanup(){
    dead=true;cancelAnimationFrame(frame);observer?.disconnect();control?.dispose();unbind()
-   release(root);env?.dispose();renderer?.dispose();renderer?.domElement.remove();api.current=null
+   disposeLighting();release(root);env?.dispose();renderer?.dispose();renderer?.domElement.remove();api.current=null
   }
   function failed(){
    if(dead)return
    cleanup()
-   if(!['tour','slides'].includes(state.current.mode)){play(false);setMode('photo');state.current.mode='photo'}
+   if(['tour','walk','orbit'].includes(state.current.mode)){play(false);setMode('photo');state.current.mode='photo'}
    status('failed')
   }
   async function boot(){
@@ -223,9 +307,6 @@ export default function VirtualWalkthrough(){
    let canvas=document.createElement('canvas')
    let gl=canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance',failIfMajorPerformanceCaveat:true})
    const slowContext=!gl
-   if(slowContext&&!s.force&&s.mode==='tour'){
-    s.software=true;s.mode='light';setMode('light');status('idle');return
-   }
    if(!gl){
     canvas=document.createElement('canvas')
     gl=canvas.getContext('webgl2',{antialias:false})
@@ -234,13 +315,6 @@ export default function VirtualWalkthrough(){
    const info=gl.getExtension('WEBGL_debug_renderer_info')
    const software=slowContext||!!info&&/SwiftShader|llvmpipe|softpipe|Software Rasterizer|Basic Render Driver/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
    s.software=software
-   if(software&&s.mode==='tour'&&!s.force){
-    // Guided playback can start immediately on CPU-only WebGL. Free walk
-    // and cutaway still load the full scene on request.
-    gl.getExtension('WEBGL_lose_context')?.loseContext()
-    s.mode='light';setMode('light');status('idle')
-    return
-   }
    if(software&&gl.getContextAttributes()?.antialias){
     const plain=document.createElement('canvas'),cpu=plain.getContext('webgl2',{antialias:false})
     if(cpu){gl.getExtension('WEBGL_lose_context')?.loseContext();canvas=plain;gl=cpu}
@@ -284,6 +358,7 @@ export default function VirtualWalkthrough(){
       const {color,map,normalMap,normalScale,emissive,emissiveIntensity,side,transparent,opacity,alphaTest,depthWrite,vertexColors}=m
       simple.set(m,new THREE.MeshLambertMaterial({color,map,normalMap,normalScale,emissive,emissiveIntensity,side,transparent,opacity,alphaTest,depthWrite,vertexColors}))
      }
+     simple.get(m).name=m.name
      o.material=simple.get(m)
 
     })
@@ -300,6 +375,9 @@ export default function VirtualWalkthrough(){
    const reduce=motionPreference()
    let aperture=s.closed?0:1
    root.traverse(o=>{if(o.userData.travel!=null)leaves.push(o)})
+   const lighting=await applyTourLighting({THREE,root,scene,renderer,software,skylight,fill})
+   if(dead){lighting.dispose();return}
+   disposeLighting=lighting.dispose
    batchStatic(root,THREE,mergeGeometries);scene.add(root)
 
    root.traverse(o=>{if(isCover(o))roof.push(o)})
@@ -311,7 +389,7 @@ export default function VirtualWalkthrough(){
    const resize=()=>{
     const w=node.clientWidth,h=node.clientHeight
     if(!w||!h||dead)return
-    const maxSide=software?(s.play?590:990):(s.play?1240:1900)
+    const maxSide=software?(s.play?790:1250):(s.play?1480:2120)
     const scale=Math.min(window.devicePixelRatio||1,maxSide/Math.max(w,h))
     renderer.setSize(Math.round(w*scale),Math.round(h*scale),false)
     const first=!orbit.userData.framed
@@ -326,24 +404,26 @@ export default function VirtualWalkthrough(){
    const actions=result.animations.map(clip=>{const a=mixer.clipAction(clip);a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;return a})
    const seek=t=>{for(const a of actions)a.reset().play();mixer.setTime(t);dirty=true}
    const up=new THREE.Vector3(0,1,0)
+   const destination=walk.position.clone()
+   let rotationLeft=0
    function move(d){
     const dir=new THREE.Vector3()
     walk.getWorldDirection(dir);dir.y=0;dir.normalize()
     if(d==='left'||d==='right')dir.cross(up)
-    const pos=walk.position.clone().addScaledVector(dir,FT*(d==='back'||d==='left'?-.7:.7))
+    const pos=destination.clone().addScaledVector(dir,FT*(d==='back'||d==='left'?-.65:.65))
     if(canWalk(pos.x,pos.z,.46,s.closed||aperture<1)){
-     walk.position.copy(pos);setInSuite(nearImaging(pos.x,pos.z));warn('');dirty=true
+     destination.copy(pos);warn('');dirty=true
     }else if(inDoorway(pos.x,pos.z)&&s.closed)warn('Open the privacy doors to pass through.')
     else warn('Turn toward a doorway or choose another room.')
    }
-   const turn=angle=>{walk.rotateOnWorldAxis(up,angle);dirty=true}
+   const turn=angle=>{rotationLeft+=angle;dirty=true}
    const jump=i=>{
-    makeCameraAt(walk,stops[i])
+    makeCameraAt(walk,stops[i]);destination.copy(walk.position);rotationLeft=0
     setInSuite(nearImaging(walk.position.x,walk.position.z))
     dirty=true
    }
    jump(s.i);seek(s.t)
-   api.current={move,turn,jump,seek,reset,atDoor:()=>inDoorway(walk.position.x,walk.position.z),refresh:()=>requestAnimationFrame(()=>{dirty=true})}
+   api.current={move,turn,jump,seek,reset,atDoor:()=>inDoorway(walk.position.x,walk.position.z)||inDoorway(destination.x,destination.z),refresh:()=>requestAnimationFrame(()=>{dirty=true})}
    const keys=e=>{
     if(s.mode!=='walk'||e.metaKey||e.altKey||e.ctrlKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return
     if(e.key.toLowerCase()==='p'&&nearImaging(walk.position.x,walk.position.z)){
@@ -356,7 +436,7 @@ export default function VirtualWalkthrough(){
    const stop=()=>{drag=null}
    const pan=e=>{
     if(!drag||s.mode!=='walk')return
-    turn((drag[0]-e.clientX)*.004)
+    walk.rotateOnWorldAxis(up,(drag[0]-e.clientX)*.004);dirty=true
     const pitch=Math.asin(walk.getWorldDirection(new THREE.Vector3()).y)
     walk.rotateX(THREE.MathUtils.clamp((drag[1]-e.clientY)*.003,-1.28-pitch,1.28-pitch))
     drag=[e.clientX,e.clientY]
@@ -371,7 +451,7 @@ export default function VirtualWalkthrough(){
    }
    let prev='',running=false,previous=performance.now(),shown=0
    const pos=new THREE.Vector3(),facing=new THREE.Vector3()
-   let lastGuidedFrame=0,misses=0
+
    function draw(now){
     if(dead)return
     const delta=Math.min(.5,(now-previous)/1000);previous=now
@@ -382,22 +462,23 @@ export default function VirtualWalkthrough(){
      if(prev==='walk')seek(4)
     }
     if(running!==s.play){running=s.play;resize()}
+    if(!['walk','orbit','tour'].includes(s.mode)){frame=requestAnimationFrame(draw);return}
     if(s.play&&s.mode==='tour'&&!document.hidden){
-     // A masked renderer name can hide CPU fallback. Test actual delivery
-     // between completed views and preserve the full route when requested.
-     if(lastGuidedFrame&&!s.force&&now-lastGuidedFrame>650){
-      if(++misses>=2){
-       s.software=true;s.mode='light';setMode('light')
-       lastGuidedFrame=0;misses=0
-       frame=requestAnimationFrame(draw);return
-      }
-      lastGuidedFrame=0
-     }
-     mixer.update(delta);s.t=Math.min(DURATION,s.t+delta);dirty=true
+     // Slow the steepest turns in the embedded Blender path.
+     const speed=.87-.64*Math.exp(-(((s.t-31.2)/.65)**2))
+     const advance=Math.min(delta,.1)*speed
+     mixer.update(advance);s.t=Math.min(DURATION,s.t+advance);dirty=true
      if(now-shown>100||s.t===DURATION){shown=now;setTime(s.t)}
      if(s.t===DURATION)play(false)
     }
-    else{lastGuidedFrame=0;misses=0}
+    if(s.mode==='walk'&&(rotationLeft||!walk.position.equals(destination))){
+     const portion=reduce.matches?1:1-Math.exp(-Math.min(delta,.16)*15)
+     const angle=Math.abs(rotationLeft)<.001?rotationLeft:rotationLeft*portion
+     walk.rotateOnWorldAxis(up,angle);rotationLeft-=angle
+     walk.position.lerp(destination,portion)
+     if(walk.position.distanceToSquared(destination)<.000001)walk.position.copy(destination)
+     setInSuite(nearImaging(walk.position.x,walk.position.z));dirty=true
+    }
     if(control.enabled)control.update()
     const target=s.closed?0:1
     if(aperture!==target){
@@ -420,14 +501,8 @@ export default function VirtualWalkthrough(){
       dot.style.top=Math.max(0,Math.min(99,pos.z/FT*2.5))+'%'
       dot.style.rotate=(Math.atan2(facing.x,-facing.z)*180/Math.PI)+'deg'
      }
-     fill.position.set(pos.x,2.63,pos.z+.33)
-     fill.intensity=control.enabled?0:software?2.15:2.95
-     skylight.intensity=control.enabled?2.3:14
+     lighting.frame(control.enabled)
      scene.background.set(control.enabled?'#e9e2d4':'#dbceb7')
-     if(s.mode==='tour'&&s.play){
-      if(lastGuidedFrame&&now-lastGuidedFrame<200)misses=0
-      lastGuidedFrame=now
-     }
      renderer.render(scene,active);dirty=false
      if(software){pending=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush()}
     }
@@ -441,56 +516,84 @@ export default function VirtualWalkthrough(){
   boot().catch(failed)
   return()=>{if(!dead)cleanup()}
  },[attempt])
- const activeRoom=slides?order[Math.min(order.length-1,Math.floor(time*order.length/DURATION))]:selected
  useEffect(()=>{
   if(slides)setDoors(stops[activeRoom].image==='exam')
  },[slides,activeRoom])
- const cover=still(activeRoom,closed)
- const current=stops[activeRoom]
- const imaging=mode==='tour'&&!slides?time>32&&time<38.5:mode==='walk'&&live?inSuite:mode!=='orbit'&&podView(activeRoom)
- return <section className="sz-tour">
-  <div className="szt-intro"><h1>Inside <em>Suzu</em></h1><p>Explore six suites around the indoor garden. Start with the <a href="/visit/body-imaging/">body imaging concept</a> or take the guided tour.</p></div>
+ const imaging=mode==='tour'?time>32&&time<38.5:mode==='walk'&&live?inSuite:mode!=='orbit'&&podView(activeRoom)
+ const showingVideo=film&&!filmError
+ const showClock=(showingVideo&&opened)||slides||(live&&mode==='tour')
+ const nextUrl=details[current.image]
+ const slide=i=>{switchTo('slides',i);seek(order.indexOf(i)*DURATION/order.length)}
+ const openPlan=()=>{
+  if(!mapOpen)play(false)
+  setMapOpen(!mapOpen);focusView()
+ }
+ return <section className="sz-tour" aria-label="Inside Suzu">
   <div className={'szt-shell'+(large?' szt-large':'')}>
    <div className="szt-bar">
-    <div className="szt-options">{modes.map(([id,text,Icon])=><button type="button" key={id} aria-pressed={mode===id||(id==='tour'&&mode==='light')||(id==='photo'&&mode==='slides')} onClick={()=>{switchTo(id);focusView()}}><Icon/>{text}</button>)}</div>
-    <MusicToggle/>
-    <button className="szt-map-toggle" type="button" aria-expanded={mapOpen} aria-pressed={mapOpen} onClick={()=>setMapOpen(v=>!v)}><PlanIcon/>Plan</button>
+    <div className="szt-options">{modes.map(([id,text,Icon])=><button type="button" key={id}
+     aria-pressed={mode===id||(id==='film'&&mode==='tour')||(id==='photo'&&slides)}
+     onClick={()=>{if(id==='film'&&film&&!filmError)begin();else{switchTo(id);focusView()}}}><Icon/>{text}</button>)}</div>
+    <MotionToggle/><MusicToggle/>
+    <button className="szt-map-toggle" type="button" aria-expanded={mapOpen} aria-pressed={mapOpen} onClick={openPlan}><PlanIcon/>Plan</button>
     <button type="button" aria-label={large?'Exit full view':'Expand tour'} aria-pressed={large} onClick={()=>enlarge(!large)}>{large?<Minimize2/>:<Maximize2/>}</button>
    </div>
-   {mapOpen&&<FloorPlan active={slides?activeRoom:mode==='walk'||mode==='photo'?selected:-1} onChoose={enterRoom} viewRef={viewRef} showLocation={live&&(mode==='tour'||mode==='walk')}/>}
-   <div className="szt-stage">
+   {mapOpen&&<FloorPlan active={mode==='orbit'||mode==='tour'?-1:activeRoom} onChoose={enterRoom} viewRef={viewRef} showLocation={live&&(mode==='tour'||mode==='walk')}/>}
+   <div className="szt-stage" data-mode={mode} data-room={current.image} style={{'--focus':centers[current.image]||'50%'}}>
     <div ref={host} className="szt-canvas" style={{visibility:live?'visible':'hidden'}}/>
-    {!live&&<div className={'szt-poster'+(slides?' szt-film':'')} data-playing={playing} style={{'--backdrop':'url('+cover+')'}}><img key={cover} src={cover} alt={podView(activeRoom)?(closed?'The two curved opal panels meet at the center of Suite 02.':'Open privacy doors reveal two ivory arches beneath a round light in Suite 02.'):current.name+' rendering'}/>
+    <video ref={movie} className="szt-movie" hidden={!showingVideo} muted playsInline
+      style={{transition:playing&&!quiet?'object-position .55s ease-in-out':'none'}}
+      preload="auto" poster={still(0)}
+      disablePictureInPicture aria-label="Film of the proposed Suzu clinic"
+      onTimeUpdate={filmFrame} onWaiting={()=>buffer(true)} onPlaying={()=>buffer(false)} onSeeked={()=>buffer(false)}
+      onEnded={()=>{play(false);record(filmDuration)}}
+      onError={()=>{report(true);if(state.current.mode==='film')switchTo('photo',shot(filmTime))}}/>
+    {!live&&<div className="szt-poster">
+     {!showingVideo&&<img key={current.image} src={still(activeRoom)} alt={current.name+' concept'}/>}
      <div className="szt-caption">
-     {slides?<span>{current.name}</span>:mode==='photo'?<><span>{current.name}</span><button type="button" onClick={()=>switchTo('tour')}><Play/> {time>0&&time<DURATION?'Resume guided tour':ready==='failed'?'Play room views':'Start 3D tour'}<small>{clock(DURATION)}</small></button></>:<span role="status">{mode==='walk'?current.name+' · ':''}{progress===100?'Preparing the rooms…':'Loading 3D'+(progress?' · '+progress+'%':'…')}</span>}
+      <div className="szt-name">
+       <small>{showingVideo&&!opened?'Tulsa, Oklahoma':(order.indexOf(activeRoom)+1).toString().padStart(2,'0')+'　/　12'}</small>
+       {showingVideo&&!opened?<h1>Inside <em>Suzu</em></h1>:<h2 key={current.image}>{current.name}</h2>}
+      </div>
+      {showingVideo&&!opened?<button type="button" onClick={begin}><Play/>Start guided tour<small>{clock(filmDuration)}</small></button>:
+       mode==='photo'||showingVideo||slides?<button type="button" onClick={()=>enterRoom(activeRoom)}><Footprints/>Walk here in 3D</button>:
+       <span role="status">{progress===100?'Preparing the rooms…':'Loading 3D'+(progress?' · '+progress+'%':'…')}</span>}
      </div>
+     {(film||mode==='photo')&&<div className="szt-arrows">
+      <button type="button" aria-label="Previous room" onClick={()=>advance(-1)}><ChevronLeft/></button>
+      <button type="button" aria-label="Next room" onClick={()=>advance(1)}><ChevronRight/></button>
+     </div>}
+     {showingVideo&&waiting&&opened&&playing&&<span role="status" className="szt-wait">Loading film…</span>}
     </div>}
-    {imaging&&<button className="szt-door" type="button" onClick={toggleDoors}
-      aria-keyshortcuts={live&&mode==='walk'?'P':undefined}
-      title={live&&mode==='walk'?'Press P to move the doors':undefined}>
-     {closed?<ChevronsLeftRight/>:<ChevronsRightLeft/>}
-     {closed?'Open privacy doors':'Close privacy doors'}
+    {imaging&&(!film||!playing)&&<button className="szt-door" type="button"
+      onClick={()=>{if(film){const toClose=movie.current.currentTime>29.25;positionFilm(toClose?26.96:31.28)}else if(slides)switchTo('photo',stops.findIndex(s=>s.image===(closed?'scan':'exam')));else toggleDoors()}}
+      aria-keyshortcuts={live&&mode==='walk'?'P':undefined}>
+     {(film?filmTime<29.25:closed)?<><ChevronsLeftRight/>Open privacy doors</>:<><ChevronsRightLeft/>Close privacy doors</>}
     </button>}
    </div>
-   {ready==='failed'&&<p role="status" className="szt-fallback">3D is unavailable. You can still play a slideshow of all {stops.length} views. Choose Free walk to retry 3D.</p>}
-   {(live||slides)&&<div className="szt-controls">
-    {(mode==='tour'||slides)&&<><button className="szt-play" type="button" onClick={()=>{if(time>=DURATION)seek(0);play(!playing)}}>{playing?<Pause/>:<Play/>}{playing?'Pause':'Play'}</button><button type="button" aria-label="Restart from entrance" onClick={()=>{seek(0);play(true)}}><RotateCcw/></button><input aria-label="Guided tour position" type="range" min="0" max={DURATION} step=".1" value={time} onChange={e=>{play(false);seek(+e.target.value)}}/><span>{clock(time)} / {clock(DURATION)}</span></>}
+   {ready==='failed'&&<p role="status" className="szt-fallback">This browser couldn’t open 3D. Try Free walk again or explore the film and gallery.</p>}
+   {filmError&&!live&&<p role="status" className="szt-fallback">The film couldn’t load. All twelve room views are available below.</p>}
+   {(live||showClock)&&<div className="szt-controls">
+    {showClock&&<><button className="szt-play" type="button" onClick={()=>{if(timeline>=duration)seek(0);play(!playing)}}>{playing?<Pause/>:<Play/>}{playing?'Pause':'Play'}</button>
+      <button type="button" aria-label="Restart from entrance" onClick={()=>{seek(0);play(true)}}><RotateCcw/></button>
+      <input aria-label="Guided tour position" type="range" min="0" max={duration} step=".05" value={timeline} onChange={e=>{play(false);seek(+e.target.value)}}/>
+      <span>{clock(timeline)} / {clock(duration)}</span></>}
     {mode==='orbit'&&<><button type="button" onClick={()=>api.current?.reset()}><RotateCcw/>Reset view</button><span>Drag to rotate. Pinch or scroll to zoom.</span></>}
     {mode==='walk'&&<><div className="szt-steps">
      <button type="button" aria-label="Turn left" onClick={()=>api.current?.turn(Math.PI/8)}><RotateCcw/></button>
      {[['left',ArrowLeft],['forward',ArrowUp],['back',ArrowDown],['right',ArrowRight]].map(([d,I])=><button key={d} type="button" aria-label={'Move '+d} onClick={()=>api.current?.move(d)}><I/></button>)}
      <button type="button" aria-label="Turn right" onClick={()=>api.current?.turn(-Math.PI/8)}><RotateCw/></button></div>
-     <span role="status">{notice||(imaging?'Drag to look around. Use the arrow keys to move and P for the doors.':'Drag to look around. Use the controls or arrow keys to move.')}</span></>}
+     <span role="status">{notice||(imaging?'Drag to look around. Press P or tap above to move the doors.':'Drag to look around. Use the controls or arrow keys to move.')}</span></>}
    </div>}
-   {mode==='light'&&<div className="szt-light szt-options-lite">
-    <span>Lightweight tour for this device</span>
-    <button onClick={()=>switchTo('walk')}><Footprints/>Step inside this room</button>
-    <button onClick={()=>switchTo('tour',true)}><Box/>Load full 3D tour</button>
-   </div>}
-   {mode==='photo'&&ready!=='failed'&&<div className="szt-light"><button type="button" onClick={()=>{seek(0);switchTo('slides')}}><Play size={14}/>Play the room slideshow</button></div>}
-   {imaging&&<div className="szt-suite"><div><b>Suite 02　/　Design concept</b><p>Two curved panels slide around the imaging area. A circular light sits above the paired arches.</p></div><a href="/visit/body-imaging/">Explore the visit ↗</a></div>}
-   <div className="szt-rooms" aria-label="Room views">{order.map(i=><button type="button" key={stops[i].image} aria-pressed={slides?i===activeRoom:i===selected&&['walk','photo'].includes(mode)} onClick={()=>{choose(i);focusView()}}><img src={still(i)} alt=""/><span><small aria-hidden="true">{marker(i)} </small>{stops[i].name}</span></button>)}</div>
+   <div ref={strip} className="szt-rooms" aria-label="Room views">{order.map(i=><button type="button" key={stops[i].image}
+    aria-pressed={i===activeRoom&&mode!=='orbit'&&mode!=='tour'} onClick={()=>choose(i)}><img src={still(i)} alt=""/><span><small aria-hidden="true">{marker(i)} </small>{stops[i].name}</span></button>)}</div>
+   <div className="szt-more">
+    {mode==='photo'&&<button type="button" onClick={()=>{slide(activeRoom);focusView()}}><Play/>Room slideshow</button>}
+    {mode!=='tour'&&<button type="button" onClick={()=>{switchTo('tour',0);focusView()}}><Box/>Play the 3D camera path</button>}
+    {mode!=='tour'&&mode!=='orbit'&&nextUrl&&<a href={'/visit/'+nextUrl+'/'}>Explore {current.name.toLowerCase()} ↗</a>}
+    {(current.image==='consult'||current.image==='recovery')&&<a href="/care/migraine/">Migraine care ↗</a>}
+   </div>
   </div>
-  <p className="szt-foot">Open Plan to see the 80 × 40 ft layout. Choose a room below the viewer to change the scene, or select a marker on the plan to enter in 3D.</p>
+  <p className="szt-foot">The film illustrates our proposed six suites around an indoor garden. Choose a room to see it up close, or open Plan to walk through the 3,200 sq ft model.</p>
  </section>
 }

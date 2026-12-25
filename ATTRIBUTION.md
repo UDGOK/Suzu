@@ -1,6 +1,6 @@
 # Suzu Health visual credits
 
-The tour shows a proposed clinic. The twelve room views and overhead locator in the tour are rendered from the same Blender scene as the 3D walkthrough. The olive tree, furniture and equipment were modeled for this study. The separate arrival, conservatory, corridor and treatment illustrations are AI-assisted design studies. Equipment models illustrate the space and do not imply manufacturer participation or endorsement.
+The tour shows a proposed clinic. The guided film and gallery combine Higgsfield-assisted concept shots with camera moves through the 3D model for the private gallery and recovery room. The overhead locator and interactive walkthrough share the same Blender scene. The olive tree, furniture and equipment were modeled for this study. The separate arrival, conservatory, corridor and treatment illustrations are AI-assisted design studies. Equipment models illustrate the space and do not imply manufacturer participation or endorsement.
 
 ## Fonts
 

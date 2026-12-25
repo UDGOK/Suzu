@@ -340,3 +340,91 @@ html[data-motion=still] .rd-screening::after{display:none}
   .rd-screening[data-room=energy] .rd-cta{gap:8px 12px}
   .rd-screening[data-room=energy] .rd-cta .rd-start{padding:8px 12px;min-height:44px}
 }
+
+/* The migraine guide uses still, non-sticky images and a paper diary. */
+html:has(.reading[data-motion=quiet]){scroll-behavior:auto}
+.reading[data-motion=quiet] *,.reading[data-motion=quiet] *::after{
+ animation:none!important;transition:none!important
+}
+.reading[data-motion=quiet] .rd-top{background:var(--deep)}
+.reading[data-motion=quiet] .rd-progress{display:none}
+.reading[data-motion=quiet] .rd-story{display:block}
+.reading[data-motion=quiet] .rd-step{
+ display:grid;align-items:center;grid-template-columns:repeat(2,minmax(0,1fr));gap:7vw;
+ padding:clamp(36px,5vw,105px) calc(var(--gutter) + 1.4vw);min-height:0;
+ border-bottom:1px solid var(--rule)
+}
+.rd-still{aspect-ratio:1/1;overflow:hidden}
+.rd-still img{display:block;filter:brightness(.88)}
+.reading[data-motion=quiet] .rd-step:nth-child(odd) .rd-still{order:1}
+.reading[data-motion=quiet] .rd-line h2{font-size:clamp(3rem,5vw,6rem)}
+.reading[data-motion=quiet] .rd-view:after{background:linear-gradient(0deg,#1b1008b8,transparent 80%),linear-gradient(90deg,#1b1209a6,transparent 87%)}
+.rd-emergency,.rd-diary{scroll-margin-top:var(--head)}
+.reading>.rd-emergency{background:#ede3d3;padding:26px calc(var(--gutter) + 1.4vw);font-size:clamp(1rem,1.2vw,1.23rem)}
+.reading>.rd-emergency p{max-width:84ch;border-left:2px solid var(--accent);padding-left:22px}
+.rd-emergency strong{color:#723926}
+.reading .rd-answer-link{display:inline;min-height:0;padding:0;border:none!important;text-decoration:underline;text-underline-offset:.2em}
+.rd-diary{display:grid;grid-template-columns:minmax(0,1fr) minmax(435px,1.12fr);align-items:center;gap:7vw;padding:clamp(50px,7vw,128px) calc(var(--gutter) + 1.4vw);background:#eae1d1}
+.rd-diary-intro{max-width:440px}
+.rd-diary-intro .rd-caption,.rd-diary h2 i{color:var(--accent)}
+.rd-diary h2{margin:21px 0}
+.rd-diary-intro p{line-height:1.6;font-size:clamp(1.02rem,1.18vw,1.25rem);margin-bottom:16px}
+.reading .rd-diary button{background:var(--deep);color:var(--white);margin:25px 0 20px}
+.reading .rd-diary button:hover{background:#495840}
+.reading .rd-diary button:focus-visible{outline-color:var(--deep)}
+.rd-diary-intro .rd-answer-link{font-size:.95rem}
+.rd-sheet{background:#fffdfa;width:100%;max-width:600px;padding:7%;font-size:clamp(10px,.87vw,12px);line-height:1.38;box-shadow:0 12px 23px #55432615;margin:auto}
+.rd-sheet+.rd-sheet{display:none}
+.rd-sheet header,.rd-sheet-tally{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rd-sheet header{color:var(--accent);letter-spacing:.12em;text-transform:uppercase;border-bottom:1px solid var(--rule);padding-bottom:.85em}
+.rd-sheet header img{width:8.2em;height:auto}
+.rd-sheet h3{font:400 3.3em/1.1 var(--serif);margin:.38em 0 .18em;letter-spacing:-.04em}
+.rd-sheet table{border-collapse:collapse;width:100%;margin:1.3em 0;font-size:.95em;table-layout:fixed}
+.rd-sheet td,.rd-sheet th{border:1px solid #a69b8d;padding:.5em .36em;text-align:left;vertical-align:middle}
+.rd-sheet th{color:var(--deep);font-weight:700}
+.rd-sheet th:first-child{width:13%}
+.rd-sheet th:nth-child(2){width:10%}
+.rd-sheet th:nth-child(3){width:15%}
+.rd-sheet td{height:2.42em}
+.rd-sheet-tally span{flex:1;border-bottom:1px solid #a69b8d;padding-bottom:1.8em;align-self:stretch}
+.rd-sheet-question{padding:1.35em 0 2.2em;border-bottom:1px solid #a69b8d}
+.rd-sheet .rd-emergency{margin-top:1.35em}
+@media screen and (max-width:940px){
+ .rd-diary{grid-template-columns:minmax(0,1fr) minmax(385px,1.2fr);gap:4vw}
+}
+@media screen and (max-width:799px){
+ .reading[data-motion=quiet] .rd-step{grid-template-columns:minmax(0,1fr);padding:40px var(--gutter);gap:26px;scroll-margin-top:var(--head)}
+ .reading[data-motion=quiet] .rd-step .rd-still{order:1;aspect-ratio:1.7;min-width:0}
+ .reading[data-motion=quiet] .rd-line h2{font-size:clamp(2.6rem,11.4vw,4.4rem)}
+ .reading[data-motion=quiet] .rd-view:after{background:linear-gradient(#160d0633 20%,#1b1008d4 64%,#1b1008d9)}
+ .reading>.rd-emergency,.rd-diary{padding-inline:var(--gutter)}
+ .reading>.rd-emergency p{padding-left:15px}
+ .rd-diary{grid-template-columns:minmax(0,1fr);gap:36px}
+ .rd-diary-intro{max-width:560px}
+ .rd-sheet{padding:6%;font-size:clamp(9px,2.25vw,12px)}
+}
+@media screen and (max-width:460px){
+ .rd-sheet{font-size:clamp(7px,2.13vw,10px)}
+ .rd-sheet th{padding:.35em .14em}
+ .reading[data-motion=quiet] .rd-cta{gap:9px 18px}
+}
+@media screen and (max-width:375px){
+ .reading[data-motion=quiet] .rd-cta{gap:6px 11px}
+}
+@media screen and (orientation:landscape) and (max-height:520px){
+ .reading[data-motion=quiet] .rd-cover{padding-bottom:90px}
+}
+@media print{
+ body:has(.rd-diary) :is(.skip,.site-foot),
+ .reading:has(.rd-diary)>:not(.rd-diary),.rd-diary-intro{display:none}
+ .reading:has(.rd-diary),.rd-diary,.rd-sheet,.rd-sheet+.rd-sheet{
+  display:block;background:white;color:#251c15;padding:0;margin:0;box-shadow:none;max-width:none
+ }
+ .rd-sheet{break-inside:avoid;font:10pt/1.24 DM,Arial,sans-serif}
+ .rd-sheet+.rd-sheet{break-before:page}
+ .rd-sheet header img{width:78pt}
+ .rd-sheet td{height:24pt}
+ .rd-sheet th{padding:4pt}
+ .rd-sheet table{margin:11pt 0}
+ .rd-sheet .rd-emergency{font-size:9pt}
+}

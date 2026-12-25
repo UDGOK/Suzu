@@ -36,7 +36,7 @@ export function Display({text}){
   return last<1?text:<>{text.slice(0,last+1)}<i>{text.slice(last+1)}</i></>
 }
 
-function TopLine({area}){
+function TopLine({area,quiet}){
   const [open,setOpen]=useState(false)
   const toggle=useRef(null)
   const bar=useRef(null)
@@ -64,14 +64,14 @@ function TopLine({area}){
         {nav.map(([name,to])=><Link href={to} key={to} aria-current={to==='/'+area+'/'?'location':undefined} onClick={()=>setOpen(false)}>{name}</Link>)}
       </nav>
       <div className="rd-tools">
-        <MotionToggle/><MusicToggle/>
+        {!quiet&&<MotionToggle/>}<MusicToggle/>
         <button className="rd-menu" ref={toggle} aria-expanded={open} aria-label={open?'Close menu':'Open menu'} aria-controls="reading-menu" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button>
       </div>
     </div>
     <div className="rd-progress" aria-hidden="true"/>
   </header>
 }
-export function Cover({title,lead,label,cover,tour,action,children}){
+export function Cover({title,lead,label,cover,tour,action,actionHref='#begin',extraAction,children}){
   const room=['garden','scan','energy'].includes(cover.id)?cover.id:null
   const page=<div className="rd-cover">
     <div className="rd-view">
@@ -83,7 +83,8 @@ export function Cover({title,lead,label,cover,tour,action,children}){
       <h1><Display text={title}/></h1>
       <p>{lead}</p>
       <div className="rd-cta">
-        <a className="rd-start" href="#begin"><ArrowDown/>{action}</a>
+        <a className="rd-start" href={actionHref}><ArrowDown/>{action}</a>
+        {extraAction}
         {tour&&<Link prefetch={false} href={tour} className="rd-path"><Box/>See in 3D</Link>}
       </div>
     </div>
@@ -101,11 +102,11 @@ export function ReadingFrame({title,lead,url,area,cover,motion='doors',children}
       <meta key="theme" name="theme-color" content="#243025"/>
       <meta property="og:title" content={title+' | Suzu Health'}/>
       <meta property="og:description" content={lead}/>
-      <meta property="og:image" content={'https://suzu-health.vercel.app'+cover.photo}/>
-      <link rel="canonical" href={'https://suzu-health.vercel.app'+url}/>
+      <meta property="og:image" content={'https://www.suzuhealth.com'+cover.photo}/>
+      <link rel="canonical" href={'https://www.suzuhealth.com'+url}/>
       <link rel="preload" href="/title.ttf" as="font" type="font/ttf" crossOrigin="anonymous"/>
     </Head>
-    <TopLine area={area}/>
+    <TopLine area={area} quiet={motion==='quiet'}/>
     {children}
   </article>
 }

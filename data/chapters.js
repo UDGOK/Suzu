@@ -27,11 +27,12 @@ const scenes={
   corridor:['departure','consult','journal','corridor'],
   'skin-health':['energy','products','skin','facial'],
   'preventive-care':['journal','garden','consult','assessment'],
+  migraine:['consult','assessment','journal','departure'],
   'follow-up':['welcome','products','skin','departure']
 }
 const transitions={
   reception:'doors',garden:'light',consult:'turn',assessment:'rise',scan:'pod',skin:'lens',energy:'light',
-  corridor:'doors','skin-health':'lens','preventive-care':'rise','follow-up':'turn'
+  corridor:'doors','skin-health':'lens','preventive-care':'rise',migraine:'quiet','follow-up':'turn'
 }
 const describe=(entry,area,index)=>{
   const isRoom=area==='visit'
@@ -45,12 +46,13 @@ const chapters={
   care:services.map((entry,i)=>describe(entry,'care',i))
 }
 export const questions=[
-  ['Is Suzu open for appointments?', 'Suzu Health is in development in Tulsa, Oklahoma. We haven’t announced an address or opening date. Appointments are not yet available.'],
-  ['What might my visit include?', 'The tour shows one possible visit. Start with a private conversation about your goals. Your clinician can explain optional checks, skin photography and care choices before you decide.'],
-  ['Do I need a membership?', 'We plan to offer individual visits without a required membership. We’ll share the final service menu and pricing before booking opens.'],
-  ['May I decline a photograph or a measurement?', 'Yes. Ask what the image or reading could tell you, how it would be recorded, and what other options you have.'],
-  ['What should I bring to the conversation?', 'A question you want answered is a good starting point. You could also bring the names of skin products you use or records you’d like to discuss.'],
-  ['How can I see a specific room?', 'Choose a room in the directory and select “See in 3D”. The tour opens at that room. You can also browse the still images or see the building in cutaway.']
+  ['Is Suzu open for appointments?', 'Suzu Health is in development in Tulsa, Oklahoma. We haven’t announced an address or opening date. Appointments are not yet available.', 'reception'],
+  ['What might my visit include?', 'The tour shows one possible visit. Start with a private conversation about your goals. Your clinician can explain optional checks, skin photography and care choices before you decide.', 'consult'],
+  ['What if light or noise makes my headaches worse?', 'Our planned migraine visits include a quieter waiting option, adjustable lighting and the choice to keep music off. A clinician would help you plan for attacks and follow up on how you’re doing.', 'tea', 'migraine'],
+  ['Do I need a membership?', 'We plan to offer individual visits without a required membership. We’ll share the final service menu and pricing before booking opens.', 'journal'],
+  ['May I decline a photograph or a measurement?', 'Yes. Ask what the image or reading could tell you, how it would be recorded, and what other options you have.', 'skin'],
+  ['What should I bring to the conversation?', 'A question you want answered is a good starting point. You could also bring the names of skin products you use or records you’d like to discuss.', 'products'],
+  ['How can I see a specific room?', 'Choose a room in the directory and select “See in 3D”. The tour opens at that room. You can also browse the still images or see the building in cutaway.', 'garden']
 ]
 export const allPages=Object.values(chapters).flat()
 export const entryFor=key=>allPages.find(t=>t.key===key||t.slug===key)
@@ -58,7 +60,7 @@ export const summaries=area=>chapters[area].map(({slug,name,cover,url,index})=>(
 export function chapterProps(area,slug){
   const entries=chapters[area]
   const page=entries.find(v=>v.slug===slug)
-  const related=[...(page.roomKeys||[page.care])].map(id=>{
+  const related=(page.roomKeys||[page.care,...(page.otherCare||[])]).map(id=>{
     const {url,name}=entryFor(id)
     return {url,name}
   })
@@ -73,11 +75,13 @@ export function paths(area){
 export function directoryProps(area){
   const data={
     visit:['The rooms','Explore eight stops, from the first hello at reception to the conversation before you leave.','corridor'],
-    care:['The care','Start with your skin, a question about your health or a plan you want to revisit.','face'],
+    care:['The care','Explore our plans for skin health, preventive visits, migraine care and follow-up in Tulsa.','face'],
     questions:['Questions','What to know about the proposed Tulsa clinic, your choices and how to explore the space.','tea']
   }
   const [title,lead,image]=data[area]
   const faq=area==='questions'
-  const list=faq?questions.map(([name,answer],i)=>({name,answer,cover:art[['reception','consult','journal','skin','products','garden'][i]]})):summaries(area)
+  const list=faq?questions.map(([name,answer,id,service])=>({
+    name,answer,cover:art[id],related:service?summaries('care').find(c=>c.slug===service):null
+  })):summaries(area)
   return {props:{area,title,lead,list,cover:art[image]}}
 }
