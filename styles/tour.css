@@ -180,3 +180,11 @@
  .szt-plan-copy .szt-key{font-size:.68rem}
 }
 @media(max-width:370px){.szt-plan-copy>span:first-child{letter-spacing:.02em;font-size:.62rem}.szt-bar button{font-size:.77rem}}
+
+.szt-options-lite{gap:6px 24px;align-items:center;flex-wrap:wrap;padding:9px 0;color:var(--clay);font-size:.91rem}
+.szt-options-lite button{min-height:38px;text-decoration:underline;text-underline-offset:4px}
+@media(prefers-reduced-motion:no-preference){
+ .szt-film img{animation:suzu-frame-in 5.46s ease-out both}
+ .szt-film[data-playing=false] img{animation-play-state:paused}
+ @keyframes suzu-frame-in{from{opacity:.76;transform:scale(1)}15%{opacity:1}to{opacity:1;transform:scale(1.04)}}
+}

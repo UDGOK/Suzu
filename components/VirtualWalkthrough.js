@@ -99,15 +99,18 @@ export default function VirtualWalkthrough(){
  const [mapOpen,setMapOpen]=useState(false)
  useEffect(()=>{if(mapOpen)api.current?.refresh()},[mapOpen])
  const [large,enlarge]=useState(false),[notice,warn]=useState(''),[attempt,reload]=useState(0)
- const live=mode!=='photo'&&mode!=='slides'&&ready==='ready'
- const slides=mode==='slides'||(mode==='tour'&&ready==='failed')
+ const live=['tour','orbit','walk'].includes(mode)&&ready==='ready'
+ const slides=mode==='slides'||mode==='light'||(mode==='tour'&&ready==='failed')
  function play(value){state.current.play=value;setPlaying(value)}
- function switchTo(value){
+ function switchTo(value,full=false,target){
+  if(value==='tour'&&state.current.software&&!full)value='light'
+  if(value==='tour')state.current.force=full
+  if(value==='walk'&&slides)state.current.i=target??activeRoom
   state.current.mode=value;setMode(value);warn('')
-  if(value!=='photo'&&value!=='slides'&&(ready==='idle'||(ready==='failed'&&value!=='tour'))){status('loading');setProgress(0);reload(n=>n+1)}
-  if((value==='tour'||value==='slides')&&state.current.t>=DURATION)seek(0)
+  if(['tour','walk','orbit'].includes(value)&&(ready==='idle'||(ready==='failed'&&value!=='tour'))){status('loading');setProgress(0);reload(n=>n+1)}
+  if((value==='tour'||value==='slides'||value==='light')&&state.current.t>=DURATION)seek(0)
   if(value==='walk'){setSelected(state.current.i);api.current?.jump(state.current.i)}
-  play(value==='tour'||value==='slides')
+  play(value==='tour'||value==='slides'||value==='light')
  }
  function focusView(){
   if(large)return
@@ -125,7 +128,7 @@ export default function VirtualWalkthrough(){
  }
  function enterRoom(i){
   state.current.i=i;setSelected(i);warn('')
-  switchTo('walk')
+  switchTo('walk',false,i)
   focusView()
  }
  function choose(i){
@@ -140,7 +143,7 @@ export default function VirtualWalkthrough(){
   if(state.current.mode!=='photo')return
   const search=new URLSearchParams(window.location.search)
   if(search.get('view')==='plan')setMapOpen(true)
-  if(search.get('view')==='guided'){switchTo('tour');return}
+  if(search.get('view')==='guided'){switchTo('tour');focusView();return}
   if(search.get('view')==='cutaway'){switchTo('orbit');return}
   const room=search.get('room')
   const i=stops.findIndex(stop=>stop.image===room)
@@ -189,10 +192,26 @@ export default function VirtualWalkthrough(){
    if(dead)return
    const s=state.current
    let canvas=document.createElement('canvas')
-   let gl=canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance'})
+   let gl=canvas.getContext('webgl2',{antialias:true,powerPreference:'high-performance',failIfMajorPerformanceCaveat:true})
+   const slowContext=!gl
+   if(slowContext&&!s.force&&s.mode==='tour'){
+    s.software=true;s.mode='light';setMode('light');status('idle');return
+   }
+   if(!gl){
+    canvas=document.createElement('canvas')
+    gl=canvas.getContext('webgl2',{antialias:false})
+   }
    if(!gl)throw Error('WebGL 2 unavailable')
    const info=gl.getExtension('WEBGL_debug_renderer_info')
-   const software=!!info&&/SwiftShader|llvmpipe|softpipe|Software Rasterizer|Basic Render Driver/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
+   const software=slowContext||!!info&&/SwiftShader|llvmpipe|softpipe|Software Rasterizer|Basic Render Driver/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
+   s.software=software
+   if(software&&s.mode==='tour'&&!s.force){
+    // Guided playback can start immediately on CPU-only WebGL. Free walk
+    // and cutaway still load the full scene on request.
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+    s.mode='light';setMode('light');status('idle')
+    return
+   }
    if(software&&gl.getContextAttributes()?.antialias){
     const plain=document.createElement('canvas'),cpu=plain.getContext('webgl2',{antialias:false})
     if(cpu){gl.getExtension('WEBGL_lose_context')?.loseContext();canvas=plain;gl=cpu}
@@ -311,6 +330,7 @@ export default function VirtualWalkthrough(){
    }
    let prev='',running=false,previous=performance.now(),shown=0
    const pos=new THREE.Vector3(),facing=new THREE.Vector3()
+   let lastGuidedFrame=0,misses=0
    function draw(now){
     if(dead)return
     const delta=Math.min(.5,(now-previous)/1000);previous=now
@@ -321,18 +341,29 @@ export default function VirtualWalkthrough(){
      if(prev==='walk')seek(4)
     }
     if(running!==s.play){running=s.play;resize()}
-    if(s.play&&s.mode==='tour'){
+    if(s.play&&s.mode==='tour'&&!document.hidden){
+     // A masked renderer name can hide CPU fallback. Test actual delivery
+     // between completed views and preserve the full route when requested.
+     if(lastGuidedFrame&&!s.force&&now-lastGuidedFrame>650){
+      if(++misses>=2){
+       s.software=true;s.mode='light';setMode('light')
+       lastGuidedFrame=0;misses=0
+       frame=requestAnimationFrame(draw);return
+      }
+      lastGuidedFrame=0
+     }
      mixer.update(delta);s.t=Math.min(DURATION,s.t+delta);dirty=true
      if(now-shown>100||s.t===DURATION){shown=now;setTime(s.t)}
      if(s.t===DURATION)play(false)
     }
+    else{lastGuidedFrame=0;misses=0}
     if(control.enabled)control.update()
     // Keep UI input and the timeline live while the CPU finishes the last frame.
     if(pending){
      if(gl.clientWaitSync(pending,0,0)===gl.TIMEOUT_EXPIRED){frame=requestAnimationFrame(draw);return}
      gl.deleteSync(pending);pending=null
     }
-    if(dirty&&s.mode!=='photo'&&s.mode!=='slides'){
+    if(dirty&&['tour','walk','orbit'].includes(s.mode)){
      const active=s.mode==='tour'?guided:control.enabled?orbit:walk
      active.getWorldPosition(pos)
      if(viewRef.current&&!control.enabled){
@@ -346,6 +377,10 @@ export default function VirtualWalkthrough(){
      fill.intensity=control.enabled?0:software?2.15:2.95
      skylight.intensity=control.enabled?2.3:14
      scene.background.set(control.enabled?'#e9e2d4':'#dbceb7')
+     if(s.mode==='tour'&&s.play){
+      if(lastGuidedFrame&&now-lastGuidedFrame<200)misses=0
+      lastGuidedFrame=now
+     }
      renderer.render(scene,active);dirty=false
      if(software){pending=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush()}
     }
@@ -367,15 +402,15 @@ export default function VirtualWalkthrough(){
   <div className="szt-intro"><h1>Inside <em>Suzu</em></h1><p>Explore six suites around the indoor garden. Start with the <a href="/visit/body-imaging/">body imaging concept</a> or take the guided tour.</p></div>
   <div className={'szt-shell'+(large?' szt-large':'')}>
    <div className="szt-bar">
-    <div className="szt-options">{modes.map(([id,text,Icon])=><button type="button" key={id} aria-pressed={mode===id||(id==='photo'&&mode==='slides')} onClick={()=>switchTo(id)}><Icon/>{text}</button>)}</div>
+    <div className="szt-options">{modes.map(([id,text,Icon])=><button type="button" key={id} aria-pressed={mode===id||(id==='tour'&&mode==='light')||(id==='photo'&&mode==='slides')} onClick={()=>{switchTo(id);focusView()}}><Icon/>{text}</button>)}</div>
     <MusicToggle/>
     <button className="szt-map-toggle" type="button" aria-expanded={mapOpen} aria-pressed={mapOpen} onClick={()=>setMapOpen(v=>!v)}><PlanIcon/>Plan</button>
     <button type="button" aria-label={large?'Exit full view':'Expand tour'} aria-pressed={large} onClick={()=>enlarge(!large)}>{large?<Minimize2/>:<Maximize2/>}</button>
    </div>
-   {mapOpen&&<FloorPlan active={mode==='walk'||mode==='photo'?selected:-1} onChoose={enterRoom} viewRef={viewRef} showLocation={live&&(mode==='tour'||mode==='walk')}/>}
+   {mapOpen&&<FloorPlan active={slides?activeRoom:mode==='walk'||mode==='photo'?selected:-1} onChoose={enterRoom} viewRef={viewRef} showLocation={live&&(mode==='tour'||mode==='walk')}/>}
    <div className="szt-stage">
     <div ref={host} className="szt-canvas" style={{visibility:live?'visible':'hidden'}}/>
-    {!live&&<div className="szt-poster" style={{'--backdrop':'url('+cover+')'}}><img key={cover} src={cover} alt={current.name+' rendering'}/>
+    {!live&&<div className={'szt-poster'+(slides?' szt-film':'')} data-playing={playing} style={{'--backdrop':'url('+cover+')'}}><img key={cover} src={cover} alt={current.name+' rendering'}/>
      <div className="szt-caption">
      {slides?<span>{current.name}</span>:mode==='photo'?<><span>{current.name}</span><button type="button" onClick={()=>switchTo('tour')}><Play/> {time>0&&time<DURATION?'Resume guided tour':ready==='failed'?'Play room views':'Start 3D tour'}<small>{clock(DURATION)}</small></button></>:<span role="status">{mode==='walk'?current.name+' · ':''}{progress===100?'Preparing the rooms…':'Loading 3D'+(progress?' · '+progress+'%':'…')}</span>}
      </div>
@@ -390,6 +425,11 @@ export default function VirtualWalkthrough(){
      {[['left',ArrowLeft],['forward',ArrowUp],['back',ArrowDown],['right',ArrowRight]].map(([d,I])=><button key={d} type="button" aria-label={'Move '+d} onClick={()=>api.current?.move(d)}><I/></button>)}
      <button type="button" aria-label="Turn right" onClick={()=>api.current?.turn(-Math.PI/8)}><RotateCw/></button></div>
      <span role="status">{notice||'Drag to look around. Use the controls or arrow keys to move.'}</span></>}
+   </div>}
+   {mode==='light'&&<div className="szt-light szt-options-lite">
+    <span>Lightweight tour for this device</span>
+    <button onClick={()=>switchTo('walk')}><Footprints/>Step inside this room</button>
+    <button onClick={()=>switchTo('tour',true)}><Box/>Load full 3D tour</button>
    </div>}
    {mode==='photo'&&ready!=='failed'&&<div className="szt-light"><button type="button" onClick={()=>{seek(0);switchTo('slides')}}><Play size={14}/>Play the room slideshow</button></div>}
    {imaging&&<div className="szt-suite"><div><b>Suite 02　/　Design concept</b><p>The curved booth would use even light for whole-body skin photographs. The exam bed and review screen sit alongside it.</p></div><a href="/visit/body-imaging/">Explore the visit ↗</a></div>}
