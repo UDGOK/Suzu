@@ -1,13 +1,13 @@
 import Head from 'next/head'
 import OwnerAssets from '../components/OwnerAssets'
 import {useEffect, useRef, useState} from 'react'
-import {ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, Download, Eye, EyeOff, FileText, LockKeyhole, LogOut, Search, X} from 'lucide-react'
+import {ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, Download, Eye, EyeOff, FileText, Image as Photo, LayoutGrid, List, LockKeyhole, LogOut, Play, Search, X, ZoomIn} from 'lucide-react'
 
 const asset = (file,download=false) => '/api/owner/file/?file='+encodeURIComponent(file)+(download?'&download=1':'')
 const post = body => fetch('/api/owner/session/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'})
 const uniq = items => [...new Set(items.filter(Boolean))].sort()
 const norm = input => String(input).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'')
-const applies = (item,q) => !q || norm(JSON.stringify(Object.values(item))).includes(norm(q))
+const applies = ({photo,...item},q) => !q || norm(JSON.stringify([...Object.values(item),photo?.caption])).includes(norm(q))
 const size = n => n>1e6 ? (n/1e6).toFixed(1)+' MB' : Math.ceil(n/1000)+' KB'
 const home = <a href="/" aria-label="Suzu home"><img className="ol-logo" src="/suzu/suzu-lockup-bronze.svg" alt="Suzu"/></a>
 
@@ -80,6 +80,54 @@ function ResearchItem({item,data,choose}) {
   </details>
 }
 
+function EquipmentMedia({machine:m}) {
+  const photo=m.photo
+  const [film,setFilm]=useState(!photo)
+  const [failed,setFailed]=useState(false)
+  const zoom=useRef(null)
+  if(!photo && !m.media && !m.poster) return null
+  const download=film?m.media||m.poster:photo.file
+  return <figure className="ol-media">
+    {photo && m.media && <div className="ol-switch" role="group" aria-label="Equipment media">
+      <button aria-pressed={!film} onClick={()=>setFilm(false)}><Photo size={16}/> Product</button>
+      <button aria-pressed={film} onClick={()=>setFilm(true)}><Play size={15}/> Animation</button>
+    </div>}
+    {film ? (m.media
+      ? <video controls playsInline preload="none" poster={m.poster?asset(m.poster):undefined} src={asset(m.media)} aria-label={m.name+' illustration'}/>
+      : <img src={asset(m.poster)} alt={m.name+' concept'}/>)
+      : failed ? <p role="status">Image unavailable. <button className="ol-link" onClick={()=>setFailed(false)}>Retry</button></p>
+      : <button className="ol-product" aria-label={'Enlarge '+m.name} onClick={()=>zoom.current.showModal()}>
+        <img src={asset(photo.file)} alt={photo.caption} onError={()=>setFailed(true)}/>
+        <ZoomIn size={21}/>
+      </button>}
+    <figcaption>
+      <span>{film ? (m.media?'SUZU illustration · Not to scale':'Concept rendering') : photo.caption}
+        {film && m.imageNote && <small>{m.imageNote}</small>}
+        {!film && <a className="ol-link" href={photo.source} rel="noopener noreferrer" target="_blank">{photo.credit}<ArrowUpRight size={14}/></a>}
+      </span>
+      <a className="ol-download" href={asset(download,true)} aria-label={film?'Download illustration':'Download product image'}><Download size={18}/></a>
+    </figcaption>
+    {photo && <dialog ref={zoom} aria-label={m.name} className="ol-zoom" onClick={e=>{if(e.target===zoom.current)zoom.current.close()}}>
+      <div><span>{m.name}</span><button aria-label="Close image" onClick={()=>zoom.current.close()}><X size={22}/></button></div>
+      <img loading="lazy" src={asset(photo.file)} alt={photo.caption}/>
+      <div><small>{photo.caption} · {photo.credit}</small><a className="ol-download" aria-label="Download image" href={asset(photo.file,true)}><Download size={18}/></a></div>
+    </dialog>}
+  </figure>
+}
+
+function PhotoGallery({items,open}) {
+  return <div className="ol-photos">
+    {items.map(m=><button key={m.id} onClick={()=>open(m.id)}>
+      <span className="ol-print">
+        {(m.photo||m.poster) && <img src={asset(m.photo?.thumb||m.poster)} loading="lazy" decoding="async" alt=""/>}
+        {!m.photo && <span>Illustration</span>}
+      </span>
+      <small>{m.category}</small>
+      <span className="ol-name">{m.name}<ArrowRight size={17}/></span>
+    </button>)}
+  </div>
+}
+
 function Study({machine:m,data,choose,viewAssets}) {
   const refs=[...(m.moreSources||[]),{name:'Primary reference',url:m.source},{name:'Safety and regulatory reference',url:m.safetySource}]
   const related=[...data.shows,...data.references].filter(x=>x.related?.includes(m.id))
@@ -93,10 +141,7 @@ function Study({machine:m,data,choose,viewAssets}) {
         {m.id===data.assets?.machine ? <button className="ol-link ol-tour" onClick={viewAssets}>View 3D model and assets <ArrowRight size={16}/></button> : m.tour && <a className="ol-link ol-tour" href={'/tour/?room='+encodeURIComponent(m.tour)} target="_blank" rel="noreferrer">View this room in 3D <ArrowUpRight size={16}/></a>}
         <div className="ol-price">{m.price && <span><small>Planning cost</small>{m.price}</span>}{!!m.minutes && <span><small>Room time</small>{m.minutes} min</span>}</div>
       </div>
-      {(m.media||m.poster) && <figure>
-        {m.media?<video controls playsInline preload="none" poster={asset(m.poster)} src={asset(m.media)} aria-label={m.name+' illustration'}/>:<img style={{aspectRatio:"16 / 9"}} src={asset(m.poster)} alt={m.name+' concept'}/>}
-        <figcaption>{m.media?'Illustrated demonstration':'Concept rendering'}</figcaption>
-      </figure>}
+      <EquipmentMedia machine={m}/>
     </div>
     <h3>Uses under review</h3>
     <ul>{m.procedures.map((p,i)=><li key={i}>{p}</li>)}</ul>
@@ -115,8 +160,14 @@ const sections=['Equipment','Files','Research']
 const topics=['Trade shows','References','Equipment groups','Source links']
 function Reader({data,logout,leaving}) {
   const [tab,change]=useState(()=>data.assets && window.location.hash==='#assets'?3:0)
+  const [photos,setPhotos]=useState(()=>window.location.hash==='#photos')
+  const returnTo=useRef(0)
   useEffect(()=>{
-    const hash=()=>{if(window.location.hash==='#assets' && data.assets)change(3);else change(t=>t===3?0:t)}
+    const hash=()=>{
+      setPhotos(window.location.hash==='#photos')
+      change(window.location.hash==='#assets' && data.assets?3:0)
+      show(false)
+    }
     window.addEventListener('hashchange',hash)
     return ()=>window.removeEventListener('hashchange',hash)
   },[data.assets])
@@ -127,13 +178,16 @@ function Reader({data,logout,leaving}) {
   const [detail,show]=useState(false)
   const top=()=>window.scrollTo({top:0,behavior:'instant'})
   const reset=()=>{search('');narrow('');show(false)}
-  const move=t=>{
-    reset();change(t);top()
-    if(t===3 || window.location.hash==='#assets'){
-      window.history.replaceState(window.history.state,'',window.location.pathname+(t===3?'#assets':''))
-    }
+  const view=(t,gallery=false)=>{
+    show(false);setPhotos(gallery);change(t);top()
+    window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search+(t===3?'#assets':gallery?'#photos':''))
   }
-  const explore=id=>{select(id);show(true);top()}
+  const move=t=>{reset();view(t)}
+  const explore=id=>{returnTo.current=window.scrollY;select(id);show(true);top()}
+  const back=()=>{
+    show(false)
+    requestAnimationFrame(()=>window.scrollTo({top:returnTo.current,behavior:'instant'}))
+  }
   const choose=id=>{move(0);explore(id)}
   const list=[data.machines,data.docs,[data.shows,data.references,data.groups,data.sources][topic],[]][tab]
   const field=tab<2?'category':['region','kind','group','origin'][topic]
@@ -143,10 +197,14 @@ function Reader({data,logout,leaving}) {
   const grid=tab===0
   const [status,byStatus]=useState('')
   const results=grid?filtered.filter(i=>!status||i.status===status):filtered
+  if(grid && norm(q)) {
+    const match=i=>Number(norm(i.name).includes(norm(q)) || norm(i.brand).includes(norm(q)))
+    results.sort((a,b)=>match(b)-match(a))
+  }
   const current=grid && (results.includes(m)?m:results[0])
   const left=useRef()
   useEffect(()=>{if(left.current)left.current.scrollTop=0},[q,filter,status])
-  return <div className={'ol-reader'+(grid && detail?' ol-detail':'')}>
+  return <div className={'ol-reader'+(grid && detail?' ol-detail':'')+(grid && detail && photos?' ol-from-photos':'')}>
     <header>{home}<button onClick={logout} disabled={leaving}><LogOut size={16}/> {leaving?'Closing…':'Sign out'}</button></header>
     <div className="ol-top">
       <h1>Owner library</h1>
@@ -160,13 +218,23 @@ function Reader({data,logout,leaving}) {
       <select aria-label="Filter by category" value={filter} onChange={e=>{narrow(e.target.value);show(false)}}><option value="">All {tab!==2?'categories':['regions','types','groups','sources'][topic]}</option>{filters.map(f=><option key={f}>{f}</option>)}</select>
       {grid && <select aria-label="Filter by status" value={status} onChange={e=>{byStatus(e.target.value);show(false)}}><option value="">All statuses</option>{uniq(list.map(i=>i.status)).map(s=><option key={s}>{s}</option>)}</select>}
     </div>
+    {grid && <div className="ol-browse">
+      <div className="ol-kicker" role="status">{results.length} {results.length===1?'record':'records'}</div>
+      <div className="ol-switch" role="group" aria-label="Browse equipment">
+        <button aria-pressed={!photos} onClick={()=>view(0)}><List size={16}/> List</button>
+        <button aria-pressed={photos} onClick={()=>view(0,true)}><LayoutGrid size={16}/> Photos</button>
+      </div>
+    </div>}
     {!results.length ? <div className="ol-empty">No matches. <button className="ol-link" onClick={()=>{reset();byStatus('')}}>Clear filters</button></div> :
-    grid ? <div className="ol-two">
-      <aside><div className="ol-kicker" role="status">{results.length} {results.length===1?'record':'records'}</div>
-        <div className="ol-list" ref={left}>{results.map(i=><button key={i.id} aria-pressed={current===i} onClick={()=>explore(i.id)}><span>{i.name}<small>{i.category} · {i.status}</small></span><ChevronRight size={17}/></button>)}</div>
-      </aside>
+    grid && photos && !detail ? <PhotoGallery items={results} open={explore}/> :
+    grid ? <div className={photos?'ol-photo-detail':'ol-two'}>
+      {!photos && <aside>
+        <div className="ol-list" ref={left}>{results.map(i=><button key={i.id} aria-pressed={current===i} onClick={()=>explore(i.id)}>
+          {i.photo && <img loading="lazy" decoding="async" src={asset(i.photo.thumb)} alt=""/>}
+          <span>{i.name}<small>{i.category} · {i.status}</small></span><ChevronRight size={17}/></button>)}</div>
+      </aside>}
       <div className="ol-body">
-        <button className="ol-link ol-back" onClick={()=>{show(false);top()}}><ArrowLeft size={16}/> Equipment</button>
+        <button className="ol-link ol-back" onClick={back}><ArrowLeft size={16}/> {photos?'Back to photos':'Equipment'}</button>
         <Study key={current.id} viewAssets={()=>move(3)} machine={current} data={data} choose={id=>{byStatus('');choose(id)}}/>
       </div>
     </div> : <div className="ol-catalog">

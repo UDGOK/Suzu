@@ -114,3 +114,51 @@
 .ol-topics button{padding:10px}
 }
 .ol-tour{margin-top:12px;border-bottom:1px solid currentColor}
+
+/* Private equipment library */
+.ol-browse,.ol-switch,.ol-switch button,.ol-media figcaption,.ol-zoom>div,.ol-name{display:flex;align-items:center}
+.ol-browse,.ol-media figcaption,.ol-zoom>div,.ol-name{justify-content:space-between;gap:12px}
+.ol-browse{margin:-12px 0 22px}
+.ol-switch{border:1px solid var(--hair);border-radius:5px;padding:3px;gap:3px;background:var(--soft)}
+.ol-switch button{flex:1;white-space:nowrap;justify-content:center;gap:7px;border-radius:3px;font-size:.86rem;min-height:38px;padding:5px 14px}
+.ol .ol-switch button[aria-pressed=true]{color:var(--paper);background:var(--olive)}
+.ol-list{margin-top:0}
+.ol-list button{gap:10px;padding:14px 10px}
+.ol-list button img{width:46px;height:52px;object-fit:contain;background:white;padding:3px;border-radius:4px}
+.ol-list button span{flex:1;min-width:0}
+.ol-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(248px,100%),1fr));gap:32px clamp(14px,2.2vw,36px)}
+.ol-photos button{text-align:left;align-self:start}
+.ol-print,.ol-product{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:5/4;background:#fff;overflow:hidden;border:1px solid #eae3da;border-radius:6px}
+.ol-print img,.ol-study-grid .ol-product img{position:absolute;width:90%;height:90%;object-fit:contain;background:white}
+.ol-print span{position:absolute;bottom:9px;left:9px;background:var(--olive);color:white;border-radius:3px;padding:2px 8px;font-size:.75rem}
+.ol-photos small{margin-top:15px;color:var(--clay);text-transform:uppercase;letter-spacing:.1em;font-size:.7rem}
+.ol-name{font:400 clamp(1.4rem,2.1vw,1.95rem)/1.12 var(--serif);margin-top:6px;letter-spacing:-.025em}
+.ol-from-photos :is(.ol-browse,.ol-tools){display:none}
+.ol-photo-detail .ol-back{display:flex;padding:18px 0 24px}
+.ol-product{max-height:clamp(260px,46svh,470px)}
+.ol-product{cursor:zoom-in}
+.ol-product svg{position:absolute;bottom:9px;right:9px;color:var(--olive);background:var(--soft);width:36px;height:36px;padding:8px;border-radius:50%}
+.ol-media .ol-switch{margin-bottom:12px}
+.ol-media figcaption{margin-top:7px;min-height:44px}
+.ol-media figcaption .ol-link{display:flex;width:fit-content;gap:5px;font-size:.8rem}
+.ol-media video{background:#eee6d9;border:1px solid var(--hair)}
+.ol-zoom{width:min(92vw,1160px);max-height:94dvh;background:white;color:var(--ink);border:0;border-radius:6px;padding:6px 18px}
+.ol-zoom::backdrop{background:rgba(35,29,21,.8)}
+.ol-zoom>div:first-child{font:400 1.6rem/1.12 var(--serif);padding:4px 0}
+.ol-zoom button{width:44px;height:44px;display:grid;place-items:center;flex:none}
+.ol-study-grid .ol-zoom img{width:100%;height:calc(90dvh - 132px);max-height:none;background:white;object-fit:contain}
+body:has(.ol-zoom[open]){overflow:hidden}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .ol-print img{transition:transform .45s ease}
+  .ol-photos button:hover img{transform:scale(1.055)}
+}
+@media(max-width:760px){
+  .ol-browse{margin:0 0 16px}
+  .ol-detail .ol-browse{display:none}
+  .ol-photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px}
+  .ol-print{aspect-ratio:1}
+  .ol-photos small{margin-top:10px;font-size:.62rem}
+  .ol-name svg{display:none}
+  .ol-switch button{padding-inline:10px;min-height:40px}
+  .ol-study-grid .ol-media{order:-1}
+}
