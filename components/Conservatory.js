@@ -2,6 +2,7 @@ import {useRef, useEffect, useState} from 'react'
 import Link from 'next/link'
 import {ArrowDown, ArrowUpRight, Box, ChevronLeft, ChevronRight, Plus, X} from 'lucide-react'
 import {interior, pictures, stops} from '../data/visit'
+import {rooms} from '../data/rooms'
 import {mountVisit} from './visitMotion'
 
 const Logo = () => <img width="162" height="76" alt="Suzu Longevity and Wellness" src="/suzu/suzu-lockup-light.svg"/>
@@ -22,7 +23,7 @@ function Mast(){
   return <header id="mast" ref={head} className={open?'open':''}>
     <a className="brand" href="#top" aria-label="Suzu Health home" onClick={()=>menu(false)}><Logo/></a>
     <nav id="nav" aria-label="Main" onClick={()=>menu(false)}>
-      <a href="#visit">Your visit</a><a href="#care">The care</a><a href="#space">The space</a><a href="#questions">Questions</a>
+      <a href="#visit">Your visit</a><Link href="/care/">The care</Link><Link href="/visit/">The space</Link><Link href="/questions/">Questions</Link>
     </nav>
     <div className="actions">
       <Link href="/tour/" className="topTour" prefetch={false}><Box/>Explore in 3D</Link>
@@ -64,10 +65,12 @@ function Opening(){
 }
 
 function Details({step}){
+  const page='/visit/'+rooms.find(room=>room.key===step.key).slug+'/'
   const dialog=useRef(null)
   const id='details-'+step.key
   return <>
-    <button className="room-details" aria-haspopup="dialog" aria-controls={id} onClick={()=>dialog.current.showModal()}>Visit details <Plus size={17}/></button>
+    <Link href={page} prefetch={false} className="room-details">Visit details <ArrowUpRight size={17}/></Link>
+    <button className="brief-entry" aria-label={'Quick view of '+step.name} title="Quick view" aria-haspopup="dialog" aria-controls={id} onClick={()=>dialog.current.showModal()}><Plus/></button>
     <dialog ref={dialog} id={id} aria-labelledby={id+'-title'} className="room-dialog"
       onClick={e=>{if(e.target===dialog.current)dialog.current.close()}}>
       <div>
@@ -75,6 +78,7 @@ function Details({step}){
         <span className="label">A sample visit</span>
         <h3 id={id+'-title'}>{step.name}</h3>
         {step.details.map(([title,text])=><section key={title}><h4>{title}</h4><p>{text}</p></section>)}
+        <Link prefetch={false} className="room-details" href={page}>Visit details <ArrowUpRight/></Link>
         <Link prefetch={false} className="room-link" href={'/tour/?room='+step.key}><Box/>See this room in 3D <ArrowUpRight/></Link>
       </div>
     </dialog>
@@ -124,6 +128,5 @@ export default function Conservatory(){
     </section>
     <button className="sound-switch sound-dock" aria-label="Turn off spa music" hidden><Wave/><span>Music on</span></button>
     <div className="sound-notice" role="status"/>
-    <audio className="garden-music" preload="none" playsInline loop src="/suzu/visit/garden.mp3"/>
   </div>
 }

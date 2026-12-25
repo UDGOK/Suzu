@@ -1,0 +1,80 @@
+import {stops} from './visit'
+import {rooms} from './rooms'
+import {services} from './services'
+
+const still=(id,focal,alt)=>({photo:'/suzu/visit/'+id+'.webp',focal,alt})
+const art={
+  ...Object.fromEntries(stops.map(({key,photo,focal,alt})=>[key,{photo,focal,alt}])),
+  tea:still('tea',41,'A pair of ceramic cups under the olive tree.'),
+  products:still('products',69,'A tray of skin care products in the morning light.'),
+  welcome:still('welcome',64,'A team member greeting a visitor at the curved reception desk.'),
+  face:still('face',61,'An olive branch casts a shadow across a woman’s cheek.'),
+  journal:still('journal',68,'A clinician taking notes in a linen-bound notebook.'),
+  departure:still('departure',69,'A patient and clinician walking out together through the gallery.'),
+  facial:still('facial',70,'A clinician gently cleansing the cheek of a patient in a reclining chair.')
+}
+// A cover followed by three images, hand-framed for both narrow and wide screens.
+const scenes={
+  reception:['reception','welcome','journal','garden'],
+  garden:['garden','tea','journal','departure'],
+  consult:['consult','face','products','journal'],
+  assessment:['assessment','consult','assessment','journal'],
+  skin:['skin','face','skin','consult'],
+  energy:['energy','consult','facial','products'],
+  corridor:['departure','consult','journal','corridor'],
+  'skin-health':['face','products','skin','facial'],
+  'preventive-care':['journal','garden','consult','assessment'],
+  'follow-up':['welcome','products','skin','departure']
+}
+const transitions={
+  reception:'doors',garden:'light',consult:'turn',assessment:'rise',skin:'lens',energy:'light',
+  corridor:'doors','skin-health':'lens','preventive-care':'rise','follow-up':'turn'
+}
+const describe=(entry,area,index)=>{
+  const isRoom=area==='visit'
+  const name=isRoom?stops.find(s=>s.key===entry.key).name:entry.name
+  const id=entry.key||entry.slug
+  const [cover,...pictures]=scenes[id].map(k=>({...art[k],id:k}))
+  return {...entry,name,area,index,cover,pictures,motion:transitions[id],url:'/'+area+'/'+entry.slug+'/'}
+}
+const chapters={
+  visit:rooms.map((entry,i)=>describe(entry,'visit',i)),
+  care:services.map((entry,i)=>describe(entry,'care',i))
+}
+export const questions=[
+  ['Is Suzu open for appointments?', 'Suzu Health is in development in Tulsa, Oklahoma. We haven’t announced an address or opening date. Appointments are not yet available.'],
+  ['What might my visit include?', 'The tour shows one possible visit. Start with a private conversation about your goals. Your clinician can explain optional checks, skin photography and care choices before you decide.'],
+  ['Do I need a membership?', 'We plan to offer individual visits without a required membership. We’ll share the final service menu and pricing before booking opens.'],
+  ['May I decline a photograph or a measurement?', 'Yes. Ask what the image or reading could tell you, how it would be recorded, and what other options you have.'],
+  ['What should I bring to the conversation?', 'A question you want answered is a good starting point. You could also bring the names of skin products you use or records you’d like to discuss.'],
+  ['How can I see a specific room?', 'Choose a room in the directory and select “See in 3D”. The tour opens at that room. You can also browse the still images or see the building in cutaway.']
+]
+export const allPages=Object.values(chapters).flat()
+export const entryFor=key=>allPages.find(t=>t.key===key||t.slug===key)
+export const summaries=area=>chapters[area].map(({slug,name,cover,url,index})=>({slug,name,cover,url,index}))
+export function chapterProps(area,slug){
+  const entries=chapters[area]
+  const page=entries.find(v=>v.slug===slug)
+  const related=[...(page.roomKeys||[page.care])].map(id=>{
+    const {url,name}=entryFor(id)
+    return {url,name}
+  })
+  const list=summaries(area)
+  const next=list[page.index+1] || summaries(area==='care'?'visit':'care')[0]
+  const previous=list[page.index-1] || null
+  return {props:{page,related,next,previous,total:entries.length}}
+}
+export function paths(area){
+  return {paths:chapters[area].map(({slug})=>({params:{slug}})),fallback:false}
+}
+export function directoryProps(area){
+  const data={
+    visit:['The rooms','Walk through seven spaces, from the first hello at reception to the conversation before you leave.','corridor'],
+    care:['The care','Start with your skin, a question about your health or a plan you want to revisit.','face'],
+    questions:['Questions','What to know about the proposed Tulsa clinic, your choices and how to explore the space.','tea']
+  }
+  const [title,lead,image]=data[area]
+  const faq=area==='questions'
+  const list=faq?questions.map(([name,answer],i)=>({name,answer,cover:art[['reception','consult','journal','skin','products','garden'][i]]})):summaries(area)
+  return {props:{area,title,lead,list,cover:art[image]}}
+}

@@ -18,3 +18,5 @@ The design studies use these [Poly Haven](https://polyhaven.com/) assets under [
 ## A sample visit
 
 The consultation, assessment, imaging and facial images are AI-generated illustrations. The people shown are fictional. The instrumental soundtrack was generated for Suzu with OpenAI Sound and edited for looping.
+
+The added welcome, lounge, product, portrait, notebook and gallery scenes are AI-generated design illustrations of the proposed clinic. The examples of questions visitors might ask are illustrative.

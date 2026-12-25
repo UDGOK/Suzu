@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import {useEffect, useRef, useState} from 'react'
-import {Box, ChevronLeft, ChevronRight, Plus} from 'lucide-react'
+import {Box, ChevronLeft, ChevronRight, Plus, ArrowUpRight} from 'lucide-react'
 
 const rooms = [
   ['Conservatory', 'The indoor garden', 'An olive tree beneath the round skylight, surrounded by curved lounge seating.'],
@@ -8,6 +8,7 @@ const rooms = [
   ['Corridor', 'The gallery', 'A softly lit gallery lined with fluted glass doors and a recessed bench.'],
   ['Treatment', 'A private suite', 'A reclining chair, task lamp and pale oak cabinetry in a private skin care suite.']
 ]
+const destinations = ['/care/skin-health/','/care/preventive-care/','/care/follow-up/']
 const care = [
   ['Skin health', 'Tell your clinician what’s changed and what you’d like to address. If you choose to take photographs, you can look at them together at a later visit to see how your skin has changed.', 3],
   ['Preventive care', 'Talk through your health history and priorities. Your clinician may suggest checking vital signs, taking body measurements or ordering selected lab work, and explain what each could tell you.', 1],
@@ -39,7 +40,7 @@ function Care(){
             {name}<Plus aria-hidden="true"/>
           </button></h3>
           <div className="su-detail" id={'care-detail-'+i} aria-hidden={active!==i}>
-            <div><p>{text}</p></div>
+            <div><p>{text}</p><Link tabIndex={active===i?0:-1} className="su-read" href={destinations[i]}>Explore {name.toLowerCase()} <ArrowUpRight/></Link></div>
           </div>
         </div>)}
       </div>
@@ -112,6 +113,7 @@ export default function CareSections(){
         <div>
           <p>The plan for our Tulsa clinic begins with an indoor garden. A softly lit gallery leads to private consultation rooms and skin care suites.</p>
           <Link className="su-explore" href="/tour/" prefetch={false}><Box size={20} aria-hidden="true"/>Walk through Suzu</Link>
+          <Link className="su-read su-directory" href="/visit/">Browse all seven rooms <ArrowUpRight/></Link>
         </div>
       </div>
       <Gallery/>
@@ -126,6 +128,7 @@ export default function CareSections(){
           <summary>{question}<Plus aria-hidden="true"/></summary>
           <p>{answer}</p>
         </details>)}
+        <Link className="su-read" href="/questions/">All questions <ArrowUpRight/></Link>
       </div>
     </section>
   </div>

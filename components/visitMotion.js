@@ -15,9 +15,8 @@ export function mountVisit(root){
   const frames=all('.still').map((f,i)=>({f,pic:f.firstElementChild,label:labels[i]}))
   const n=frames.length, stop=n+.36
   const portals=$('.portals'), light=$('.photo-light'), facial=$('.cleansing')
-  const mini=$('.sound-dock'), message=$('.sound-notice'), audio=$('audio')
+  const mini=$('.sound-dock'), message=$('.sound-notice'), audio=document.getElementById('suzu-garden-music')
   const playIcon=$('.play-toggle svg path')
-  audio.volume=.67
   const soundBtn=$('.visit-head .sound-switch'), playBtn=$('.play-toggle')
   const timer=$('.running-time'), segments=all('.route button'), lines=all('.route i')
   const heroCopy=$('.garden-copy'), foot=$('.scene-foot'), garden=$('.garden-scene')
@@ -207,7 +206,7 @@ export function mountVisit(root){
   on(window,'wheel',interrupt,{passive:true})
   on(window,'touchmove',interrupt,{passive:true})
   on(document,'pointerdown',e=>{if(e.target===document.documentElement)interrupt()})
-  on(document,'click',e=>{if(e.target.closest('a,.room-details'))interrupt()},{capture:true})
+  on(document,'click',e=>{if(e.target.closest('a,.room-details,.brief-entry'))interrupt()},{capture:true})
   on(document,'keydown',e=>{
     if(['Home','End','PageUp','PageDown','ArrowUp','ArrowDown'].includes(e.key)||e.key===' '&&!e.target.closest('button'))interrupt()
     if(e.key==='Escape'&&guiding)pause(true)
@@ -234,6 +233,6 @@ export function mountVisit(root){
     cancelAnimationFrame(tick)
     cancelAnimationFrame(raf)
     clearTimeout(noticeTimer)
-    audio.pause()
+    // The app shell owns playback while visitors move to a room or care page.
   }
 }

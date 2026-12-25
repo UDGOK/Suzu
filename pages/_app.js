@@ -3,13 +3,16 @@ import {useState} from 'react'
 import {useRouter} from 'next/router'
 import Link from 'next/link'
 import {Box, Menu, X} from 'lucide-react'
+import {GardenAudio} from '../components/Ambience'
 import '../styles/site.css'
 import '../styles/tour.css'
 import '../styles/conservatory.css'
 import '../styles/visit.css'
 import '../styles/sections.css'
+import '../styles/ambience.css'
+import '../styles/chapters.css'
 
-const links=[['The care','/#care'],['The space','/#space'],['Questions','/#questions']]
+const links=[['The care','/care/'],['The space','/visit/'],['Questions','/questions/']]
 function Header({tour}){
   const [open,setOpen]=useState(false)
   return <header className="site-head" onKeyDown={e=>{if(e.key==='Escape')setOpen(false)}}>
@@ -24,12 +27,13 @@ export default function App({Component,pageProps}){
   const route=useRouter().pathname
   return <><Head>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-    <meta name="theme-color" content="#f9f6ef"/><link rel="icon" href="/suzu/suzu-icon.svg"/>
-    <meta name="description" content="Explore the proposed Suzu Health clinic in Tulsa, Oklahoma. Discover the plan for preventive care, personalized skin care and the indoor garden in our virtual tour."/>
+    <meta key="theme" name="theme-color" content="#f9f6ef"/><link rel="icon" href="/suzu/suzu-icon.svg"/>
+    <meta key="description" name="description" content="Explore the proposed Suzu Health clinic in Tulsa, Oklahoma. Discover the plan for preventive care, personalized skin care and the indoor garden in our virtual tour."/>
     <meta property="og:site_name" content="Suzu Health"/>
   </Head>
   <a className="skip" href="#content">Skip to content</a>
-  {route!=="/" && <Header key={route} tour={route==="/tour"}/>}
+  <GardenAudio/>
+  {(route==="/tour"||route==="/404") && <Header key={route} tour={route==="/tour"}/>}
   <main id="content"><Component {...pageProps}/></main>
   <footer className="site-foot"><div className="page-width foot-inside">
    <Link href="/" aria-label="Home"><img src="/suzu/suzu-lockup-light.svg" alt="Suzu Longevity and Wellness"/></Link>

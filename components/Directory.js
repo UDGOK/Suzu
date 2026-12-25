@@ -1,0 +1,32 @@
+import Link from 'next/link'
+import {ArrowUpRight,Plus} from 'lucide-react'
+import {ReadingFrame,Cover,Picture,Display,number} from './ReadingFrame'
+
+export default function Directory({area,title,lead,list,cover}){
+  const faq=area==='questions', room=area==='visit'
+  return <ReadingFrame key={area} title={title} lead={lead} cover={cover} url={'/'+area+'/'} area={area} motion={room?'doors':faq?'light':'turn'}>
+    <Cover title={title} label="Suzu Health　/　Tulsa" lead={lead} cover={cover} action={faq?'Read answers':room?'Browse rooms':'Browse care'} tour="/tour/"/>
+    <section id="begin" className={'rd-directory'+(faq?' rd-questions':'')} aria-label={title}>
+      <div className="rd-directory-art" aria-hidden>
+        <div className="rd-window">
+          {list.map(item=><div className="rd-frame" key={item.name}><Picture subject={item.cover}/></div>)}
+        </div>
+      </div>
+      <div className="rd-index">
+        <span className="rd-caption">{faq?'Before you visit':room?'Choose a room':'What brings you in?'}</span>
+        {list.map(({name,url,answer},i)=>faq?
+          <details className="rd-row" key={name} open={i===0}><summary>{name}<Plus/></summary><p>{answer}</p></details>:
+          <Link className="rd-row" key={name} href={url} prefetch={false}>
+            <span>{number(i+1)}</span><span><Display text={name}/></span><ArrowUpRight/>
+          </Link>)}
+      </div>
+    </section>
+    <nav className="rd-related" aria-label="More to explore">
+      <span className="rd-caption">More at Suzu</span>
+      {area!=='visit'&&<Link href="/visit/" className="rd-path">The rooms <ArrowUpRight/></Link>}
+      {area!=='care'&&<Link href="/care/" className="rd-path">The care <ArrowUpRight/></Link>}
+      {area!=='questions'&&<Link href="/questions/" className="rd-path">Questions <ArrowUpRight/></Link>}
+      <Link href="/#visit" className="rd-path">Guided visit <ArrowUpRight/></Link>
+    </nav>
+  </ReadingFrame>
+}
