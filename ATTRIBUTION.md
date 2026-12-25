@@ -23,4 +23,4 @@ The added welcome, lounge, product, portrait, notebook and gallery scenes are AI
 
 The garden, imaging suite and treatment room motion studies were generated in Higgsfield using SUZU room references. They illustrate the proposed design. Equipment and door movement are conceptual.
 
-“Under the Olive Tree” is an original instrumental generated with OpenAI Sound for SUZU. A soft entrance, stereo level adjustment and a fading tail suit optional, repeating background listening.
+“Under the Olive Tree” is an original instrumental generated with OpenAI Sound for SUZU. The current score, “Still Garden”, is an original instrumental generated with OpenAI Sound for SUZU, edited and mixed for continuous, optional playback.

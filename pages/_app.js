@@ -36,7 +36,7 @@ export default function App({Component,pageProps}){
     <meta property="og:site_name" content="Suzu Health"/>
   </Head>
   <a className="skip" href="#content">Skip to content</a>
-  {route!=='/owner' && <GardenAudio/>}
+  {route!=='/owner' && route!=='/404' && <GardenAudio/>}
   {(route==="/tour"||route==="/404") && <Header key={route} tour={route==="/tour"}/>}
   <main id="content"><Component {...pageProps}/></main>
   <footer className="site-foot"><div className="page-width foot-inside">

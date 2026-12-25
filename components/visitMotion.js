@@ -1,3 +1,4 @@
+import {garden as player} from './gardenPlayer'
 import {filmTrack} from './RoomFilm'
 import {motionPreference} from './MotionPreference'
 
@@ -22,7 +23,7 @@ export function mountVisit(root){
   const studio=$('.suite-arch')
   const doorTitle=$('.door-title')
   const portals=$('.portals')
-  const mini=$('.sound-dock'), message=$('.sound-notice'), audio=document.getElementById('suzu-garden-music')
+  const mini=$('.sound-dock'), message=$('.sound-notice')
   const playIcon=$('.play-toggle svg path')
   const soundBtn=$('.visit-head .sound-switch'), listen=$('.listen'), playBtn=$('.play-toggle')
   const timer=$('.running-time'), segments=all('.route button'), lines=all('.route i')
@@ -30,41 +31,30 @@ export function mountVisit(root){
   const cue=$('.first-room')
   const seconds=8, entrySeconds=5.6
   let base=0, unit=1, t=0, chapter=-1, raf=0, startedAt=0, from=0
-  let guiding=false, wantMusic=false, pausedWithSound=false, noticeTimer
+  let guiding=false, noticeTimer
   const timeFor = x => x<=1 ? x*entrySeconds : entrySeconds+(x-1)*seconds
   const total = timeFor(stop)
   const positionFor = s => s<=entrySeconds ? s/entrySeconds : 1+(s-entrySeconds)/seconds
   const format=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')
-  const musicOn=()=>!audio.paused&&!audio.ended
-  function soundState() {
-    const on=musicOn()
-    if(soundBtn.getAttribute('aria-pressed')!==String(on)){
-      soundBtn.setAttribute('aria-pressed',String(on))
-      listen.setAttribute('aria-pressed',String(on))
-      listen.lastElementChild.textContent=on?'Music off':'Music only'
-      soundBtn.lastElementChild.textContent=on?'Music on':'Music off'
+  function soundState(){
+    const active=player.enabled(), {status}=player.snapshot()
+    if(soundBtn.dataset.sound!==status){
+      soundBtn.dataset.sound=status
+      for(const button of [soundBtn,listen])button.setAttribute('aria-pressed',String(active))
+      listen.lastElementChild.textContent={playing:'Music off',loading:'Cancel',off:'Music only',error:'Retry music'}[status]
+      soundBtn.lastElementChild.textContent={playing:'Music on',loading:'Loading…',off:'Music off',error:'Retry music'}[status]
+      clearTimeout(noticeTimer)
+      message.textContent=status==='error'?'Music couldn’t start. Tap the music control to try again.':''
+      if(message.textContent)noticeTimer=setTimeout(()=>message.textContent='',4600)
     }
-    const dockVisible=on&&((chapter===0&&t>.11)||scrollY>base+unit*stop+30)
+    const dockVisible=active&&((chapter===0&&t>.11)||scrollY>base+unit*stop+30)
     if(mini.hidden===dockVisible)mini.hidden=!dockVisible
   }
-  function music(on){
-    wantMusic=on
-    if(!on){audio.pause();soundState();return}
-    if(audio.error)audio.load()
-    message.textContent=''
-    audio.play().catch(err=>{
-      if(!wantMusic||err.name==='AbortError')return
-      wantMusic=false
-      soundState()
-      message.textContent='Music couldn’t start. Tap the music control to try again.'
-      clearTimeout(noticeTimer)
-      noticeTimer=setTimeout(()=>message.textContent='',4600)
-    })
-  }
-  for(const ev of ['play','pause','ended','error'])on(audio,ev,soundState)
-  on(soundBtn,'click',()=>{pausedWithSound=false;music(!musicOn())})
-  on(listen,'click',()=>{pausedWithSound=false;music(!musicOn())})
-  on(mini,'click',()=>{pausedWithSound=false;music(false)})
+  const unsubscribe=player.subscribe(soundState)
+  soundState()
+  on(soundBtn,'click',player.toggle)
+  on(listen,'click',player.toggle)
+  on(mini,'click',()=>player.set(false))
   const done=()=>t>=stop-.003
   function controlState(){
     const openingAction=guiding?'Pause visit':'Play with music'
@@ -195,11 +185,9 @@ export function mountVisit(root){
     schedule()
   }
   let tick=0
-  function pause(both=false){
-    if(guiding&&both)pausedWithSound=musicOn()
+  function pause(){
     guiding=false
     cancelAnimationFrame(tick)
-    if(both)music(false)
     controlState()
   }
   const place=(amount,instant=true)=>window.scrollTo({top:amount<=0?0:base+amount*unit,behavior:instant||reduce.matches?'instant':'smooth'})
@@ -214,16 +202,13 @@ export function mountVisit(root){
     }
     if(clock>=total){
       guiding=false
-      pausedWithSound=musicOn()
-      music(false)
       schedule()
     }else tick=requestAnimationFrame(drive)
   }
   function play(withMusic){
-    if(guiding){pause(true);return}
-    if(done()){place(1);t=1;audio.currentTime=0}
-    if(withMusic||pausedWithSound)music(true)
-    pausedWithSound=false
+    if(guiding){pause();return}
+    if(done()){place(1);t=1}
+    if(withMusic)player.set(true)
     guiding=true
     startedAt=performance.now()
     from=timeFor(t)
@@ -249,15 +234,15 @@ export function mountVisit(root){
   on(document,'click',e=>{if(e.target.closest('a,.room-details,.brief-entry'))interrupt()},{capture:true})
   on(document,'keydown',e=>{
     if(['Home','End','PageUp','PageDown','ArrowUp','ArrowDown'].includes(e.key)||e.key===' '&&!e.target.closest('button'))interrupt()
-    if(e.key==='Escape'&&guiding)pause(true)
+    if(e.key==='Escape'&&guiding)pause()
     if(chapter && scrollY <= base+unit*stop+1 && !e.target.closest('dialog') && !e.defaultPrevented &&
         ['ArrowLeft','ArrowRight'].includes(e.key)&&!e.altKey&&!e.metaKey&&!e.ctrlKey){
       e.preventDefault()
       jump(chapter+(e.key==='ArrowLeft'?-1:1))
     }
   })
-  on(document,'visibilitychange',()=>{if(document.hidden)pause(true)})
-  on(window,'pagehide',()=>pause(true))
+  on(document,'visibilitychange',()=>{if(document.hidden)pause()})
+  on(window,'pagehide',()=>pause())
   on(window,'scroll',schedule,{passive:true})
   on(window,'resize',measure)
   on(reduce,'change',()=>{pause();measure()})
@@ -270,7 +255,8 @@ export function mountVisit(root){
     listeners.abort()
     film.destroy()
     observer.disconnect()
-    guiding=wantMusic=false
+    unsubscribe()
+    guiding=false
     cancelAnimationFrame(tick)
     cancelAnimationFrame(raf)
     clearTimeout(noticeTimer)

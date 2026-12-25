@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import {applyTourLighting} from './tourLighting'
 import {MotionToggle,motionPreference} from './MotionPreference'
 import React,{useEffect,useRef,useState} from 'react'
@@ -590,8 +591,8 @@ export default function VirtualWalkthrough(){
    <div className="szt-more">
     {mode==='photo'&&<button type="button" onClick={()=>{slide(activeRoom);focusView()}}><Play/>Room slideshow</button>}
     {mode!=='tour'&&<button type="button" onClick={()=>{switchTo('tour',0);focusView()}}><Box/>Play the 3D camera path</button>}
-    {mode!=='tour'&&mode!=='orbit'&&nextUrl&&<a href={'/visit/'+nextUrl+'/'}>Explore {current.name.toLowerCase()} ↗</a>}
-    {(current.image==='consult'||current.image==='recovery')&&<a href="/care/migraine/">Migraine care ↗</a>}
+    {mode!=='tour'&&mode!=='orbit'&&nextUrl&&<Link prefetch={false} href={'/visit/'+nextUrl+'/'}>Explore {current.name.toLowerCase()} ↗</Link>}
+    {(current.image==='consult'||current.image==='recovery')&&<Link prefetch={false} href="/care/migraine/">Migraine care ↗</Link>}
    </div>
   </div>
   <p className="szt-foot">The film illustrates our proposed six suites around an indoor garden. Choose a room to see it up close, or open Plan to walk through the 3,200 sq ft model.</p>

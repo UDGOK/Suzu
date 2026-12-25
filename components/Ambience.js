@@ -1,64 +1,47 @@
-import {useEffect, useRef, useState} from 'react'
-import {useRouter} from 'next/router'
+import {useEffect,useSyncExternalStore} from 'react'
+import {Pause,Play,Volume1,Volume2} from 'lucide-react'
+import {garden} from './gardenPlayer'
 
-// One media element stays mounted across client-side navigation. An initial
-// visit or a full reload always starts quietly and never requests the track.
+const useMusic=()=>useSyncExternalStore(garden.subscribe,garden.snapshot,garden.serverSnapshot)
+const active=s=>s==='playing'||s==='loading'
+
 export function GardenAudio(){
-  const ref=useRef(null)
-  const {pathname,asPath}=useRouter()
-  useEffect(()=>{
-    const audio=ref.current
-    audio.volume=.65
-    return ()=>audio.pause()
-  },[])
-  useEffect(()=>{
-    // The guided player handles its own visibility changes on the homepage,
-    // where it pauses both motion and music together.
-    if(pathname==='/')return
-    const audio=ref.current
-    const pause=()=>audio.pause()
-    const visibility=()=>{if(document.hidden)pause()}
-    if(pathname==='/404'||!document.querySelector('.su-music'))pause()
-    document.addEventListener('visibilitychange',visibility)
-    window.addEventListener('pagehide',pause)
-    return ()=>{
-      document.removeEventListener('visibilitychange',visibility)
-      window.removeEventListener('pagehide',pause)
-    }
-  },[pathname,asPath])
-  return <audio ref={ref} id="suzu-garden-music" className="garden-music"
-    preload="none" playsInline loop src="/suzu/motion/olive.mp3"/>
+  useEffect(garden.mount,[])
+  return null
 }
 
 export function MusicToggle({className=''}){
-  const [playing,setPlaying]=useState(false)
-  const [failed,setFailed]=useState(false)
-  useEffect(()=>{
-    const audio=document.getElementById('suzu-garden-music')
-    const sync=()=>setPlaying(!audio.paused&&!audio.ended&&!audio.error)
-    const events=['play','pause','ended','error']
-    events.forEach(event=>audio.addEventListener(event,sync))
-    sync()
-    return ()=>events.forEach(event=>audio.removeEventListener(event,sync))
-  },[])
-  function toggle(){
-    const audio=document.getElementById('suzu-garden-music')
-    setFailed(false)
-    if(!audio.paused&&!audio.error){audio.pause();return}
-    if(audio.error)audio.load()
-    audio.play().catch(error=>{
-      if(error.name==='AbortError')return
-      setPlaying(false)
-      setFailed(true)
-    })
-  }
+  const {status}=useMusic()
+  const label={loading:'Loading…',playing:'Music on',off:'Music off',error:'Retry music'}[status]
   return <button type="button" className={('su-music '+className).trim()}
-    onClick={toggle} aria-label="Spa music" aria-pressed={playing}>
+    onClick={garden.toggle} aria-label="Spa music" title={label} aria-pressed={active(status)} data-sound={status}>
     <svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true">
-      {[6,12,18,12,6].map((height,i)=>
+      {status==='error'?<path d="M11 3v10m0 5v.1"/>:[6,12,18,12,6].map((height,i)=>
         <path key={i} d={'M'+(3+i*4)+' '+(11-height/2)+'v'+height}/>
       )}
     </svg>
-    <span aria-live="polite">{failed?'Retry music':playing?'Music on':'Music off'}</span>
+    <span aria-live="polite">{label}</span>
   </button>
+}
+
+export function Listening(){
+  const {status,volume}=useMusic()
+  const on=active(status)
+  return <section className="su-listen" id="still-garden" aria-labelledby="listen-title">
+    <div>
+      <span className="rd-caption">Optional music</span>
+      <h2 id="listen-title">Still <i>Garden</i></h2>
+      <p>Soft piano and strings. Start low, or choose silence if sound feels uncomfortable.</p>
+    </div>
+    <div className="su-sound-controls">
+      <button type="button" onClick={garden.toggle} aria-pressed={on} aria-label="Play Still Garden">
+        {on?<Pause/>:<Play/>}<span aria-live="polite">{{off:'Listen',loading:'Cancel',playing:'Pause',error:'Retry'}[status]}</span>
+      </button>
+      <label>{volume>55?<Volume2/>:<Volume1/>}
+        <input type="range" aria-label="Music volume" aria-valuetext={volume+' percent'} value={volume}
+          min="0" max="100" onChange={e=>garden.volume(e.target.valueAsNumber)}/>
+        <span>{volume}%</span>
+      </label>
+    </div>
+  </section>
 }

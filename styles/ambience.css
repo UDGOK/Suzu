@@ -15,3 +15,33 @@
 }
 @keyframes su-ambience{0%{transform:scaleY(.36)}60%{transform:scaleY(1.12)}100%{transform:scaleY(.53)}}
 @media(max-width:580px){.su-music{font-size:.86rem;padding-inline:11px;gap:6px}}
+
+/* Static feedback stays visible when text or animation is hidden. */
+.szt-bar>.su-music[aria-pressed=true]{background:var(--olive);color:var(--paper);border-color:var(--olive)}
+.reading .rd-tools .su-music[aria-pressed=true]{background:var(--white);color:var(--deep)}
+.su-music[data-sound=loading]{outline:1px dashed currentColor;outline-offset:2px}
+.su-music[data-sound=loading] path{animation:none}
+.su-listen{
+  scroll-margin-top:var(--head);display:flex;align-items:center;justify-content:space-between;gap:28px 60px;flex-wrap:wrap;
+  padding:clamp(32px,4vw,64px) calc(var(--gutter) + 1.4vw);color:var(--white);background:var(--deep)
+}
+.su-listen .rd-caption{color:#decda9}
+.reading .su-listen h2{font:400 clamp(2.55rem,4.3vw,4.65rem)/1.1 var(--serif);letter-spacing:-.036em;margin:12px 0}
+.su-listen h2 i{color:#ffedce}
+.su-listen p{max-width:43ch;line-height:1.55}
+.su-sound-controls,.su-sound-controls label,.reading .su-sound-controls button{display:flex;align-items:center;justify-content:center;gap:12px}
+.su-sound-controls{gap:clamp(20px,3vw,48px);flex-wrap:wrap;justify-content:flex-start;max-width:100%}
+.reading .su-sound-controls button{color:var(--deep);background:var(--white);border-radius:40px;min-height:48px;min-width:124px;padding:10px 19px}
+.su-sound-controls label{min-width:0;flex:1;font-size:.93rem;font-variant-numeric:tabular-nums;gap:9px}
+.su-sound-controls label span{min-width:4.5ch;text-align:right}
+.su-sound-controls input{min-width:0;width:clamp(120px,14vw,222px);height:44px;accent-color:#e8cf9e;margin:0;cursor:pointer}
+.su-sound-controls label svg{flex-shrink:0}
+@media(max-width:650px){
+  .su-listen{padding-inline:var(--gutter)}
+  .su-sound-controls{width:100%;gap:18px}
+  .reading .su-sound-controls button{min-width:110px;padding:9px 13px;gap:7px}
+  .su-sound-controls input{flex:1;width:100%}
+}
+@media(max-width:360px){
+ .su-sound-controls label svg{display:none}
+}

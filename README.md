@@ -37,9 +37,11 @@ The visit descriptions and image selections live in `data/visit.js`. The room ke
 
 ## Individual pages
 
-The public site includes a directory at `/visit/`, eight room routes under `/visit/<slug>/`, three care pathways under `/care/<slug>/`, the `/care/` directory and `/questions/`. The existing homepage anchors still work.
+The public site includes a directory at `/visit/`, eight room routes under `/visit/<slug>/`, four care pathways under `/care/<slug>/`, the `/care/` directory and `/questions/`. The existing homepage anchors still work.
 
-The static path lists are derived from `data/rooms.js` and `data/services.js`. Keep the three stages for each page aligned with the four entries in `data/chapters.js` (cover plus three scenes). Each scene has a focal point for the narrow crop. Chapters use scroll position with no scroll interception, and have a low-motion mode. The site shell owns a single audio element. Client-side transitions preserve opted-in playback between pages. The same music control is available in the 3D tour. Hidden tabs pause playback.
+The static path lists are derived from `data/rooms.js` and `data/services.js`. Keep the three stages for each page aligned with the four entries in `data/chapters.js` (cover plus three scenes). Each scene has a focal point for the narrow crop. Chapters use scroll position with no scroll interception, and have a low-motion mode. The site shell owns one on-demand music player. Visual controls and route changes between public pages leave it playing. Tabs pause while hidden and only resume a visitor’s active session. Fresh visits, owner sign-in and error pages are silent.
+
+The Still Garden master has a nine-second musical crossfade. The web asset at `public/suzu/motion/still-garden.mp3` includes 240 ms of adjacent audio at both ends of its 132-second period. Keep the period in `components/gardenPlayer.js` aligned with any replacement. The player decodes the track once and blends the overlap before looping. Check a full repeat, the end of the homepage guide, the tour links, the migraine volume control and the background/foreground transition after changes.
 
 
 ## Tour layout

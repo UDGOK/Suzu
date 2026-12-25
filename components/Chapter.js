@@ -1,3 +1,4 @@
+import {Listening} from './Ambience'
 import Link from 'next/link'
 import {RoomFilm} from './RoomFilm'
 import {ArrowRight,ArrowLeft,ArrowUpRight,Plus,Box,BookOpen} from 'lucide-react'
@@ -55,7 +56,7 @@ export default function Chapter({page,related,next,previous,total}){
         <Link href={next.url} aria-label={'Next — '+next.name}><ArrowRight/></Link>
       </div>
     </Cover>
-    {migraine&&<EmergencyNote id="urgent-care"/>}
+    {migraine&&<><EmergencyNote id="urgent-care"/><Listening/></>}
     <Story page={page}/>
     {migraine&&<HeadacheDiary/>}
     <section className="rd-notes" id="details" data-reveal="">
