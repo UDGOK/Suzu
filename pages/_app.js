@@ -1,0 +1,36 @@
+import Head from 'next/head'
+import {useState} from 'react'
+import {useRouter} from 'next/router'
+import Link from 'next/link'
+import {Box, Menu, X} from 'lucide-react'
+import '../styles/site.css'
+import '../styles/tour.css'
+
+const links=[['The care','/#care'],['The space','/#space'],['Questions','/#questions']]
+function Header({tour}){
+  const [open,setOpen]=useState(false)
+  return <header className="site-head" onKeyDown={e=>{if(e.key==='Escape')setOpen(false)}}>
+    <div className="page-width bar">
+      <Link className="logo" href="/" aria-label="Suzu Health home" onClick={()=>setOpen(false)}><img src="/suzu/suzu-lockup-bronze.svg" alt="Suzu Longevity and Wellness"/></Link>
+      <nav id="nav" aria-label="Main" data-open={open}>{links.map(([l,url])=><Link key={l} href={url} onClick={()=>setOpen(false)}>{l}</Link>)}</nav>
+      <div className="head-controls">{tour?<Link className="cta outline" href="/">Back to Suzu</Link>:<Link className="cta" href="/tour/" prefetch={false}><Box size={18}/>Explore in 3D</Link>}
+      <button className="menu-toggle" aria-label={open?'Close menu':'Open menu'} aria-expanded={open} aria-controls="nav" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button></div>
+    </div></header>
+}
+export default function App({Component,pageProps}){
+  const route=useRouter().pathname
+  return <><Head>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+    <meta name="theme-color" content="#f9f6ef"/><link rel="icon" href="/suzu/suzu-icon.svg"/>
+    <meta name="description" content="Explore the proposed Suzu Health clinic in Tulsa, Oklahoma. Discover the plan for preventive care, personalized skin care and the indoor garden in our virtual tour."/>
+    <meta property="og:site_name" content="Suzu Health"/>
+  </Head>
+  <a className="skip" href="#content">Skip to content</a>
+  <Header key={route} tour={route==='/tour'}/>
+  <main id="content"><Component {...pageProps}/></main>
+  <footer className="site-foot"><div className="page-width foot-inside">
+   <Link href="/" aria-label="Home"><img src="/suzu/suzu-lockup-light.svg" alt="Suzu Longevity and Wellness"/></Link>
+   <div><b>Suzu Health</b><p>Tulsa, Oklahoma · In development</p></div>
+   <p>All images and 3D views illustrate the proposed clinic. Services and room layouts may change before opening.</p>
+  </div></footer></>
+}
