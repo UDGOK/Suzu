@@ -1,19 +1,35 @@
 import React,{useEffect,useRef,useState} from 'react'
-import {Play,Pause,RotateCcw,ArrowUp,ArrowDown,ArrowLeft,ArrowRight,Box,Footprints,Images,Maximize2,Minimize2,RotateCw} from 'lucide-react'
-import {canWalk} from '../data/virtual_nav.mjs'
+import {Play,Pause,RotateCcw,ArrowUp,ArrowDown,ArrowLeft,ArrowRight,Box,Footprints,Images,Map as PlanIcon,Maximize2,Minimize2,RotateCw} from 'lucide-react'
+import {MusicToggle} from './Ambience'
+import {canWalk,roomViews,duration as DURATION} from '../data/virtual_nav.mjs'
 
-const FT=.3048, DURATION=36, model='/suzu/virtual/Suzu_Flagship_Virtual.glb'
-const stops=[
- {name:'Reception',time:4,x:11,y:55,look:[5,47],image:'reception'},
- {name:'Gallery hall',time:8,x:13.2,y:40.4,look:[35,40.4],image:'corridor'},
- {name:'Assessment',time:12,x:15.5,y:34.5,look:[16,25],image:'assessment'},
- {name:'Garden lounge',time:19,x:36,y:47.5,look:[41,54],image:'garden'},
- {name:'Consultation',time:25,x:56.5,y:46.1,look:[56,54],image:'consult'},
- {name:'Skin imaging',time:27,x:79.2,y:34.9,look:[76.8,24.9],image:'skin'},
- {name:'Treatment',time:32,x:106,y:34.2,look:[106,26],image:'energy'}
-]
-const poster='/suzu/interiors/Suzu_Conservatory.jpg'
-const still=i=>'/suzu/virtual/'+stops[i].image+'.jpg'
+const FT=.3048, revision='courtyard-3200', model='/suzu/virtual/Suzu_Flagship_Virtual.glb?v='+revision
+// The numbered markers correspond to the suite numbers at each door.
+const destinations={
+ reception:['R',8,26],garden:['G',22.5,31],consult:['06',35.5,31.8],
+ assessment:['01',21.5,7.7],exam:['02',36.5,7.7],skin:['03',51.5,7.7],
+ energy:['04',48.5,29],treatment:['05',61.5,29],corridor:['A',42,19],
+ private:['B',55,38.1],recovery:['C',74,34.6]
+}
+const stops=roomViews.map(([image,name,eye,focus,lens])=>({image,name,eye,focus,lens,pin:destinations[image]}))
+const order=Object.keys(destinations).map(key=>stops.findIndex(stop=>stop.image===key))
+const still=i=>'/suzu/virtual/'+stops[i].image+'.jpg?v='+revision
+const marker=i=>stops[i].pin[0]
+function FloorPlan({active,onChoose,viewRef,showLocation}){
+ return <div className="szt-plan">
+  <div className="szt-plan-copy"><span>3,200 sq ft · Six suites</span><h2>Find <em>your room.</em></h2>
+   <p>Choose a room to step inside. Suites 04 and 05 both open onto the private gallery.</p>
+   <div className="szt-legend">{[...order].sort((a,b)=>marker(a).localeCompare(marker(b))).map(i=><button key={i} aria-pressed={active===i} onClick={()=>onChoose(i)}><b>{marker(i)}</b>{stops[i].name}</button>)}</div>
+   {showLocation&&<span className="szt-key"><i/> Your position</span>}
+  </div>
+  <div className="szt-map">
+   <img src="/suzu/virtual/plan.jpg" alt="Floor plan with three diagnostic rooms across the main gallery from the garden, consultation room and two treatment suites."/>
+   {order.map(i=><button key={i} title={stops[i].name} aria-label={'Enter '+stops[i].name} aria-pressed={i===active} onClick={()=>onChoose(i)}
+     style={{left:stops[i].pin[1]*1.25+'%',top:stops[i].pin[2]*2.5+'%'}}>{marker(i)}</button>)}
+   <span className="szt-here" ref={viewRef} hidden={!showLocation} aria-hidden="true"/>
+  </div>
+ </div>
+}
 const modes=[['photo','Gallery',Images],['tour','Guided tour',Play],['walk','Free walk',Footprints],['orbit','Cutaway',Box]]
 const clock=t=>'0:'+String(Math.floor(t)).padStart(2,'0')
 // Meshopt stores quantized attributes; dequantize before applying world matrices to static batches.
@@ -27,6 +43,7 @@ function floatGeometry(src,THREE){
  }
  return g
 }
+const isCover=o=>/^(CEILING[ _]|Plaster[ _]lintel|Bronze[ _]soffit|Bronze[ _]transom|Window[ _]rail|Grazing[ _]light|Shadow[ _]recess[ _]over|Exterior[ _]timber[ _]fin|Garden[ _]diffusion|Stone[ _]landing)/.test(o.name)
 function batchStatic(root,THREE,mergeGeometries){
   root.updateMatrixWorld(true);const batches=new Map(),sources=[]
   root.traverse(o=>{
@@ -36,7 +53,7 @@ function batchStatic(root,THREE,mergeGeometries){
     // Keep dense foliage and fittings quantized, shared and independently frustum culled.
     if((g.index?.count??g.attributes.position.count)>30000)return
     const pos=new THREE.Vector3().setFromMatrixPosition(o.matrixWorld)
-    const ceil=o.name.startsWith('CEILING_')||o.name.startsWith('CEILING ')
+    const ceil=isCover(o)
     const key=[material.uuid,ceil?'roof':'room',Math.floor(pos.x/8),Math.floor(pos.z/8),Object.keys(g.attributes).sort().join(','),!!g.index].join('|')
     let entry=batches.get(key);if(!entry){entry={material,ceil,meshes:[]};batches.set(key,entry)}entry.meshes.push(o)
   })
@@ -52,40 +69,17 @@ function batchStatic(root,THREE,mergeGeometries){
   const retained=new Set();root.traverse(o=>{if(o.geometry)retained.add(o.geometry)})
   for(const g of new Set(sources))if(!retained.has(g))g.dispose()
 }
-// On software graphics, cluster vertices only on dense decorative objects. Keep the
-// original attributes of each representative and share the reduced index across copies.
-function reduceDetails(meshes,THREE){
- const shared=new Map()
- for(const mesh of meshes){
-  const g=mesh.geometry,p=g.attributes.position,idx=g.index
-  if(!idx||idx.count<30000)continue
-  if(shared.has(p)){mesh.geometry=shared.get(p);continue}
-  g.computeBoundingBox()
-  const {min,max}=g.boundingBox
-  const scale=axis=>16/Math.max(1e-6,max[axis]-min[axis])
-  const sx=scale('x'),sy=scale('y'),sz=scale('z')
-  const grid=new Int32Array(17**3).fill(-1),remap=new Uint32Array(p.count)
-  for(let i=0;i<p.count;i++){
-   const key=Math.round((p.getX(i)-min.x)*sx)+17*Math.round((p.getY(i)-min.y)*sy)+289*Math.round((p.getZ(i)-min.z)*sz)
-   if(grid[key]===-1)grid[key]=i
-   remap[i]=grid[key]
-  }
-  const indices=[],seen=new Set()
-  for(let i=0;i<idx.count;i+=3){
-   const a=remap[idx.getX(i)],b=remap[idx.getX(i+1)],c=remap[idx.getX(i+2)]
-   if(a===b||a===c||b===c)continue
-   const key=(a*p.count+b)*p.count+c
-   if(seen.has(key))continue
-   seen.add(key);indices.push(a,b,c)
-  }
-  if(!indices.length)continue
-  const reduced=new THREE.BufferGeometry()
-  for(const [name,attribute] of Object.entries(g.attributes))reduced.setAttribute(name,attribute)
-  reduced.setIndex(indices)
-  shared.set(p,reduced);mesh.geometry=reduced
- }
+function frameLens(camera,lens){
+ // Preserve the Blender frame at 16:10, with a wider vertical view on a phone.
+ camera.fov=2*Math.atan(18/(lens*Math.max(1.06,Math.min(camera.aspect,1.68))))*180/Math.PI
+ camera.updateProjectionMatrix()
 }
-function makeCameraAt(camera,s){camera.position.set(s.x*FT,5.3*FT,s.y*FT);camera.lookAt(s.look[0]*FT,4.8*FT,s.look[1]*FT)}
+function makeCameraAt(camera,s){
+ const [x,y,z]=s.eye, [a,b,c]=s.focus
+ camera.position.set(x*FT,z*FT,y*FT)
+ camera.lookAt(a*FT,c*FT,b*FT)
+ frameLens(camera,s.lens)
+}
 function release(root){
  const seen=new Set()
  root?.traverse(o=>{
@@ -99,9 +93,11 @@ function release(root){
  })
 }
 export default function VirtualWalkthrough(){
- const host=useRef(null),api=useRef(null),state=useRef({t:0,i:0,mode:'photo',play:false})
+ const viewRef=useRef(null),host=useRef(null),api=useRef(null),state=useRef({t:0,i:1,mode:'photo',play:false})
  const [ready,status]=useState('idle'),[mode,setMode]=useState('photo'),[playing,setPlaying]=useState(false)
- const [time,setTime]=useState(0),[selected,setSelected]=useState(-1),[progress,setProgress]=useState(0)
+ const [time,setTime]=useState(0),[selected,setSelected]=useState(1),[progress,setProgress]=useState(0)
+ const [mapOpen,setMapOpen]=useState(false)
+ useEffect(()=>{if(mapOpen)api.current?.refresh()},[mapOpen])
  const [large,enlarge]=useState(false),[notice,warn]=useState(''),[attempt,reload]=useState(0)
  const live=mode!=='photo'&&mode!=='slides'&&ready==='ready'
  const slides=mode==='slides'||(mode==='tour'&&ready==='failed')
@@ -110,12 +106,17 @@ export default function VirtualWalkthrough(){
   state.current.mode=value;setMode(value);warn('')
   if(value!=='photo'&&value!=='slides'&&(ready==='idle'||(ready==='failed'&&value!=='tour'))){status('loading');setProgress(0);reload(n=>n+1)}
   if((value==='tour'||value==='slides')&&state.current.t>=DURATION)seek(0)
-  if(value==='walk')api.current?.jump(state.current.i)
+  if(value==='walk'){setSelected(state.current.i);api.current?.jump(state.current.i)}
   play(value==='tour'||value==='slides')
+ }
+ function enterRoom(i){
+  state.current.i=i;setSelected(i);warn('')
+  switchTo('walk')
+  host.current?.closest('.szt-shell')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
  }
  function choose(i){
   state.current.i=i;setSelected(i);warn('')
-  if(slides)switchTo('photo')
+  if(slides){state.current.mode='photo';setMode('photo');play(false)}
   else if(mode==='tour'||mode==='orbit')switchTo('walk')
   api.current?.jump(i)
  }
@@ -123,7 +124,11 @@ export default function VirtualWalkthrough(){
  useEffect(()=>{
   // Resolve once after hydration. The mode ref also guards Strict Mode's effect replay.
   if(state.current.mode!=='photo')return
-  const room=new URLSearchParams(window.location.search).get('room')
+  const search=new URLSearchParams(window.location.search)
+  if(search.get('view')==='plan')setMapOpen(true)
+  if(search.get('view')==='guided'){switchTo('tour');return}
+  if(search.get('view')==='cutaway'){switchTo('orbit');return}
+  const room=search.get('room')
   const i=stops.findIndex(stop=>stop.image===room)
   if(i<0)return
   choose(i)
@@ -194,7 +199,15 @@ export default function VirtualWalkthrough(){
    scene.add(new THREE.HemisphereLight('#fffcf5','#a0988a',1),new THREE.AmbientLight('#f8e6d1',.22))
    const sun=new THREE.DirectionalLight('#fff8ed',1.1)
    sun.position.set(12,26,18);scene.add(sun)
-   const fineDetails=[],decor=[]
+   // Opaque reeded panels can batch with their solid backing.
+   root.traverse(o=>{
+    if(!o.isMesh||!o.material)return
+    const m=o.material
+    if(/^(Reeded highlights|Fluted glass)/.test(m.name)){
+     m.transparent=false;m.opacity=1;m.depthWrite=true
+    }
+    if(m.transparent)m.depthWrite=false
+   })
    if(software){
     // CPU rasterizers struggle with the reflection prepass and physically based shaders.
     const simple=new Map()
@@ -208,30 +221,37 @@ export default function VirtualWalkthrough(){
       simple.set(m,new THREE.MeshLambertMaterial({color,map,emissive,side,transparent,opacity,alphaTest,depthWrite,vertexColors}))
      }
      o.material=simple.get(m)
-     if(/^(potted_plant_|tree_small_|Warm white LED)/.test(m.name))decor.push(o)
-     if(/^potted_plant_/.test(m.name))fineDetails.push([o,o.getWorldPosition(new THREE.Vector3())])
+
     })
    }else{
     const pm=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment()
     env=pm.fromScene(room,.04);scene.environment=env.texture;scene.environmentIntensity=.65;room.dispose();pm.dispose()
    }
-   const lamps=Array.from({length:software?1:4},()=>{const light=new THREE.PointLight('#fff0d7',26,7,2);scene.add(light);return light})
+   // Stable light above the skylight plus a local fill for the interior.
+   const skylight=new THREE.PointLight('#fff4de',16,5.65,2)
+   skylight.position.set(22.5*FT,10.84*FT,31*FT);scene.add(skylight)
+   const fill=new THREE.PointLight('#fff2df',5,4.9,2);scene.add(fill)
+
    const roof=[]
    batchStatic(root,THREE,mergeGeometries);scene.add(root)
-   if(software)reduceDetails(decor,THREE)
-   root.traverse(o=>{if(/^CEILING[_ ]/.test(o.name))roof.push(o)})
+
+   root.traverse(o=>{if(isCover(o))roof.push(o)})
    const walk=new THREE.PerspectiveCamera(65,1,.03,200),orbit=new THREE.PerspectiveCamera(45,1,.05,200)
    control=new OrbitControls(orbit,canvas)
    control.minDistance=10;control.maxDistance=140;control.maxPolarAngle=Math.PI*.48
    control.enableDamping=true;control.enabled=false;control.addEventListener('change',()=>{dirty=true})
-   const reset=()=>{control.target.set(18.3,0,9.15);orbit.position.copy(control.target).addScaledVector(new THREE.Vector3(14,29,23),Math.max(1,1.38/orbit.aspect));control.update();dirty=true}
+   const reset=()=>{control.target.set(40*FT,0,20*FT);orbit.position.copy(control.target).addScaledVector(new THREE.Vector3(.02,21,10.4),Math.max(1,1.56/orbit.aspect));control.update();dirty=true}
    const resize=()=>{
     const w=node.clientWidth,h=node.clientHeight
     if(!w||!h||dead)return
-    const maxSide=software?(s.play?480:720):(s.play?960:1440)
+    const maxSide=software?(s.play?590:990):(s.play?1240:1900)
     const scale=Math.min(window.devicePixelRatio||1,maxSide/Math.max(w,h))
     renderer.setSize(Math.round(w*scale),Math.round(h*scale),false)
+    const first=!orbit.userData.framed
+    orbit.userData.framed=true
     for(const camera of [walk,orbit,guided]){camera.aspect=w/h;camera.updateProjectionMatrix()}
+    frameLens(walk,stops[s.i].lens);frameLens(guided,18.6)
+    if(first||s.mode==='orbit')reset()
     dirty=true
    }
    observer=new ResizeObserver(resize);observer.observe(node);resize();reset()
@@ -250,7 +270,7 @@ export default function VirtualWalkthrough(){
    const turn=angle=>{walk.rotateOnWorldAxis(up,angle);dirty=true}
    const jump=i=>{makeCameraAt(walk,stops[i]);dirty=true}
    jump(s.i);seek(s.t)
-   api.current={move,turn,jump,seek,reset}
+   api.current={move,turn,jump,seek,reset,refresh:()=>requestAnimationFrame(()=>{dirty=true})}
    const keys=e=>{
     if(s.mode!=='walk'||e.metaKey||e.altKey||e.ctrlKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return
     const direction={w:'forward',s:'back',a:'left',d:'right',ArrowUp:'forward',ArrowDown:'back',ArrowLeft:'left',ArrowRight:'right'}[e.key]
@@ -274,7 +294,7 @@ export default function VirtualWalkthrough(){
     events.forEach(([obj,name,fn])=>obj.removeEventListener(name,fn))
    }
    let prev='',running=false,previous=performance.now(),shown=0
-   const pos=new THREE.Vector3()
+   const pos=new THREE.Vector3(),facing=new THREE.Vector3()
    function draw(now){
     if(dead)return
     const delta=Math.min(.5,(now-previous)/1000);previous=now
@@ -299,8 +319,17 @@ export default function VirtualWalkthrough(){
     if(dirty&&s.mode!=='photo'&&s.mode!=='slides'){
      const active=s.mode==='tour'?guided:control.enabled?orbit:walk
      active.getWorldPosition(pos)
-     for(const [mesh,center] of fineDetails)mesh.visible=control.enabled||center.distanceToSquared(pos)<64
-     lamps.forEach((light,i)=>{light.position.set(pos.x+(software?0:i%2?2:-2),2.6,pos.z+(software?0:i<2?2:-2));light.intensity=control.enabled?0:software?12:26})
+     if(viewRef.current&&!control.enabled){
+      const dot=viewRef.current
+      active.getWorldDirection(facing)
+      dot.style.left=Math.max(0,Math.min(100,pos.x/FT*1.25))+'%'
+      dot.style.top=Math.max(0,Math.min(99,pos.z/FT*2.5))+'%'
+      dot.style.rotate=(Math.atan2(facing.x,-facing.z)*180/Math.PI)+'deg'
+     }
+     fill.position.set(pos.x,2.63,pos.z+.33)
+     fill.intensity=control.enabled?0:software?5.5:6.2
+     skylight.intensity=control.enabled?2.3:14
+     scene.background.set(control.enabled?'#e9e2d4':'#dbceb7')
      renderer.render(scene,active);dirty=false
      if(software){pending=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush()}
     }
@@ -314,27 +343,30 @@ export default function VirtualWalkthrough(){
   boot().catch(failed)
   return()=>{if(!dead)cleanup()}
  },[attempt])
- const activeRoom=slides?Math.min(stops.length-1,Math.floor(time*stops.length/DURATION)):selected
- const cover=activeRoom<0?poster:still(activeRoom)
- const current=stops[Math.max(0,activeRoom)]
+ const activeRoom=slides?order[Math.min(order.length-1,Math.floor(time*order.length/DURATION))]:selected
+ const cover=still(activeRoom)
+ const current=stops[activeRoom]
  return <section className="sz-tour">
-  <div className="szt-intro"><h1>Inside <em>Suzu</em></h1><p>Explore the proposed Tulsa clinic, from the garden lounge to the private treatment rooms.</p></div>
+  <div className="szt-intro"><h1>Inside <em>Suzu</em></h1><p>Step into the tree atrium beside reception. Explore six suites and follow the private gallery to recovery.</p></div>
   <div className={'szt-shell'+(large?' szt-large':'')}>
    <div className="szt-bar">
     <div className="szt-options">{modes.map(([id,text,Icon])=><button type="button" key={id} aria-pressed={mode===id||(id==='photo'&&mode==='slides')} onClick={()=>switchTo(id)}><Icon/>{text}</button>)}</div>
+    <MusicToggle/>
+    <button className="szt-map-toggle" type="button" aria-expanded={mapOpen} aria-pressed={mapOpen} onClick={()=>setMapOpen(v=>!v)}><PlanIcon/>Plan</button>
     <button type="button" aria-label={large?'Exit full view':'Expand tour'} aria-pressed={large} onClick={()=>enlarge(!large)}>{large?<Minimize2/>:<Maximize2/>}</button>
    </div>
+   {mapOpen&&<FloorPlan active={mode==='walk'||mode==='photo'?selected:-1} onChoose={enterRoom} viewRef={viewRef} showLocation={live&&(mode==='tour'||mode==='walk')}/>}
    <div className="szt-stage">
     <div ref={host} className="szt-canvas" style={{visibility:live?'visible':'hidden'}}/>
-    {!live&&<div className="szt-poster"><img key={cover} src={cover} alt={activeRoom<0?'Suzu garden lounge design concept':current.name+' rendering'}/>
+    {!live&&<div className="szt-poster"><img key={cover} src={cover} alt={current.name+' rendering'}/>
      <div className="szt-caption">
-     {slides?<span>{current.name}</span>:mode==='photo'?<><span>{selected<0?'Interior concept':current.name}</span><button type="button" onClick={()=>switchTo('tour')}><Play/> {time>0&&time<DURATION?'Resume guided tour':ready==='failed'?'Play room views':'Start 3D tour'}<small>0:36</small></button></>:<span role="status">{mode==='walk'&&selected>=0?current.name+' · ':''}{progress===100?'Preparing the rooms…':'Loading 3D'+(progress?' · '+progress+'%':'…')}</span>}
+     {slides?<span>{current.name}</span>:mode==='photo'?<><span>{current.name}</span><button type="button" onClick={()=>switchTo('tour')}><Play/> {time>0&&time<DURATION?'Resume guided tour':ready==='failed'?'Play room views':'Start 3D tour'}<small>{clock(DURATION)}</small></button></>:<span role="status">{mode==='walk'?current.name+' · ':''}{progress===100?'Preparing the rooms…':'Loading 3D'+(progress?' · '+progress+'%':'…')}</span>}
      </div>
     </div>}
    </div>
-   {ready==='failed'&&<p role="status" className="szt-fallback">3D is unavailable. The guided tour uses still views of all seven rooms. Choose Free walk to retry 3D.</p>}
+   {ready==='failed'&&<p role="status" className="szt-fallback">3D is unavailable. You can still play a slideshow of all 11 spaces. Choose Free walk to retry 3D.</p>}
    {(live||slides)&&<div className="szt-controls">
-    {(mode==='tour'||slides)&&<><button className="szt-play" type="button" onClick={()=>{if(time>=DURATION)seek(0);play(!playing)}}>{playing?<Pause/>:<Play/>}{playing?'Pause':'Play'}</button><button type="button" aria-label="Restart from entrance" onClick={()=>{seek(0);play(true)}}><RotateCcw/></button><input aria-label="Guided tour position" type="range" min="0" max="36" step=".1" value={time} onChange={e=>{play(false);seek(+e.target.value)}}/><span>{clock(time)} / 0:36</span></>}
+    {(mode==='tour'||slides)&&<><button className="szt-play" type="button" onClick={()=>{if(time>=DURATION)seek(0);play(!playing)}}>{playing?<Pause/>:<Play/>}{playing?'Pause':'Play'}</button><button type="button" aria-label="Restart from entrance" onClick={()=>{seek(0);play(true)}}><RotateCcw/></button><input aria-label="Guided tour position" type="range" min="0" max={DURATION} step=".1" value={time} onChange={e=>{play(false);seek(+e.target.value)}}/><span>{clock(time)} / {clock(DURATION)}</span></>}
     {mode==='orbit'&&<><button type="button" onClick={()=>api.current?.reset()}><RotateCcw/>Reset view</button><span>Drag to rotate. Pinch or scroll to zoom.</span></>}
     {mode==='walk'&&<><div className="szt-steps">
      <button type="button" aria-label="Turn left" onClick={()=>api.current?.turn(Math.PI/8)}><RotateCcw/></button>
@@ -342,9 +374,9 @@ export default function VirtualWalkthrough(){
      <button type="button" aria-label="Turn right" onClick={()=>api.current?.turn(-Math.PI/8)}><RotateCw/></button></div>
      <span role="status">{notice||'Drag to look around. Use the controls or arrow keys to move.'}</span></>}
    </div>}
-   {mode==='photo'&&ready!=='failed'&&<div className="szt-light"><button type="button" onClick={()=>{seek(0);switchTo('slides')}}><Play size={14}/>Play the seven-room slideshow</button></div>}
-   <div className="szt-rooms" aria-label="Room views">{stops.map(({name},i)=><button type="button" key={name} aria-pressed={slides?i===activeRoom:i===selected&&['walk','photo'].includes(mode)} onClick={()=>choose(i)}><img src={still(i)} alt=""/><span>{name}</span></button>)}</div>
+   {mode==='photo'&&ready!=='failed'&&<div className="szt-light"><button type="button" onClick={()=>{seek(0);switchTo('slides')}}><Play size={14}/>Play the room slideshow</button></div>}
+   <div className="szt-rooms" aria-label="Room views">{order.map(i=><button type="button" key={stops[i].image} aria-pressed={slides?i===activeRoom:i===selected&&['walk','photo'].includes(mode)} onClick={()=>choose(i)}><img src={still(i)} alt=""/><span><small aria-hidden="true">{marker(i)} </small>{stops[i].name}</span></button>)}</div>
   </div>
-  <p className="szt-foot">Choose a thumbnail to see a room. During the 3D tour, selecting a room switches to free walk.</p>
+  <p className="szt-foot">Open Plan to see the 80 × 40 ft layout. Choose a room below the viewer to change the scene, or select a marker on the plan to enter in 3D.</p>
  </section>
 }

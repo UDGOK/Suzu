@@ -1,19 +1,28 @@
-// Anonymous wall footprints for navigation. Coordinates in feet.
-const boxes=[[0, 0, 15, 14], [15, 0, 15, 14], [30, 0, 15, 14], [45, 0, 15, 14], [60, 0, 12, 14], [72, 0, 12, 14], [84, 0, 10, 14], [94, 0, 10, 14], [104, 0, 8, 14], [112, 0, 8, 14], [7, 21, 17, 16], [24, 21, 17, 16], [41, 21, 17, 16], [58, 21, 15, 16], [73, 21, 13, 16], [86, 21, 13, 16], [99, 21, 14, 16], [0, 44, 22, 16], [22, 44, 28, 16], [50, 44, 13, 16], [63, 44, 13, 16], [76, 44, 13, 16], [89, 44, 8, 16], [97, 44, 8, 16], [105, 44, 15, 16]]
-const FT=.3048;
-// Match nominal Blender openings. Collision gate for virtual movement; not egress validation.
-export function navWalls(){
- const lines=new Map()
- function add(a,b,door){let [x1,y1]=a,[x2,y2]=b;if(x1>x2||y1>y2){[x1,x2]=[x2,x1];[y1,y2]=[y2,y1]}const h=y1===y2,k=[x1,y1,x2,y2].join('|');const v=lines.get(k)||{x1,y1,x2,y2,h,doors:[]};if(door&&!v.doors.some(d=>d[0]===door[0]))v.doors.push(door);lines.set(k,v)}
- for (const [x,y,w,h] of boxes){const mid=x+w/2;add([x,y],[x+w,y],y===44?[mid,3.6]:null);add([x,y+h],[x+w,y+h],y===0||y===21?[mid,3.6]:x===0&&y===44?[11,4]:null);add([x,y],[x,y+h]);add([x+w,y],[x+w,y+h])}
- add([0,14],[0,44]);add([120,14],[120,44],[40.5,3.6])
- let out=[]
- for(const v of lines.values()){let lo=v.h?v.x1:v.y1,hi=v.h?v.x2:v.y2,cur=lo;for(const [c,w] of v.doors.sort((a,b)=>a[0]-b[0])){let l=Math.max(lo,c-w/2),r=Math.min(hi,c+w/2);if(l>cur)out.push({h:v.h,at:v.h?v.y1:v.x1,a:cur,b:l});cur=Math.max(cur,r)}if(hi>cur)out.push({h:v.h,at:v.h?v.y1:v.x1,a:cur,b:hi})}
- return out
-}
-const walls=navWalls()
-export function canWalk(x,z,margin=.42){
- let X=x/FT,Y=z/FT;if(!Number.isFinite(X)||!Number.isFinite(Y)||X<.3||X>119.7||Y<.3||Y>64.5)return false
- if(Y>60&&!(X>=9.4&&X<=12.6))return false
- for(const w of walls){let u=w.h?X:Y,v=w.h?Y:X;if(Math.abs(v-w.at)<margin&&u>w.a-margin&&u<w.b+margin)return false}return true
+// Suzu conservatory study. Plan coordinates in feet, glTF distances in metres.
+export const roomViews = [["reception", "Reception", [6.05, 38.35, 4.6], [12.27, 21.3, 4.6], 17.4],
+  ["garden", "Garden lounge", [11.27, 28.51, 4.54], [22.5, 31, 4.87], 16.5],
+  ["consult", "Consultation", [33.9, 25.7, 4.6], [35.7, 32.9, 3.15], 20],
+  ["assessment", "Assessment", [22.9, 13.55, 4.75], [21.4, 6, 2.8], 20],
+  ["skin", "Skin imaging", [54.4, 10.8, 4.6], [51.4, 6.3, 3.66], 24],
+  ["energy", "Treatment suite", [48.28, 23.22, 4.81], [49.92, 30.82, 3.2], 16.5],
+  ["corridor", "The gallery", [31.25, 18.69, 4.75], [51.5, 19.2, 4.22], 19.5],
+  ["private", "Private gallery", [53.4, 38.18, 4.8], [71, 38.21, 4.39], 17.9],
+  ["recovery", "Recovery", [69.4, 38, 4.62], [74.1, 33.5, 3.4], 16.8],
+  ["exam", "Exam suite", [35.55, 13.86, 4.6], [36.91, 6.35, 3.17], 18.8],
+  ["treatment", "Second treatment suite", [57.95, 23.97, 4.66], [63.28, 30.95, 3.28], 17.6]]
+export const duration = 58
+// Partition and glazing center lines, with the door openings left clear.
+const segments = [["h",0,0,5.300000000000001],["h",0,8.5,80],["h",7,0,14],["h",16,0,2.0],["h",16,5.0,9.0],["h",16,12.0,20.0],["h",16,23.0,35.0],["h",16,38.0,50.0],["h",16,53.0,64.5],["h",16,67.5,75.5],["h",16,78.5,80],["h",22,29,34.0],["h",22,37.0,47.0],["h",22,50.0,60.0],["h",22,63.0,72.5],["h",22,75.5,80],["h",30,68,80],["h",36.5,42,47.0],["h",36.5,50.0,60.0],["h",36.5,63.0,68],["h",40,29,72.2],["h",40,75.8,80],["v",0,0,40],["v",80,0,40],["v",7,7,16],["v",14,0,16],["v",29,0,16],["v",44,0,16],["v",59,0,16],["v",73,0,16],["v",29,22,40],["v",42,22,40],["v",55,22,36.5],["v",68,22,36.7],["v",68,39.7,40],["v",16,22,25.24],["v",16,33.75,40],["h",22,16,19.75],["h",22,23.25,29],["h",40,0,5.2],["h",40,10.8,29],["h",0,5.3,8.5],["h",40,72.2,75.8]]
+const fixtures = [[3.5,19.35,12.55,20.25],[3.62,22,12.36,24.96],[0.3,28.3,3,35.8],[4.3,30.6,6.3,32.7],[12.2,33.8,15.4,39],[11,35.7,12.7,37.28],[0.5,21.7,3.1,24.1],[0.6,17.8,2.3,19.9],[76.9,18.6,79.4,20.65],[0.3,7.4,2.6,10.7],[4.2,7.35,6.8,9.5],[7.3,7.4,9.6,10.7],[11.2,7.35,13.8,9.5],[73.5,0.55,79.45,3.5],[0.5,3.55,13.4,6.6],[18.5,27.4,26.5,34.6],[26,30.5,28.8,37.35],[17.2,36.8,24.2,39.78],[16.85,22.4,19.6,25.4],[26.5,24.8,28.7,27.2],[15,0.3,28,2.4],[18.6,5.2,23.9,9],[24.9,4.15,26.85,7.35],[30,0.3,43,2.4],[32,5,34.7,8.2],[37.2,3.8,40,9.6],[45,0.3,58,2.4],[48.3,4.7,54.6,7.55],[50.45,7.35,52.65,9.6],[30,37.65,41,39.6],[32.4,29.4,38.8,35.65],[60,0.4,72,2.4],[68.5,30.5,71.3,35.8],[77.4,31.2,79.8,37.7],[69,27.7,79.5,29.8],[59.4,4,61.5,12.7],[75,31.8,76.9,34],[42.25,25.7,44.35,34.75],[50.27,27.4,53.21,33.2],[53.28,29.7,54.83,31.9],[53.1,33.95,54.6,35.45],[55.25,25.7,57.35,34.75],[63.27,27.4,66.21000000000001,33.2],[66.28,29.7,67.83,31.9],[66.1,33.95,67.6,35.45]]
+const walls = segments.map(([axis,at,a,b])=>({h:axis==='h',at,a,b}))
+export function navWalls(){return walls.map(w=>({...w}))}
+export function canWalk(x,z,margin=.46){
+ const X=x/.3048,Y=z/.3048
+ if(!Number.isFinite(X)||!Number.isFinite(Y)||X<margin||X>80-margin||Y<margin||Y>43.45)return false
+ if(Y>40 && (X<5.2+margin||X>10.8-margin))return false
+ for(const w of walls){
+  const u=w.h?X:Y,v=w.h?Y:X
+  if(Math.abs(v-w.at)<margin&&u>w.a-margin&&u<w.b+margin)return false
+ }
+ return !fixtures.some(([left,top,right,bottom])=>X>left-.13&&X<right+.13&&Y>top-.13&&Y<bottom+.13)
 }

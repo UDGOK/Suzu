@@ -18,7 +18,7 @@ export function GardenAudio(){
     const audio=ref.current
     const pause=()=>audio.pause()
     const visibility=()=>{if(document.hidden)pause()}
-    if(pathname==='/tour'||pathname==='/404'||!document.querySelector('.su-music'))pause()
+    if(pathname==='/404'||!document.querySelector('.su-music'))pause()
     document.addEventListener('visibilitychange',visibility)
     window.addEventListener('pagehide',pause)
     return ()=>{

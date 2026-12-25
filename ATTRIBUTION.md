@@ -1,6 +1,6 @@
 # Suzu Health visual credits
 
-The tour shows a proposed clinic. The room stills in the tour come from the Blender model. The separate arrival, conservatory, corridor and treatment illustrations are AI-assisted design studies. Equipment models illustrate the space and do not imply manufacturer participation or endorsement.
+The tour shows a proposed clinic. The eleven room stills and overhead locator in the tour are rendered from the same Blender scene as the 3D walkthrough. The olive tree, furniture and equipment were modeled for this study. The separate arrival, conservatory, corridor and treatment illustrations are AI-assisted design studies. Equipment models illustrate the space and do not imply manufacturer participation or endorsement.
 
 ## Fonts
 
