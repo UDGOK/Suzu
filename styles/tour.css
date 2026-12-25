@@ -273,3 +273,10 @@
  .szt-large .szt-controls{padding-block:2px}
 }
 html[data-motion=still] .sz-tour *{animation:none!important;transition:none!important;scroll-behavior:auto}
+
+.tour-guide{width:min(94vw,1580px);margin:0 auto clamp(44px,6vw,96px);border-top:1px solid var(--hair);padding-top:32px;display:grid;grid-template-columns:1fr 1fr;column-gap:6%;row-gap:14px}
+.tour-guide h2{font:400 clamp(2.3rem,4.1vw,4.8rem)/1.05 var(--serif);letter-spacing:-.04em;grid-row:span 2}
+.tour-guide p{line-height:1.65;max-width:58ch}
+.tour-guide a{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:740px){.tour-guide{width:92vw;display:block}.tour-guide p{margin-top:14px}}
+.szt-heading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

@@ -1,9 +1,14 @@
-import Head from 'next/head'
+import Link from 'next/link'
 import VirtualWalkthrough from '../components/VirtualWalkthrough'
+import {tourFilm} from '../data/search.mjs'
+
 export default function Tour(){
-  return <><Head>
-    <title>Explore Suzu Health in 3D | Tulsa</title>
-    <meta name="description" content="Tour the proposed Tulsa clinic, from the indoor garden to six private suites. Watch the guided film or explore the rooms in 3D."/>
-    <link rel="canonical" href="https://www.suzuhealth.com/tour/"/>
-  </Head><VirtualWalkthrough/></>
+  return <>
+    <VirtualWalkthrough/>
+    <section className="tour-guide" aria-labelledby="tour-heading">
+      <h2 id="tour-heading">Inside the Tulsa clinic</h2>
+      <p>The 3,200-square-foot design places six suites around an indoor garden. The film shows 12 views, including the same imaging suite with its privacy doors open and closed.</p>
+      <p>For a quieter visit, choose Gallery or read the <Link href="/visit/">eight room guides</Link>. You can also <a href={tourFilm}>watch the film on its own</a>.</p>
+    </section>
+  </>
 }

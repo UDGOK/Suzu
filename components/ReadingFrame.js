@@ -11,7 +11,7 @@ const nav=[['Your visit','/#visit'],['The rooms','/visit/'],['The care','/care/'
 export const number=n=>String(n).padStart(2,'0')
 export function Picture({subject,high=false}){
   return <img src={subject.photo} alt={subject.alt} fetchPriority={high?'high':'auto'}
-    decoding="async" style={{objectPosition:subject.focal+'% 48%',transformOrigin:subject.focal+'% 48%'}}/>
+    loading={high?'eager':'lazy'} decoding="async" style={{objectPosition:subject.focal+'% 48%',transformOrigin:subject.focal+'% 48%'}}/>
 }
 // The two renderings share a fixed camera. Keep the jambs still while sliding
 // the inner panels, then blend the change in light across the outer glass.
@@ -97,14 +97,7 @@ export function ReadingFrame({title,lead,url,area,cover,motion='doors',children}
   useEffect(()=>bindReading(ref.current,motion),[motion,url])
   return <article ref={ref} className="reading" data-motion={motion}>
     <Head>
-      <title>{title+' | Suzu Health · Tulsa'}</title>
-      <meta key="description" name="description" content={lead}/>
       <meta key="theme" name="theme-color" content="#243025"/>
-      <meta property="og:title" content={title+' | Suzu Health'}/>
-      <meta property="og:description" content={lead}/>
-      <meta property="og:image" content={'https://www.suzuhealth.com'+cover.photo}/>
-      <link rel="canonical" href={'https://www.suzuhealth.com'+url}/>
-      <link rel="preload" href="/title.ttf" as="font" type="font/ttf" crossOrigin="anonymous"/>
     </Head>
     <TopLine area={area} quiet={motion==='quiet'}/>
     {children}

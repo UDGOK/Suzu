@@ -56,7 +56,7 @@ function Opening(){
     <div className="garden-copy">
       <div className="garden-place"><span className="label">Tulsa, Oklahoma</span></div>
       <h1>A quiet<br/><i>arrival.</i></h1>
-      <p>Skin health and preventive care, coming to Tulsa. Step inside for a preview of your visit.</p>
+      <p>Suzu Health is a planned Tulsa clinic for skin health, preventive care and migraine care.</p>
       <div className="links">
         <button className="primary watch"><Play/><span>Play with music</span></button>
         <button type="button" className="listen" aria-label="Music only" aria-pressed="false"><Wave/><span>Music only</span></button>

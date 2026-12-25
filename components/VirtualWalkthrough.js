@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import {tourFilm} from '../data/search.mjs'
 import {applyTourLighting} from './tourLighting'
 import {MotionToggle,motionPreference} from './MotionPreference'
 import React,{useEffect,useRef,useState} from 'react'
@@ -133,7 +134,7 @@ export default function VirtualWalkthrough(){
   if(s.mode==='film'){
    const video=movie.current
    if(value&&video){
-    if(!video.hasAttribute('src')){video.src='/suzu/cinema/visit.mp4'}
+    if(!video.hasAttribute('src')){video.src=tourFilm}
     if(video.ended||video.currentTime>=filmDuration-.04)video.currentTime=0
     openFilm(true)
     video.play().catch(e=>{
@@ -163,7 +164,7 @@ export default function VirtualWalkthrough(){
  function positionFilm(v){
   const point=Math.min(filmDuration,Math.max(0,v))
   if(movie.current){
-   if(!movie.current.hasAttribute('src')){movie.current.src='/suzu/cinema/visit.mp4'}
+   if(!movie.current.hasAttribute('src')){movie.current.src=tourFilm}
    movie.current.currentTime=point
   }
   openFilm(true);record(point)
@@ -235,7 +236,7 @@ export default function VirtualWalkthrough(){
   else if(!pref.matches&&state.current.mode==='film'){
    // A silent preview travels just through the entrance. The full film is opt-in.
    const v=movie.current
-   if(!v.hasAttribute('src')){v.src='/suzu/cinema/visit.mp4'}
+   if(!v.hasAttribute('src')){v.src=tourFilm}
    v.play().catch(()=>{})
   }
   return ()=>{
@@ -530,6 +531,7 @@ export default function VirtualWalkthrough(){
   setMapOpen(!mapOpen);focusView()
  }
  return <section className="sz-tour" aria-label="Inside Suzu">
+  {(live||!showingVideo||opened)&&<h1 className="szt-heading">Inside Suzu</h1>}
   <div className={'szt-shell'+(large?' szt-large':'')}>
    <div className="szt-bar">
     <div className="szt-options">{modes.map(([id,text,Icon])=><button type="button" key={id}
@@ -595,6 +597,6 @@ export default function VirtualWalkthrough(){
     {(current.image==='consult'||current.image==='recovery')&&<Link prefetch={false} href="/care/migraine/">Migraine care ↗</Link>}
    </div>
   </div>
-  <p className="szt-foot">The film illustrates our proposed six suites around an indoor garden. Choose a room to see it up close, or open Plan to walk through the 3,200 sq ft model.</p>
+  <p className="szt-foot">Choose a room for a closer look, or open Plan to find your way around. Select Walk here in 3D to move through the room.</p>
  </section>
 }

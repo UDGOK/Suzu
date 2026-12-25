@@ -1,3 +1,6 @@
+import ShareClip from '../components/ShareClip'
+import {currentPage} from '../data/search.mjs'
+import SearchHead from '../components/SearchHead'
 import Head from 'next/head'
 import {useState} from 'react'
 import {useRouter} from 'next/router'
@@ -29,19 +32,20 @@ function Header({tour}){
 }
 export default function App({Component,pageProps}){
   const route=useRouter().pathname
+  const record=currentPage(route,pageProps)
   return <><Head>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
     <meta key="theme" name="theme-color" content="#f9f6ef"/><link rel="icon" href="/suzu/suzu-icon.svg"/>
-    <meta key="description" name="description" content="Explore the proposed Suzu Health clinic in Tulsa, Oklahoma. Discover the plan for preventive care, personalized skin care and the indoor garden in our virtual tour."/>
-    <meta property="og:site_name" content="Suzu Health"/>
+    <link rel="apple-touch-icon" sizes="180x180" href="/suzu/share/touch.png"/>
   </Head>
+  <SearchHead route={route} content={pageProps}/>
   <a className="skip" href="#content">Skip to content</a>
   {route!=='/owner' && route!=='/404' && <GardenAudio/>}
   {(route==="/tour"||route==="/404") && <Header key={route} tour={route==="/tour"}/>}
   <main id="content"><Component {...pageProps}/></main>
   <footer className="site-foot"><div className="page-width foot-inside">
    <Link href="/" aria-label="Home"><img src="/suzu/suzu-lockup-light.svg" alt="Suzu Longevity and Wellness"/></Link>
-   <div><b>Suzu Health</b><p>Tulsa, Oklahoma · In development</p><a href="/owner/" className="owner-library">Owner library</a></div>
+   <div><b>Suzu Health</b><p>Tulsa, Oklahoma · In development</p>{record&&<ShareClip key={record.url} record={record}/>}<a href="/owner/" className="owner-library" rel="nofollow">Owner library</a></div>
    <p>All images and 3D views illustrate the proposed clinic. Services and room layouts may change before opening.</p>
   </div></footer></>
 }

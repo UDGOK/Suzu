@@ -1,3 +1,4 @@
+import {sources} from '../data/search.mjs'
 import {Printer} from 'lucide-react'
 
 export function EmergencyNote({id}){
@@ -41,7 +42,7 @@ export function HeadacheDiary(){
       <p>Take a minute each day, even on days you feel well. Note what you were able to do, what you missed and what helped.</p>
       <p>Print both sheets or save them as a PDF. Keep the diary with you and share it with your clinician if you choose. No health information is collected here.</p>
       <button type="button" className="rd-start" onClick={()=>window.print()}><Printer aria-hidden/>Print blank diary</button>
-      <a className="rd-answer-link" rel="noreferrer" href="https://migrainetrust.org/live-with-migraine/self-management/keeping-a-migraine-diary/">Diary tips from The Migraine Trust</a>
+      <a className="rd-answer-link" rel="noreferrer" href={sources.diary}>Diary tips from The Migraine Trust</a>
     </div>
     <Sheet offset={0}/>
     <Sheet offset={14}/>

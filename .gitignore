@@ -5,3 +5,9 @@ out/
 *.log
 .env*
 .DS_Store
+
+# Rebuilt before Next.js starts or compiles
+/public/suzu/share/
+/public/sitemap.xml
+/public/robots.txt
+/public/llms.txt

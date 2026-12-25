@@ -1,6 +1,6 @@
-import {stops} from './visit'
-import {rooms} from './rooms'
-import {services} from './services'
+import {stops} from './visit.js'
+import {rooms} from './rooms.js'
+import {services} from './services.js'
 
 const still=(id,focal,alt)=>({photo:'/suzu/visit/'+id+'.webp',focal,alt})
 const art={
@@ -47,6 +47,7 @@ const chapters={
 }
 export const questions=[
   ['Is Suzu open for appointments?', 'Suzu Health is in development in Tulsa, Oklahoma. We haven’t announced an address or opening date. Appointments are not yet available.', 'reception'],
+  ['Where is Suzu Health located?', 'We’re planning the clinic in Tulsa, Oklahoma. We’ll share the street address and directions once the location is confirmed.', 'garden'],
   ['What might my visit include?', 'The tour shows one possible visit. Start with a private conversation about your goals. Your clinician can explain optional checks, skin photography and care choices before you decide.', 'consult'],
   ['What if light or noise makes my headaches worse?', 'Our planned migraine visits include a quieter waiting option, adjustable lighting and the choice to keep music off. A clinician would help you plan for attacks and follow up on how you’re doing.', 'tea', 'migraine'],
   ['Do I need a membership?', 'We plan to offer individual visits without a required membership. We’ll share the final service menu and pricing before booking opens.', 'journal'],
@@ -74,9 +75,9 @@ export function paths(area){
 }
 export function directoryProps(area){
   const data={
-    visit:['The rooms','Explore eight stops, from the first hello at reception to the conversation before you leave.','corridor'],
+    visit:['The rooms','Explore eight stops in our planned Tulsa clinic, from reception and the garden lounge to the private imaging and treatment rooms.','corridor'],
     care:['The care','Explore our plans for skin health, preventive visits, migraine care and follow-up in Tulsa.','face'],
-    questions:['Questions','What to know about the proposed Tulsa clinic, your choices and how to explore the space.','tea']
+    questions:['Questions','Suzu Health is in development in Tulsa, Oklahoma. Find answers about opening plans, visits, photography and the 3D tour.','tea']
   }
   const [title,lead,image]=data[area]
   const faq=area==='questions'

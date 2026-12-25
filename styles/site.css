@@ -1,7 +1,7 @@
-@font-face{font-family:DM;src:url('/text.ttf') format('truetype');font-display:swap}
-@font-face{font-family:DM;font-weight:700;src:url('/bold.ttf') format('truetype');font-display:swap}
-@font-face{font-family:CG;src:url('/title.ttf') format('truetype');font-display:swap}
-@font-face{font-family:CG;font-style:italic;src:url('/italic.ttf') format('truetype');font-display:swap}
+@font-face{font-family:DM;src:url('/text.woff2') format('woff2');font-display:swap}
+@font-face{font-family:DM;font-weight:700;src:url('/bold.woff2') format('woff2');font-display:swap}
+@font-face{font-family:CG;src:url('/title.woff2') format('woff2');font-display:swap}
+@font-face{font-family:CG;font-style:italic;src:url('/italic.woff2') format('woff2');font-display:swap}
 :root{--paper:#faf7f1;--ink:#3b3028;--clay:#975132;--olive:#47543e;--serif:CG,Georgia,serif;--muted:#6a5f54;--hair:#dcd3c6}
 *{box-sizing:border-box}
 html{background:var(--paper);scroll-behavior:smooth;scroll-padding-top:95px}
@@ -70,3 +70,22 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 .foot-inside .owner-library{display:inline-flex;align-items:center;min-height:44px;margin:0;color:#eee0ce;font-size:.9rem;text-decoration:underline;text-underline-offset:.3em;text-decoration-color:#eee0ce88}
 .foot-inside .owner-library:hover,.foot-inside .owner-library:focus-visible{color:white;text-decoration-color:currentColor}
+
+/* A video can be attached directly even when a chat app only previews stills. */
+.clip-open,.clip-window header,.clip-actions,.clip-actions>*{display:flex;align-items:center}
+.clip-open{gap:8px;color:var(--paper);min-height:44px;font-size:.95rem}
+.clip-open:hover{text-decoration:underline;text-underline-offset:4px}
+.clip-window{border:0;background:var(--paper);color:var(--ink);padding:0;border-radius:22px;width:min(94vw,550px);max-height:92dvh;overscroll-behavior:contain}
+.clip-window::backdrop{background:#231b14ad;backdrop-filter:blur(6px)}
+.clip-window>div{padding:clamp(15px,4vw,24px)}
+.clip-window header{justify-content:space-between;gap:10px;padding-bottom:16px}
+.clip-window h2{font:400 clamp(26px,6vw,38px)/1.1 var(--serif);letter-spacing:-.025em}
+.clip-window header button{height:44px;width:44px;flex:none;display:grid;place-items:center;border:1px solid var(--hair);border-radius:50%}
+.clip-window video{display:block;width:100%;height:auto;aspect-ratio:40/21;background:#382f28;border-radius:12px}
+.foot-inside .clip-window p{max-width:none;margin:16px 0;color:var(--muted);line-height:1.45}
+.clip-actions{gap:8px;flex-wrap:wrap}
+.foot-inside .clip-actions>*{margin:0;min-height:44px;flex:1 0 auto;gap:6px;border-radius:26px;padding:8px 13px;font-size:.9rem;justify-content:center;border:1px solid var(--hair)}
+.clip-actions svg{width:16px;height:16px}
+.clip-actions>:first-child,.clip-actions>:hover{background:var(--ink);color:var(--paper)}
+.clip-window small{display:block;min-height:1.5em;margin-top:9px;overflow-wrap:anywhere}
+body:has(.clip-window[open]){overflow:hidden}

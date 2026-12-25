@@ -1,3 +1,4 @@
+import {sources} from '../data/search.mjs'
 import {Listening} from './Ambience'
 import Link from 'next/link'
 import {RoomFilm} from './RoomFilm'
@@ -73,7 +74,7 @@ export default function Chapter({page,related,next,previous,total}){
         </details>)}
         {migraine&&<details>
           <summary>Where can I learn more?<Plus/></summary>
-          <p>Read about <a className="rd-answer-link" rel="noreferrer" href="https://americanmigrainefoundation.org/migraine-diagnosis-treatment/">migraine diagnosis and treatment</a> from the American Migraine Foundation or review the CDC’s <a className="rd-answer-link" rel="noreferrer" href="https://www.cdc.gov/stroke/signs-symptoms/index.html">stroke warning signs</a>.</p>
+          <p>Read about <a className="rd-answer-link" rel="noreferrer" href={sources.migraine}>migraine diagnosis and treatment</a> from the American Migraine Foundation or review the CDC’s <a className="rd-answer-link" rel="noreferrer" href={sources.stroke}>stroke warning signs</a>.</p>
         </details>}
         <Link className="rd-path" href="/questions/">All questions <ArrowUpRight/></Link>
       </div>
