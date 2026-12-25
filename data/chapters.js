@@ -5,6 +5,7 @@ import {services} from './services'
 const still=(id,focal,alt)=>({photo:'/suzu/visit/'+id+'.webp',focal,alt})
 const art={
   ...Object.fromEntries(stops.map(({key,photo,focal,alt})=>[key,{photo,focal,alt}])),
+  exam:{photo:'/suzu/virtual/exam.jpg?v=earth-scan-r4',focal:34,alt:'In Suite 02 a padded bed faces a wall-mounted display next to a circular standing booth.'},
   tea:still('tea',41,'A pair of ceramic cups under the olive tree.'),
   products:still('products',69,'A tray of skin care products in the morning light.'),
   welcome:still('welcome',64,'A team member greeting a visitor at the curved reception desk.'),
@@ -19,6 +20,7 @@ const scenes={
   garden:['garden','tea','journal','departure'],
   consult:['consult','face','products','journal'],
   assessment:['assessment','consult','assessment','journal'],
+  scan:['scan','journal','scan','exam'],
   skin:['skin','face','skin','consult'],
   energy:['energy','consult','facial','products'],
   corridor:['departure','consult','journal','corridor'],
@@ -27,7 +29,7 @@ const scenes={
   'follow-up':['welcome','products','skin','departure']
 }
 const transitions={
-  reception:'doors',garden:'light',consult:'turn',assessment:'rise',skin:'lens',energy:'light',
+  reception:'doors',garden:'light',consult:'turn',assessment:'rise',scan:'lens',skin:'lens',energy:'light',
   corridor:'doors','skin-health':'lens','preventive-care':'rise','follow-up':'turn'
 }
 const describe=(entry,area,index)=>{
@@ -69,7 +71,7 @@ export function paths(area){
 }
 export function directoryProps(area){
   const data={
-    visit:['The rooms','Walk through seven spaces, from the first hello at reception to the conversation before you leave.','corridor'],
+    visit:['The rooms','Explore eight stops, from the first hello at reception to the conversation before you leave.','corridor'],
     care:['The care','Start with your skin, a question about your health or a plan you want to revisit.','face'],
     questions:['Questions','What to know about the proposed Tulsa clinic, your choices and how to explore the space.','tea']
   }

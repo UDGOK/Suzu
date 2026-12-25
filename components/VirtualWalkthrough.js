@@ -3,11 +3,11 @@ import {Play,Pause,RotateCcw,ArrowUp,ArrowDown,ArrowLeft,ArrowRight,Box,Footprin
 import {MusicToggle} from './Ambience'
 import {canWalk,roomViews,duration as DURATION} from '../data/virtual_nav.mjs'
 
-const FT=.3048, revision='courtyard-3200', model='/suzu/virtual/Suzu_Flagship_Virtual.glb?v='+revision
+const FT=.3048, revision='earth-scan-r4', model='/suzu/virtual/Suzu_Flagship_Virtual.glb?v='+revision
 // The numbered markers correspond to the suite numbers at each door.
 const destinations={
  reception:['R',8,26],garden:['G',22.5,31],consult:['06',35.5,31.8],
- assessment:['01',21.5,7.7],exam:['02',36.5,7.7],skin:['03',51.5,7.7],
+ assessment:['01',21.5,7.7],exam:['02',32.7,5.5],scan:['S',40.65,9.4],skin:['03',51.5,7.7],
  energy:['04',48.5,29],treatment:['05',61.5,29],corridor:['A',42,19],
  private:['B',55,38.1],recovery:['C',74,34.6]
 }
@@ -18,12 +18,12 @@ const marker=i=>stops[i].pin[0]
 function FloorPlan({active,onChoose,viewRef,showLocation}){
  return <div className="szt-plan">
   <div className="szt-plan-copy"><span>3,200 sq ft · Six suites</span><h2>Find <em>your room.</em></h2>
-   <p>Choose a room to step inside. Suites 04 and 05 both open onto the private gallery.</p>
+   <p>Choose a room to step inside. In Suite 02, select S to face the proposed imaging booth.</p>
    <div className="szt-legend">{[...order].sort((a,b)=>marker(a).localeCompare(marker(b))).map(i=><button key={i} aria-pressed={active===i} onClick={()=>onChoose(i)}><b>{marker(i)}</b>{stops[i].name}</button>)}</div>
    {showLocation&&<span className="szt-key"><i/> Your position</span>}
   </div>
   <div className="szt-map">
-   <img src="/suzu/virtual/plan.jpg" alt="Floor plan with three diagnostic rooms across the main gallery from the garden, consultation room and two treatment suites."/>
+   <img src={'/suzu/virtual/plan.jpg?v='+revision} alt="Floor plan with three diagnostic rooms across the main gallery from the garden, consultation room and two treatment suites."/>
    {order.map(i=><button key={i} title={stops[i].name} aria-label={'Enter '+stops[i].name} aria-pressed={i===active} onClick={()=>onChoose(i)}
      style={{left:stops[i].pin[1]*1.25+'%',top:stops[i].pin[2]*2.5+'%'}}>{marker(i)}</button>)}
    <span className="szt-here" ref={viewRef} hidden={!showLocation} aria-hidden="true"/>
@@ -31,7 +31,7 @@ function FloorPlan({active,onChoose,viewRef,showLocation}){
  </div>
 }
 const modes=[['photo','Gallery',Images],['tour','Guided tour',Play],['walk','Free walk',Footprints],['orbit','Cutaway',Box]]
-const clock=t=>'0:'+String(Math.floor(t)).padStart(2,'0')
+const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0')
 // Meshopt stores quantized attributes; dequantize before applying world matrices to static batches.
 function floatGeometry(src,THREE){
  const g=src.clone()
@@ -109,10 +109,24 @@ export default function VirtualWalkthrough(){
   if(value==='walk'){setSelected(state.current.i);api.current?.jump(state.current.i)}
   play(value==='tour'||value==='slides')
  }
+ function focusView(){
+  if(large)return
+  requestAnimationFrame(()=>{
+   const stage=host.current?.closest('.szt-stage')
+   if(!stage)return
+   const head=document.querySelector('.site-head')?.getBoundingClientRect().height||0
+   const rect=stage.getBoundingClientRect()
+   if(rect.top<head || rect.bottom>innerHeight){
+    const bar=stage.closest('.szt-shell')?.querySelector('.szt-bar')?.offsetHeight||0
+    const room=Math.min(bar+6,Math.max(0,innerHeight-head-rect.height-62))
+    window.scrollBy({top:rect.top-head-room,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+   }
+  })
+ }
  function enterRoom(i){
   state.current.i=i;setSelected(i);warn('')
   switchTo('walk')
-  host.current?.closest('.szt-shell')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+  focusView()
  }
  function choose(i){
   state.current.i=i;setSelected(i);warn('')
@@ -132,7 +146,7 @@ export default function VirtualWalkthrough(){
   const i=stops.findIndex(stop=>stop.image===room)
   if(i<0)return
   choose(i)
-  switchTo('walk')
+  switchTo('walk');focusView()
  },[])
  useEffect(()=>{
   if(!slides||!playing)return
@@ -184,7 +198,7 @@ export default function VirtualWalkthrough(){
     if(cpu){gl.getExtension('WEBGL_lose_context')?.loseContext();canvas=plain;gl=cpu}
    }
    renderer=new THREE.WebGLRenderer({canvas,context:gl})
-   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.07
+   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.22
    canvas.tabIndex=0;canvas.setAttribute('aria-label','Interactive clinic. In free walk, use the arrow keys to move.')
    node.appendChild(canvas)
    const result=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(model,e=>{
@@ -196,9 +210,11 @@ export default function VirtualWalkthrough(){
    if(!guided||!result.animations.length)throw Error('Tour camera unavailable')
    const scene=new THREE.Scene()
    scene.background=new THREE.Color('#372d23')
-   scene.add(new THREE.HemisphereLight('#fffcf5','#a0988a',1),new THREE.AmbientLight('#f8e6d1',.22))
+   scene.add(new THREE.HemisphereLight('#fffcf5','#e8d8c4',1.75),new THREE.AmbientLight('#fff7ec',.68))
    const sun=new THREE.DirectionalLight('#fff8ed',1.1)
    sun.position.set(12,26,18);scene.add(sun)
+   const grazing=new THREE.DirectionalLight('#ffe5c8',.59)
+   grazing.position.set(-22,7,-8);scene.add(grazing)
    // Opaque reeded panels can batch with their solid backing.
    root.traverse(o=>{
     if(!o.isMesh||!o.material)return
@@ -211,21 +227,21 @@ export default function VirtualWalkthrough(){
    if(software){
     // CPU rasterizers struggle with the reflection prepass and physically based shaders.
     const simple=new Map()
-    scene.add(new THREE.AmbientLight('#fff6e7',1.15))
+    scene.add(new THREE.AmbientLight('#fff8f2',.91))
     root.updateMatrixWorld(true)
     root.traverse(o=>{
      if(!o.isMesh||Array.isArray(o.material))return
      const m=o.material
      if(!simple.has(m)){
-      const {color,map,emissive,side,transparent,opacity,alphaTest,depthWrite,vertexColors}=m
-      simple.set(m,new THREE.MeshLambertMaterial({color,map,emissive,side,transparent,opacity,alphaTest,depthWrite,vertexColors}))
+      const {color,map,normalMap,normalScale,emissive,emissiveIntensity,side,transparent,opacity,alphaTest,depthWrite,vertexColors}=m
+      simple.set(m,new THREE.MeshLambertMaterial({color,map,normalMap,normalScale,emissive,emissiveIntensity,side,transparent,opacity,alphaTest,depthWrite,vertexColors}))
      }
      o.material=simple.get(m)
 
     })
    }else{
     const pm=new THREE.PMREMGenerator(renderer),room=new RoomEnvironment()
-    env=pm.fromScene(room,.04);scene.environment=env.texture;scene.environmentIntensity=.65;room.dispose();pm.dispose()
+    env=pm.fromScene(room,.04);scene.environment=env.texture;scene.environmentIntensity=.52;room.dispose();pm.dispose()
    }
    // Stable light above the skylight plus a local fill for the interior.
    const skylight=new THREE.PointLight('#fff4de',16,5.65,2)
@@ -327,7 +343,7 @@ export default function VirtualWalkthrough(){
       dot.style.rotate=(Math.atan2(facing.x,-facing.z)*180/Math.PI)+'deg'
      }
      fill.position.set(pos.x,2.63,pos.z+.33)
-     fill.intensity=control.enabled?0:software?5.5:6.2
+     fill.intensity=control.enabled?0:software?2.15:2.95
      skylight.intensity=control.enabled?2.3:14
      scene.background.set(control.enabled?'#e9e2d4':'#dbceb7')
      renderer.render(scene,active);dirty=false
@@ -346,8 +362,9 @@ export default function VirtualWalkthrough(){
  const activeRoom=slides?order[Math.min(order.length-1,Math.floor(time*order.length/DURATION))]:selected
  const cover=still(activeRoom)
  const current=stops[activeRoom]
+ const imaging=mode==='tour'&&!slides?time>32&&time<38.5:mode!=='orbit'&&['scan','exam'].includes(current.image)
  return <section className="sz-tour">
-  <div className="szt-intro"><h1>Inside <em>Suzu</em></h1><p>Step into the tree atrium beside reception. Explore six suites and follow the private gallery to recovery.</p></div>
+  <div className="szt-intro"><h1>Inside <em>Suzu</em></h1><p>Explore six suites around the indoor garden. Start with the <a href="/visit/body-imaging/">body imaging concept</a> or take the guided tour.</p></div>
   <div className={'szt-shell'+(large?' szt-large':'')}>
    <div className="szt-bar">
     <div className="szt-options">{modes.map(([id,text,Icon])=><button type="button" key={id} aria-pressed={mode===id||(id==='photo'&&mode==='slides')} onClick={()=>switchTo(id)}><Icon/>{text}</button>)}</div>
@@ -358,13 +375,13 @@ export default function VirtualWalkthrough(){
    {mapOpen&&<FloorPlan active={mode==='walk'||mode==='photo'?selected:-1} onChoose={enterRoom} viewRef={viewRef} showLocation={live&&(mode==='tour'||mode==='walk')}/>}
    <div className="szt-stage">
     <div ref={host} className="szt-canvas" style={{visibility:live?'visible':'hidden'}}/>
-    {!live&&<div className="szt-poster"><img key={cover} src={cover} alt={current.name+' rendering'}/>
+    {!live&&<div className="szt-poster" style={{'--backdrop':'url('+cover+')'}}><img key={cover} src={cover} alt={current.name+' rendering'}/>
      <div className="szt-caption">
      {slides?<span>{current.name}</span>:mode==='photo'?<><span>{current.name}</span><button type="button" onClick={()=>switchTo('tour')}><Play/> {time>0&&time<DURATION?'Resume guided tour':ready==='failed'?'Play room views':'Start 3D tour'}<small>{clock(DURATION)}</small></button></>:<span role="status">{mode==='walk'?current.name+' · ':''}{progress===100?'Preparing the rooms…':'Loading 3D'+(progress?' · '+progress+'%':'…')}</span>}
      </div>
     </div>}
    </div>
-   {ready==='failed'&&<p role="status" className="szt-fallback">3D is unavailable. You can still play a slideshow of all 11 spaces. Choose Free walk to retry 3D.</p>}
+   {ready==='failed'&&<p role="status" className="szt-fallback">3D is unavailable. You can still play a slideshow of all {stops.length} views. Choose Free walk to retry 3D.</p>}
    {(live||slides)&&<div className="szt-controls">
     {(mode==='tour'||slides)&&<><button className="szt-play" type="button" onClick={()=>{if(time>=DURATION)seek(0);play(!playing)}}>{playing?<Pause/>:<Play/>}{playing?'Pause':'Play'}</button><button type="button" aria-label="Restart from entrance" onClick={()=>{seek(0);play(true)}}><RotateCcw/></button><input aria-label="Guided tour position" type="range" min="0" max={DURATION} step=".1" value={time} onChange={e=>{play(false);seek(+e.target.value)}}/><span>{clock(time)} / {clock(DURATION)}</span></>}
     {mode==='orbit'&&<><button type="button" onClick={()=>api.current?.reset()}><RotateCcw/>Reset view</button><span>Drag to rotate. Pinch or scroll to zoom.</span></>}
@@ -375,7 +392,8 @@ export default function VirtualWalkthrough(){
      <span role="status">{notice||'Drag to look around. Use the controls or arrow keys to move.'}</span></>}
    </div>}
    {mode==='photo'&&ready!=='failed'&&<div className="szt-light"><button type="button" onClick={()=>{seek(0);switchTo('slides')}}><Play size={14}/>Play the room slideshow</button></div>}
-   <div className="szt-rooms" aria-label="Room views">{order.map(i=><button type="button" key={stops[i].image} aria-pressed={slides?i===activeRoom:i===selected&&['walk','photo'].includes(mode)} onClick={()=>choose(i)}><img src={still(i)} alt=""/><span><small aria-hidden="true">{marker(i)} </small>{stops[i].name}</span></button>)}</div>
+   {imaging&&<div className="szt-suite"><div><b>Suite 02　/　Design concept</b><p>The curved booth would use even light for whole-body skin photographs. The exam bed and review screen sit alongside it.</p></div><a href="/visit/body-imaging/">Explore the visit ↗</a></div>}
+   <div className="szt-rooms" aria-label="Room views">{order.map(i=><button type="button" key={stops[i].image} aria-pressed={slides?i===activeRoom:i===selected&&['walk','photo'].includes(mode)} onClick={()=>{choose(i);focusView()}}><img src={still(i)} alt=""/><span><small aria-hidden="true">{marker(i)} </small>{stops[i].name}</span></button>)}</div>
   </div>
   <p className="szt-foot">Open Plan to see the 80 × 40 ft layout. Choose a room below the viewer to change the scene, or select a marker on the plan to enter in 3D.</p>
  </section>

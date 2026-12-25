@@ -46,6 +46,15 @@ export const stops = [
     ]
   },
   {
+    key:'scan', name:'Body imaging', title:'Inside the', accent:'light.',
+    photo:'/suzu/virtual/scan.jpg?v=earth-scan-r4', alt:'The proposed illuminated photography booth beside the exam bed in Suite 02.', focal:52,
+    copy:'Explore the design for whole-body skin photography. In Suite 02, a curved backdrop and two circles of light surround a standing platform.',
+    details:[
+      ['Your choice','The proposed visit would begin with a conversation about consent, coverage and the handling of photographs.'],
+      ['The design','The equipment is still under review. The screen and exam bed beside the booth leave space for a private conversation.']
+    ]
+  },
+  {
     key:'skin', name:'Skin imaging', title:'A closer', accent:'look.',
     photo:'/suzu/visit/imaging.webp', alt:'A patient at a camera for skin photographs under consistent lighting.', focal:52,
     copy:'With your permission, we can photograph your skin in consistent light. At a later visit, you can compare the images side by side.',

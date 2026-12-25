@@ -56,7 +56,7 @@ export const rooms = [
   {
     key: 'consult',
     slug: 'consultation',
-    lead: 'Across a small table, there’s room to talk about how your skin feels as well as how it looks.',
+    lead: 'Take a seat beside the curved banquette and talk about how your skin feels as well as how it looks.',
     story: [
       [
         'Start with a day',
@@ -104,6 +104,21 @@ export const rooms = [
     faq: [
       ['Is there a standard set of checks for every visit?', 'The proposed assessment depends on the reason for your visit and your conversation with the clinician. Ask which checks are optional.'],
       ['What if I already had a similar check elsewhere?', 'Mention the date and bring the result if it’s available. Ask whether it answers the question you’re discussing today.']
+    ],
+    care: 'preventive-care'
+  },
+  {
+    key: 'scan',
+    slug: 'body-imaging',
+    lead: 'Inside Suite 02, a curved wall of soft light frames a proposed space for whole-body skin photography.',
+    story: [
+      ['Decide what to share', 'Before any photographs, you would agree on the areas in view, who could see the pictures and how long they would be kept.', 'Can we leave one area out?'],
+      ['Step into the light', 'The circular canopy, floor and curved backdrop spread the light around you. The design aims to make photographs easier to compare across visits.', 'What if standing in the booth feels difficult?'],
+      ['Review side by side', 'A screen beside the exam bed gives you a place to look at the photographs with a clinician and discuss any changes you have noticed.', 'What would you like to look at more closely?']
+    ],
+    faq: [
+      ['Can I schedule this today?', 'This is a design study. Suzu is still evaluating imaging equipment and the privacy arrangements for Suite 02.'],
+      ['What would a photograph tell me?', 'It would record the visible surface of your skin. A clinician would need to assess any area of concern. The booth would not produce a diagnosis.']
     ],
     care: 'preventive-care'
   },

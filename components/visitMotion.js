@@ -14,7 +14,7 @@ export function mountVisit(root){
   const labels=all('.chapter')
   const frames=all('.still').map((f,i)=>({f,pic:f.firstElementChild,label:labels[i]}))
   const n=frames.length, stop=n+.36
-  const portals=$('.portals'), light=$('.photo-light'), facial=$('.cleansing')
+  const portals=$('.portals')
   const mini=$('.sound-dock'), message=$('.sound-notice'), audio=document.getElementById('suzu-garden-music')
   const playIcon=$('.play-toggle svg path')
   const soundBtn=$('.visit-head .sound-switch'), playBtn=$('.play-toggle')
@@ -102,7 +102,7 @@ export function mountVisit(root){
     shell.style.visibility=t>=1?'hidden':'visible'
     chrome.style.opacity=revealed
     chrome.style.visibility=chapter?'visible':'hidden'
-    const portal= !still && [0,2,5].includes(index) && eased>0 && eased<1
+    const portal= !still && ['reception','consult','scan','energy'].includes(frames[index]?.f.dataset.room) && eased>0 && eased<1
     portals.hidden=!portal
     if(portal){
       const amount=100*eased
@@ -118,17 +118,18 @@ export function mountVisit(root){
       if(f.hidden===visible)f.hidden=!visible
       if(visible){
         const p=clamp((t-step+ .64)/1.64)
-        const scale=still?1:1.015+(i%2 ? 1-p : p)*(i===6?.24:.126)
+        const scale=still?1:1.015+(i%2 ? 1-p : p)*(step===n?.24:f.dataset.room==='scan'?.067:.126)
         pic.style.transform='scale('+scale+')'
         f.style.opacity=(incoming&&!portal)?eased:1
         f.style.clipPath=incoming&&portal?'inset(0 '+(49.99*(1-eased))+'%)':'none'
-        if(i===5){
-          facial.style.opacity=still?'1':between(5.84,6.22,t)
-          facial.style.transform='scale('+(still?1:1+.12*clamp(t-5.84))+')'
+        const facial=f.querySelector('.cleansing'),light=f.querySelector('.photo-light')
+        if(facial){
+          facial.style.opacity=still?'1':between(step-.16,step+.22,t)
+          facial.style.transform='scale('+(still?1:1+.12*clamp(t-step+.16))+')'
         }
-        if(i===4){
-          light.style.opacity=still?0:between(4.83,5,t)*(1-between(5.32,5.53,t))
-          light.style.transform='translateY('+(-30+64*clamp((t-4.8)/.75))+'vh)'
+        if(light){
+          light.style.opacity=still?0:between(step-.17,step,t)*(1-between(step+.32,step+.53,t))
+          light.style.transform='translateY('+(-30+64*clamp((t-step+.2)/.75))+'vh)'
         }
       }
       const active=step===chapter

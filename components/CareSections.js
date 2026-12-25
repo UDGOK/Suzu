@@ -113,7 +113,7 @@ export default function CareSections(){
         <div>
           <p>The plan for our Tulsa clinic begins with an indoor garden. A softly lit gallery leads to private consultation rooms and skin care suites.</p>
           <Link className="su-explore" href="/tour/" prefetch={false}><Box size={20} aria-hidden="true"/>Walk through Suzu</Link>
-          <Link className="su-read su-directory" href="/visit/">Browse all seven rooms <ArrowUpRight/></Link>
+          <Link className="su-read su-directory" href="/visit/">Browse the rooms <ArrowUpRight/></Link>
         </div>
       </div>
       <Gallery/>

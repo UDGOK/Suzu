@@ -95,7 +95,7 @@ export default function Conservatory(){
       <div className="stage">
         <Opening/>
         <div className="visit-images">
-          {stops.map(s=><div key={s.key} className="still" style={{'--focal':s.focal+'%'}} hidden>
+          {stops.map(s=><div key={s.key} className="still" data-room={s.key} style={{'--focal':s.focal+'%'}} hidden>
             <img decoding="async" fetchPriority="low" src={s.photo} alt={s.alt}/>
             {s.key==='skin'&&<div className="photo-light"/>}
             {s.key==='energy'&&<div className="cleansing"><img src="/suzu/visit/facial.webp" alt="A clinician gently cleansing a patient’s cheek."/></div>}
