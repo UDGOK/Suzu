@@ -1,11 +1,12 @@
 import Link from 'next/link'
+import {JoinLink} from './Opening'
 import {ArrowUpRight,Plus} from 'lucide-react'
 import {ReadingFrame,Cover,Picture,Display,number} from './ReadingFrame'
 
 export default function Directory({area,title,lead,list,cover}){
   const faq=area==='questions', room=area==='visit'
   return <ReadingFrame key={area} title={title} lead={lead} cover={cover} url={'/'+area+'/'} area={area} motion={room?'doors':faq?'light':'turn'}>
-    <Cover title={title} label="Suzu Health　/　Tulsa" lead={lead} cover={cover} action={faq?'Read answers':room?'Browse rooms':'Browse care'} tour="/tour/"/>
+    <Cover title={title} label="Suzu Health　/　Tulsa" lead={lead} cover={cover} action={faq?'Read answers':room?'Browse rooms':'Browse care'} tour={room?'/tour/':null} extraAction={faq?<JoinLink className="rd-path">Join the waitlist <ArrowUpRight/></JoinLink>:room?null:<Link href="/services/" className="rd-path">All services <ArrowUpRight/></Link>}/>
     <section id="begin" className={'rd-directory'+(faq?' rd-questions':'')} aria-label={title}>
       <div className="rd-directory-art" aria-hidden>
         <div className="rd-window">
@@ -25,6 +26,7 @@ export default function Directory({area,title,lead,list,cover}){
     </section>
     <nav className="rd-related" aria-label="More to explore">
       <span className="rd-caption">More at Suzu</span>
+      <Link href="/services/" className="rd-path">Services <ArrowUpRight/></Link>
       {area!=='visit'&&<Link href="/visit/" className="rd-path">The rooms <ArrowUpRight/></Link>}
       {area!=='care'&&<Link href="/care/" className="rd-path">The care <ArrowUpRight/></Link>}
       {area!=='questions'&&<Link href="/questions/" className="rd-path">Questions <ArrowUpRight/></Link>}

@@ -77,7 +77,7 @@ export const services = [
     faq: [
       ['Can I ask for less light and sound?', 'Yes. We’re planning a quiet place to wait, adjustable lighting and optional rest after the visit. You could choose silence or soft music and ask for a break at any point.'],
       ['Will I need a scan?', 'Migraine is usually diagnosed from your history and examination. Your clinician would explain when a specific test, imaging study or specialist visit might help and how it could change your care.'],
-      ['Can I book a visit?', 'The program is in development. Appointments are not yet available. Please continue care with your current clinician.']
+      ['Can I book a visit?', 'We plan to open in summer 2027. Appointments are not yet available. Please continue care with your current clinician.']
     ],
     roomKeys: ['consult', 'assessment']
   },

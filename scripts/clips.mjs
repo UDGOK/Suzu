@@ -8,7 +8,7 @@ import sharp from 'sharp'
 import {catalog,tourFilm} from '../data/search.mjs'
 
 const shots={
-  home:'garden',care:'consult','care-skin-health':'skin','care-migraine':'recovery',
+  home:'garden',waitlist:'garden',services:'energy',care:'consult','care-skin-health':'skin','care-migraine':'recovery',
   'care-preventive-care':'exam','care-follow-up':'consult',visit:'corridor',
   'visit-reception':'reception','visit-garden-lounge':'garden','visit-consultation':'consult',
   'visit-assessment':'assessment','visit-body-imaging':'scan','visit-skin-imaging':'skin',
@@ -50,7 +50,7 @@ const overlay=async i=>{
   </svg>`
   return sharp(Buffer.from(svg)).ensureAlpha().composite([center(city,322-dy*72)]).raw().toBuffer()
 }
-const titles={home:'A quiet arrival',tour:'Inside Suzu',questions:'Before you visit',visit:'The rooms',care:'The care'}
+const titles={waitlist:'Summer 2027',services:'Our services',home:'A quiet arrival',tour:'Inside Suzu',questions:'Before you visit',visit:'The rooms',care:'The care'}
 await mkdir('public/suzu/clips',{recursive:true})
 const jobs=Object.values(catalog).filter(r=>process.argv.length===2||process.argv.slice(2).includes(r.clip.split('/').at(-1).slice(0,-4)))
 if(!jobs.length)throw Error('Unknown clip')

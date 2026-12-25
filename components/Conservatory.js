@@ -4,6 +4,7 @@ import {ArrowDown, ArrowUpRight, Box, ChevronLeft, ChevronRight, Plus, X} from '
 import {interior, pictures, stops} from '../data/visit'
 import {rooms} from '../data/rooms'
 import {RoomFilm} from './RoomFilm'
+import {JoinLink} from './Opening'
 import {MotionToggle} from './MotionPreference'
 import {mountVisit} from './visitMotion'
 
@@ -25,7 +26,7 @@ function Mast(){
   return <header id="mast" ref={head} className={open?'open':''}>
     <a className="brand" href="#top" aria-label="Suzu Health home" onClick={()=>menu(false)}><Logo/></a>
     <nav id="nav" aria-label="Main" onClick={()=>menu(false)}>
-      <a href="#visit">Your visit</a><Link href="/care/">The care</Link><Link href="/visit/">The space</Link><Link href="/questions/">Questions</Link>
+      <a href="#visit">Your visit</a><Link href="/services/">Services</Link><Link href="/care/">The care</Link><Link href="/visit/">The space</Link><Link href="/questions/">Questions</Link>
     </nav>
     <div className="actions">
       <MotionToggle/>
@@ -54,13 +55,14 @@ function Opening(){
       <RoomFilm room="garden"/>
     </div>
     <div className="garden-copy">
-      <div className="garden-place"><span className="label">Tulsa, Oklahoma</span></div>
+      <div className="garden-place"><span className="label">Tulsa, OK · Opening summer 2027</span></div>
       <h1>A quiet<br/><i>arrival.</i></h1>
-      <p>Suzu Health is a planned Tulsa clinic for skin health, preventive care and migraine care.</p>
+      <p>At Suzu Health, you’ll find skin consultations, preventive visits and adult migraine care in one quiet place.</p>
       <div className="links">
-        <button className="primary watch"><Play/><span>Play with music</span></button>
+        <JoinLink className="primary hero-join">Join the waitlist <ArrowUpRight/></JoinLink>
+        <button className="watch"><Play/><span>Play with music</span></button>
         <button type="button" className="listen" aria-label="Music only" aria-pressed="false"><Wave/><span>Music only</span></button>
-        <a className="textlink" href="#care">Explore care</a>
+        <Link className="textlink" href="/services/">Our services</Link>
       </div>
     </div>
     <div className="scene-foot">

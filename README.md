@@ -61,3 +61,11 @@ The planned program at `/care/migraine/` starts quietly and includes a blank, pr
 The public route list, summaries and canonical host live in `data/search.mjs`. Add new public routes there and in the page definitions together. Keep the owner area out of both the public directory and search graph. A new build regenerates the XML sitemap, crawler guidance, `llms.txt`, icons and JPEG previews from the public content. Review the clinic status in the copy and structured data together before announcing opening details.
 
 To change a video preview, update the shot map in `scripts/clips.mjs` and run `npm run clips -- home` for the homepage or `npm run clips` for all pages on a machine with FFmpeg and libx264. Commit the new silent MP4 files under `public/suzu/clips`. The build never needs FFmpeg. The footer shares the file on devices with file sharing and offers a download and canonical link separately. Link previews depend on each receiving app.
+
+## Summer 2027 opening
+
+Share `/waitlist/` directly in campaigns. Public calls to action open the same email form in a dialog. The short homepage invitation can be dismissed without entering an address. A signup is an opt-in for opening and booking announcements. It does not create a patient account, store a service preference, reserve an appointment or send an email.
+
+Open `/owner/#waitlist` to search, export or remove signups. Contact records stay in private Blob storage under `waitlist/opening/`, apart from the owner file catalog. Preserve the private `waitlist/config/identity` object when migrating the store so duplicate detection keeps working. Keep exports private, honor removal requests and export a fresh list before any campaign. No mailing provider is connected to the form.
+
+The public service menu is maintained in `data/menu.mjs`. Reconcile any clinical changes with the care guides and FAQ. Test the API with `node scripts/waittest.mjs` using its isolated in-memory store.

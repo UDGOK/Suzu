@@ -7,7 +7,7 @@ import {MusicToggle} from './Ambience'
 import {bindReading} from './readingMotion'
 import {RoomFilm} from './RoomFilm'
 
-const nav=[['Your visit','/#visit'],['The rooms','/visit/'],['The care','/care/'],['Questions','/questions/']]
+const nav=[['Services','/services/'],['Waitlist','/waitlist/'],['The rooms','/visit/'],['The care','/care/'],['Questions','/questions/']]
 export const number=n=>String(n).padStart(2,'0')
 export function Picture({subject,high=false}){
   return <img src={subject.photo} alt={subject.alt} fetchPriority={high?'high':'auto'}

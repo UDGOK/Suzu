@@ -1,5 +1,6 @@
 import Head from 'next/head'
 import OwnerAssets from '../components/OwnerAssets'
+import OwnerWaitlist from '../components/OwnerWaitlist'
 import {useEffect, useLayoutEffect, useRef, useState} from 'react'
 import {ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, Download, Eye, EyeOff, FileText, Image as Photo, LayoutGrid, List, LockKeyhole, LogOut, Play, Search, X, ZoomIn} from 'lucide-react'
 
@@ -19,7 +20,7 @@ function Gate({submit,busy,error}) {
       <form onSubmit={submit}>
         <span className="ol-kicker"><LockKeyhole size={15}/> Private access</span>
         <h1>Owner library</h1>
-        <p>Sign in to browse equipment studies, clinic plans and project files.</p>
+        <p>Sign in to manage the waitlist and browse equipment studies, clinic plans and project files.</p>
         <label htmlFor="pass">Password</label>
         <div className="ol-password"><input type={show?'text':'password'} name="pass" id="pass" autoComplete="current-password" required maxLength={128} disabled={busy}/>
           <button type="button" aria-label={show?'Hide password':'Show password'} onClick={()=>reveal(!show)}>{show?<EyeOff size={19}/>:<Eye size={19}/>}</button>
@@ -158,15 +159,23 @@ function Study({machine:m,data,choose,viewAssets}) {
 
 const sections=['Equipment','Files','Research']
 const topics=['Trade shows','References','Equipment groups','Source links']
-function Reader({data,logout,leaving}) {
-  const [tab,change]=useState(()=>window.location.hash==='#migraine'?1:data.assets && window.location.hash==='#assets'?3:0)
+function libraryTab(assets){
+  switch(window.location.hash){
+    case '#waitlist':return 4
+    case '#assets':return assets?3:0
+    case '#migraine':return 1
+    default:return 0
+  }
+}
+function Reader({data,logout,leaving,lock}) {
+  const [tab,change]=useState(()=>libraryTab(data.assets))
   const [photos,setPhotos]=useState(()=>window.location.hash==='#photos')
   const returnTo=useRef(0)
   useEffect(()=>{
     const hash=()=>{
       setPhotos(window.location.hash==='#photos')
       const migraine=window.location.hash==='#migraine'
-      change(migraine?1:window.location.hash==='#assets' && data.assets?3:0)
+      change(libraryTab(data.assets))
       search(migraine?'migraine':'');narrow('');byStatus('')
       show(false)
     }
@@ -184,7 +193,7 @@ function Reader({data,logout,leaving}) {
   const view=(t,gallery=false,scrollToTop=true)=>{
     show(false);setPhotos(gallery);change(t)
     if(scrollToTop)top()
-    window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search+(t===3?'#assets':gallery?'#photos':''))
+    window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search+(t===4?'#waitlist':t===3?'#assets':gallery?'#photos':''))
   }
   const move=t=>{reset();view(t)}
   const explore=id=>{
@@ -202,7 +211,7 @@ function Reader({data,logout,leaving}) {
     }
     select({id,action:'linked'});show(true)
   }
-  const list=[data.machines,data.docs,[data.shows,data.references,data.groups,data.sources][topic],[]][tab]
+  const list=[data.machines,data.docs,[data.shows,data.references,data.groups,data.sources][topic]][tab]||[]
   const field=tab<2?'category':['region','kind','group','origin'][topic]
   const filters=uniq(list.map(i=>i[field]))
   const filtered=list.filter(i=>(!filter||filter===i[field]) && applies(i,q))
@@ -249,9 +258,9 @@ function Reader({data,logout,leaving}) {
     <header>{home}<button onClick={logout} disabled={leaving}><LogOut size={16}/> {leaving?'Closing…':'Sign out'}</button></header>
     <div className="ol-top">
       <h1>Owner library</h1>
-      <nav aria-label="Library">{(data.assets?[...sections,'Assets']:sections).map((name,i)=><button key={i} aria-pressed={tab===i} onClick={()=>{byStatus('');move(i)}}>{name}</button>)}</nav>
+      <nav aria-label="Library">{[...sections,data.assets&&'Assets','Waitlist'].map((name,i)=>name&&<button key={i} aria-pressed={tab===i} onClick={()=>{byStatus('');move(i)}}>{name}</button>)}</nav>
     </div>
-    {tab===3 ? <OwnerAssets data={data} choose={choose} asset={asset} Document={Document}/> : <>
+    {tab===4 ? <OwnerWaitlist lock={lock}/> : tab===3 ? <OwnerAssets data={data} choose={choose} asset={asset} Document={Document}/> : <>
     {tab===2 && <div className="ol-topics">{topics.map((label,i)=><button key={label} aria-pressed={topic===i} onClick={()=>{reset();setTopic(i)}}>{label}</button>)}</div>}
     <div className="ol-tools">
       <div><Search size={18}/><input type="search" value={q} placeholder={grid?'Find a machine or procedure':tab===1?'Search project files':'Search '+topics[topic].toLowerCase()} aria-label="Search library" onChange={e=>{search(e.target.value);show(false)}}/>
@@ -336,6 +345,6 @@ export default function Owner(){
   }
   return <div className="ol">
     <Head><title>Owner library · Suzu Health</title><meta name="robots" content="noindex,nofollow,noarchive"/><meta name="referrer" content="no-referrer"/></Head>
-    {library?<Reader data={library} logout={logout} leaving={busy}/>:<Gate submit={submit} busy={busy} error={error}/>}
+    {library?<Reader data={library} logout={logout} leaving={busy} lock={lock}/>:<Gate submit={submit} busy={busy} error={error}/>}
   </div>
 }

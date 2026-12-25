@@ -35,7 +35,7 @@ export function bindReading(root,effect){
   const caption=select('.rd-copy'), line=select('.rd-progress'), more=select('.rd-next')
   const media=select('.rd-window'), frames=all('.rd-frame'), nav=all('.rd-nav a')
   const pod=select('.rd-window .pod-doors')
-  const stack=select('#begin'), directory=stack.classList.contains('rd-directory')
+  const stack=select('.service-story')||select('#begin'), directory=stack.classList.contains('rd-directory')
   const rows=all(directory?'.rd-row':'.rd-step')
   const reduce=motionPreference()
   const film=filmTrack(root)

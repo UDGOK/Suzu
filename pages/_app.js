@@ -1,3 +1,4 @@
+import Opening,{InvitationStrip} from '../components/Opening'
 import ShareClip from '../components/ShareClip'
 import {currentPage} from '../data/search.mjs'
 import SearchHead from '../components/SearchHead'
@@ -18,8 +19,9 @@ import '../styles/owner.css'
 import '../styles/ownerAssets.css'
 import '../styles/studyPlan.css'
 import '../styles/films.css'
+import '../styles/opening.css'
 
-const links=[['The care','/care/'],['The space','/visit/'],['Questions','/questions/']]
+const links=[['Services','/services/'],['Waitlist','/waitlist/'],['The care','/care/'],['The space','/visit/'],['Questions','/questions/']]
 function Header({tour}){
   const [open,setOpen]=useState(false)
   return <header className="site-head" onKeyDown={e=>{if(e.key==='Escape')setOpen(false)}}>
@@ -43,9 +45,14 @@ export default function App({Component,pageProps}){
   {route!=='/owner' && route!=='/404' && <GardenAudio/>}
   {(route==="/tour"||route==="/404") && <Header key={route} tour={route==="/tour"}/>}
   <main id="content"><Component {...pageProps}/></main>
+  {record&&route!=='/waitlist'&&<>
+    <Opening key={record.path} path={record.path}/>
+    <InvitationStrip/>
+  </>}
   <footer className="site-foot"><div className="page-width foot-inside">
    <Link href="/" aria-label="Home"><img src="/suzu/suzu-lockup-light.svg" alt="Suzu Longevity and Wellness"/></Link>
-   <div><b>Suzu Health</b><p>Tulsa, Oklahoma · In development</p>{record&&<ShareClip key={record.url} record={record}/>}<a href="/owner/" className="owner-library" rel="nofollow">Owner library</a></div>
+   <div><b>Suzu Health</b><p>Tulsa, Oklahoma · Opening summer 2027</p>{record&&<ShareClip key={record.url} record={record}/>}<a href="/owner/" className="owner-library" rel="nofollow">Owner library</a></div>
+   {record&&<nav className="opening-footer" aria-label="Clinic"><Link href="/services/">Services</Link><Link href="/waitlist/">Waitlist</Link><Link href="/questions/">Questions</Link></nav>}
    <p>All images and 3D views illustrate the proposed clinic. Services and room layouts may change before opening.</p>
   </div></footer></>
 }

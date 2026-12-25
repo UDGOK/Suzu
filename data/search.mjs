@@ -5,7 +5,7 @@ export const absolute=path=>origin+path
 export const tourFilm='/suzu/cinema/visit.mp4'
 export const tourPoster='/suzu/cinema/reception.webp'
 export const filmDate='2026-12-25T09:58:34-06:00'
-export const profile='Suzu Health is a planned clinic in Tulsa, Oklahoma, focused on skin health, preventive care and migraine care.'
+export const profile='Suzu Health plans to open in Tulsa, Oklahoma, in summer 2027 with skin health, preventive care and adult migraine services.'
 export const sources={
   migraine:'https://americanmigrainefoundation.org/migraine-diagnosis-treatment/',
   stroke:'https://www.cdc.gov/stroke/signs-symptoms/index.html',
@@ -13,7 +13,11 @@ export const sources={
 }
 const pages=[
   ['/','Suzu Health','Suzu Health | Skin, Preventive & Migraine Care in Tulsa',
-    'Explore Suzu Health’s planned Tulsa clinic, from skin and preventive care to migraine visits. Tour the proposed rooms in 3D. Booking has not opened.'],
+    'Suzu Health opens in Tulsa in summer 2027. Explore skin health, preventive care and adult migraine visits. Join the waitlist for booking news.'],
+  ['/services/','Services','Skin, Wellness & Migraine Services in Tulsa | Suzu Health',
+    'Browse the services planned for summer 2027 in Tulsa, from facials and skin photography to preventive health checks, adult migraine care and follow-up.'],
+  ['/waitlist/','Opening waitlist','Join the Tulsa Waitlist for Summer 2027 | Suzu Health',
+    'Join the Suzu Health email waitlist for our summer 2027 opening in Tulsa, Oklahoma. Hear when the service menu, pricing and appointments are available.'],
   ['/care/','Planned care','Skin Health, Prevention & Migraine Visits | Suzu Health',
     'Compare four types of visits planned for Suzu Health in Tulsa. Learn what to bring, which checks are optional and how follow-up would work.'],
   ['/care/skin-health/','Skin health','Skin Health Consultations in Tulsa | Suzu Health',
@@ -45,11 +49,13 @@ const pages=[
   ['/tour/','3D clinic tour','3D Tour of the Planned Tulsa Clinic | Suzu Health',
     'Watch a guided film or explore Suzu Health’s proposed 3,200-square-foot Tulsa clinic in 3D, from the indoor olive garden to six suites and the imaging pod.'],
   ['/questions/','Questions','Opening, Appointments & Visit FAQs | Suzu Health Tulsa',
-    'Is Suzu Health open in Tulsa? Appointments are not yet available. Find answers about the planned clinic, membership, photography and the 3D tour.']
+    'Suzu Health plans to open in Tulsa in summer 2027. Find answers about joining the waitlist, appointments, membership, photography and the 3D tour.']
 ]
 // Short lines for the limited space in a messaging app. No tracking parameters.
 const previews={
-  '/':['A quiet arrival','Step inside a planned Tulsa clinic for skin, preventive and migraine care.'],
+  '/':['A quiet arrival','Opening summer 2027 in Tulsa. Explore the clinic and join the waitlist.'],
+  '/services/':['Our services','Explore six areas of care planned for summer 2027 in Tulsa.'],
+  '/waitlist/':['Join the waitlist','Tulsa · Summer 2027. Get the service menu and news when booking opens.'],
   '/care/':['Planned care in Tulsa','Explore skin health, preventive care, migraine visits and follow-up.'],
   '/care/skin-health/':['Skin health','What to bring to a skin consultation and how to compare your options.'],
   '/care/preventive-care/':['Preventive care','What your health history can tell us before choosing tests.'],

@@ -19,7 +19,7 @@ const care = [
   ['Follow-up', 'Compare your latest measurements or photos with earlier ones. Discuss what needs attention now and decide together when to check in again.', 2, 'follow-up']
 ]
 const questions = [
-  ['Is Suzu open for appointments?', 'Suzu is in development in Tulsa, Oklahoma. We haven’t announced an opening date or street address yet. Appointments are not available.'],
+  ['Is Suzu open for appointments?', 'We plan to open in Tulsa in summer 2027. Join the email waitlist for the opening date, prices and booking news. Joining does not reserve an appointment.'],
   ['Will I need a membership?', 'We plan to offer individual visits without a required membership. The final service menu will be available before booking opens.'],
   ['Will every visit include imaging or tests?', 'Your visit starts with a conversation. A clinician would discuss which options make sense for you and ask for your consent before taking measurements or photographs.'],
   ['What can I explore in the tour?', 'Walk through reception, the garden and the care suites with a guide or explore on your own. You can also rotate a cutaway of the clinic or browse the room images.']
@@ -48,6 +48,7 @@ function Care(){
           </div>
         </div>)}
       </div>
+      <Link href="/services/" className="su-read">See all services <ArrowUpRight/></Link>
     </div>
     <div className="su-art" data-entrance=""><RoomPhoto key={image} index={image}/></div>
   </section>

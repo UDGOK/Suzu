@@ -21,9 +21,9 @@ const site={
   inLanguage:language,publisher:organization,spatialCoverage:city
 }
 
-function graph(record,{page,area,list},image,alt){
+function graph(record,{page,area,list,offerings},image,alt){
   const {path,url,label,title,description}=record
-  const directory=area==='visit'||area==='care'
+  const directory=area==='visit'||area==='care'||area==='services'
   const picture={'@type':'ImageObject','@id':url+'#image',url:image,contentUrl:image,width:1200,height:630,caption:alt}
   const web={
     '@type':directory?'CollectionPage':area==='questions'?'FAQPage':page?.area==='care'?'MedicalWebPage':'WebPage',
@@ -40,7 +40,12 @@ function graph(record,{page,area,list},image,alt){
   }else{
     web.mainEntity=organization
   }
-  if(directory){
+  if(offerings){
+    web.mainEntity={'@type':'ItemList',name:'Services planned for summer 2027 in Tulsa',numberOfItems:offerings.length,
+      itemListElement:offerings.map(({id,name,lead},i)=>({'@type':'ListItem',position:i+1,
+        item:{'@type':'Service',name:'Planned '+name.toLowerCase(),serviceType:name,description:lead,
+          url:url+'#'+id,provider:organization,areaServed:city}}))}
+  }else if(directory){
     web.mainEntity={'@type':'ItemList',name:label,numberOfItems:list.length,
       itemListElement:list.map(({url,name},i)=>({'@type':'ListItem',position:i+1,name,url:absolute(url)}))}
   }

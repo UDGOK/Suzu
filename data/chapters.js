@@ -46,7 +46,7 @@ const chapters={
   care:services.map((entry,i)=>describe(entry,'care',i))
 }
 export const questions=[
-  ['Is Suzu open for appointments?', 'Suzu Health is in development in Tulsa, Oklahoma. We haven’t announced an address or opening date. Appointments are not yet available.', 'reception'],
+  ['Is Suzu open for appointments?', 'We plan to open in Tulsa in summer 2027. Join the email waitlist for the opening date, prices and booking news. Joining does not reserve an appointment.', 'reception'],
   ['Where is Suzu Health located?', 'We’re planning the clinic in Tulsa, Oklahoma. We’ll share the street address and directions once the location is confirmed.', 'garden'],
   ['What might my visit include?', 'The tour shows one possible visit. Start with a private conversation about your goals. Your clinician can explain optional checks, skin photography and care choices before you decide.', 'consult'],
   ['What if light or noise makes my headaches worse?', 'Our planned migraine visits include a quieter waiting option, adjustable lighting and the choice to keep music off. A clinician would help you plan for attacks and follow up on how you’re doing.', 'tea', 'migraine'],
@@ -77,7 +77,7 @@ export function directoryProps(area){
   const data={
     visit:['The rooms','Explore eight stops in our planned Tulsa clinic, from reception and the garden lounge to the private imaging and treatment rooms.','corridor'],
     care:['The care','Explore our plans for skin health, preventive visits, migraine care and follow-up in Tulsa.','face'],
-    questions:['Questions','Suzu Health is in development in Tulsa, Oklahoma. Find answers about opening plans, visits, photography and the 3D tour.','tea']
+    questions:['Questions','We plan to open in Tulsa in summer 2027. Find answers about the waitlist, visits, photography and the 3D tour.','tea']
   }
   const [title,lead,image]=data[area]
   const faq=area==='questions'
