@@ -57,7 +57,7 @@ export default function ShareClip({record}){
         <p>{media?.native?'Send the four-second video in Messages or WhatsApp, or copy the page link.':'Save the four-second video to attach in a message, or copy the page link.'}</p>
         <div className="clip-actions">
           {media?.native&&<button type="button" onClick={send}><Share/>Send video</button>}
-          <a href={clip} download={name}><Download/>Save video</a>
+          <a href={media?.src||clip} download={name}><Download/>Save video</a>
           <button type="button" onClick={copy}><Link2/>Copy link</button>
         </div>
         <small role="status">{notice||(!media?'Preparing video…':'')}</small>

@@ -55,3 +55,9 @@ The guided tour starts with a brief muted entrance preview. Its 12 chapters shar
 ## Migraine care
 
 The planned program at `/care/migraine/` starts quietly and includes a blank, printable four-week diary. Test both Letter and A4 print layout. No patient entries are collected. The `/owner/#migraine` shortcut filters the Files tab after authentication. Private documents belong in the protected store only.
+
+## Search and message previews
+
+The public route list, summaries and canonical host live in `data/search.mjs`. Add new public routes there and in the page definitions together. Keep the owner area out of both the public directory and search graph. A new build regenerates the XML sitemap, crawler guidance, `llms.txt`, icons and JPEG previews from the public content. Review the clinic status in the copy and structured data together before announcing opening details.
+
+To change a video preview, update the shot map in `scripts/clips.mjs` and run `npm run clips -- home` for the homepage or `npm run clips` for all pages on a machine with FFmpeg and libx264. Commit the new silent MP4 files under `public/suzu/clips`. The build never needs FFmpeg. The footer shares the file on devices with file sharing and offers a download and canonical link separately. Link previews depend on each receiving app.
