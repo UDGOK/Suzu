@@ -1,0 +1,180 @@
+.room-film{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.room-film[data-film=garden]{object-position:49% center}
+.room-film[data-film=scan]{object-position:51% center}
+.room-film[data-film=energy]{object-position:23% center}
+.room-film[data-failed=true],html[data-motion=still] .room-film{display:none}
+html[data-motion=still]{scroll-behavior:auto}
+html[data-motion=still] :is(.suzu-home,.reading) *{animation:none!important;transition:none!important;scroll-behavior:auto}
+html[data-motion=still] :is(.photo-light,.portals){display:none}
+@media(prefers-reduced-motion:reduce){.room-film{display:none}}
+.su-motion,.conservatory .su-motion{
+  border:1px solid #fff7;border-radius:40px;display:inline-flex;align-items:center;justify-content:center;
+  white-space:nowrap;gap:8px;font-size:.9rem;min-height:44px;min-width:44px;padding:7px 13px;
+}
+.su-motion:disabled{cursor:default}
+.su-motion svg,.conservatory .su-motion svg{display:block;width:20px;height:20px}
+@media(max-width:1390px){
+ .su-motion span{display:none}
+ .su-motion,.conservatory .su-motion{padding:0}
+}
+@media(max-width:960px){
+ .rd-tools .su-music span{display:none}
+ .rd-tools .su-music{padding:0}
+}
+.conservatory .garden-scene:not([data-photo=Conservatory]) .room-film{display:none}
+.conservatory .garden-copy h1{font-size:clamp(5rem,min(8.75vw,13.4vh),10.7rem);line-height:.86;letter-spacing:-.035em}
+.conservatory .garden-copy h1 i{margin-left:.14em}
+.conservatory .chapter[data-stop=garden] h2 i{display:block}
+.conservatory .door-title{
+  position:absolute;inset:0;z-index:1;background:#1c0f0559;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding-bottom:4vh;gap:1.7rem;color:#fffaef;text-shadow:0 1px 22px #1f0e0799
+}
+.conservatory .door-title div{font:400 min(9vw,14vh)/1 CG,Georgia,serif;transform:translateX(calc(-1 * var(--split,0px)))}
+.conservatory .door-title i{display:inline-block;transform:translateX(calc(2 * var(--split,0px)))}
+.conservatory .door-title:after{content:'';width:88px;height:1px;background:currentColor}
+.conservatory .still[data-room=scan]:after{
+ background:linear-gradient(90deg,#1e1108bc,transparent 59%),linear-gradient(0deg,#100901ba,transparent 40%,transparent 74%,#140f0c8a)
+}
+.conservatory .still[data-room=energy]{background:#f8f2e7}
+html[data-motion=full] .conservatory .still[data-room=energy]>img{visibility:hidden}
+.conservatory .suite-arch{
+ --framed:calc(1 - var(--open,0));
+ position:absolute;left:calc(47% * var(--framed));right:calc(6% * var(--framed));
+ top:calc(15% * var(--framed));bottom:calc(18% * var(--framed));
+ border-radius:calc(50% * var(--framed)) calc(50% * var(--framed)) 0 0 / calc(48% * var(--framed)) calc(48% * var(--framed)) 0 0;
+ overflow:hidden;outline:1px solid #be9c7e;outline-offset:calc(.74vw * var(--framed));background:url('/suzu/motion/energy.webp') 23% center / cover
+}
+html[data-motion=full] .conservatory .still[data-room=energy]:after{opacity:var(--shade,0)}
+.conservatory .stage.on-paper{color:var(--ink)}
+.conservatory .on-paper .chapter{text-shadow:none;max-width:36vw;bottom:31%}
+.conservatory .on-paper .chapter :is(.chapter-index,i,.brief-entry){color:var(--rust)}
+.conservatory .on-paper .chapter p{max-width:33vw}
+.conservatory .on-paper .chapter-index em{background:#956a4d9c}
+.conservatory .on-paper .chapter h2 i{display:block}
+.conservatory .on-paper .brand img{filter:brightness(.25) sepia(.58)}
+.conservatory .on-paper .visit-head,.conservatory .on-paper button,.conservatory .on-paper .room-details{border-color:#503e2e66}
+.conservatory .on-paper :is(.running-time,.route button[aria-current=step] span,.route button:hover span,.sound-switch){color:var(--ink)}
+.conservatory .on-paper .sound-switch{background:#f8f2e7}
+.conservatory .on-paper .route button::before{background:#523a2370}
+.conservatory .on-paper .route i,.conservatory .on-paper .route button[aria-current=step]::after{background:var(--rust)}
+.conservatory .on-paper .duo button:hover{background:#efe1d4}
+.conservatory .on-paper .chapter .room-dialog p{max-width:none}
+html[data-motion=still] .conservatory :is(.door-title,.suite-arch){display:none}
+@media(min-width:1101px){
+ .conservatory .chapter[data-stop=scan] h2{font-size:clamp(4rem,min(6.4vw,10.7vh),8.5rem)}
+ .conservatory .chapter[data-stop=scan] p{max-width:30vw}
+ .conservatory .chapter[data-stop=garden] h2{font-size:min(6vw,11vh)}
+}
+@media(max-width:1140px){
+ .conservatory .actions{gap:8px}
+ .conservatory #mast{grid-template-columns:auto 1fr auto}
+ .conservatory #nav{justify-content:center}
+ .conservatory .topTour{padding-inline:13px}
+}
+@media(max-width:799px){
+ .conservatory .still[data-room=scan]:after{
+  background:linear-gradient(180deg,#1a1009a6,transparent 23%,transparent 36%,#130b05af 63%,#1c0e06e3)
+ }
+ .conservatory .chapter[data-stop=scan] h2 i{display:inline}
+ .conservatory .door-title div{font-size:16vw}
+ .conservatory .visit-top-actions{gap:9px}
+ .conservatory .visit-head .sound-switch>span:last-child{display:none}
+ .conservatory .visit-head .sound-switch{min-width:44px;padding:0}
+ .conservatory .visit-head .sound-switch[aria-pressed=true]{background:#f8f0dc;color:#281a0d}
+ .conservatory .garden-copy h1{font-size:clamp(3.6rem,min(17vw,9.5svh),5.9rem)}
+ .conservatory .on-paper .chapter{max-width:none;bottom:calc(14% + 22px + env(safe-area-inset-bottom))}
+ .conservatory .on-paper .chapter h2 i{display:inline}
+ .conservatory .on-paper .chapter p{max-width:410px}
+ .conservatory .suite-arch{
+  left:calc(11% * var(--framed));right:calc(11% * var(--framed));
+  top:calc(12% * var(--framed));bottom:calc((17% + 248px) * var(--framed));outline-offset:4px
+ }
+}
+@media(max-width:385px){
+ .conservatory .actions{gap:4px}
+ .conservatory .topTour{padding:6px 10px;font-size:.79rem}
+ .conservatory .brand{width:96px}
+ .conservatory .topTour svg{display:none}
+ .conservatory .visit-head .brand{width:80px}
+ .conservatory .visit-top-actions{gap:6px}
+ .conservatory .to-care svg{display:none}
+}
+@media(max-height:700px) and (orientation:portrait){
+ .conservatory .suite-arch{bottom:calc((17% + 191px) * var(--framed))}
+ .conservatory .on-paper .chapter-index{display:none}
+ .conservatory .on-paper .chapter h2{font-size:2.15rem;line-height:1}
+ .conservatory .on-paper .chapter p{font-size:.94rem}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .conservatory .garden-copy h1,.conservatory .chapter[data-stop=garden] h2{font-size:min(10vh,6vw);line-height:.94}
+ .conservatory .chapter[data-stop=garden] h2 i,.conservatory .on-paper .chapter h2 i{display:inline}
+ .conservatory .on-paper .chapter{max-width:41%;bottom:20%}
+ .conservatory .on-paper .chapter p{max-width:100%;font-size:.94rem}
+ .conservatory .suite-arch{left:calc(51% * var(--framed));right:calc(6% * var(--framed));top:calc(18% * var(--framed));bottom:calc(21% * var(--framed))}
+}
+
+.conservatory .stage.on-paper .brief-entry{border-color:#76452980}
+.conservatory .on-paper .visit-head .sound-switch[aria-pressed=true]{background:#35251b;color:var(--cream)}
+.conservatory .on-paper .chapter .room-dialog{max-width:min(500px,91vw)}
+.conservatory .door-title{opacity:0}
+.conservatory .chapter[data-stop=scan] p{max-width:min(28vw,390px)}
+@media(max-width:799px){.conservatory .chapter[data-stop=scan] p{max-width:410px}}
+@media(min-width:800px) and (max-width:1110px){
+ .conservatory .chapter[data-stop=scan] h2{font-size:clamp(3.3rem,7.2vw,6rem)}
+ .conservatory .chapter[data-stop=scan] p{max-width:35vw}
+ .conservatory .chapter[data-stop=garden] h2{font-size:6.5vw}
+}
+@media(min-width:800px) and (max-width:1100px){
+ .rd-bar{grid-template-columns:auto 1fr auto}
+ .rd-bar nav{justify-content:center;gap:1.7vw}
+ .rd-bar nav a{font-size:.92rem}
+}
+@media(max-width:360px){
+ .conservatory .actions .topTour{font-size:.72rem}
+ .conservatory .actions{gap:2px}
+ .conservatory .visit-head .brand{width:76px}
+ .conservatory .visit-top-actions{gap:5px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .conservatory .chapter[data-stop=scan] p{max-width:60vw}
+ .conservatory .chapter[data-stop=scan] h2{font-size:10vh}
+ .conservatory .chapter[data-stop=garden] p{max-width:48vw}
+ .conservatory .on-paper .chapter h2,.conservatory .chapter[data-stop=garden] h2{font-size:9vh}
+}
+/* A stopped scroll must also be legible partway through the arch reveal. */
+html[data-motion=full] .conservatory .still[data-room=energy]:after{
+ background:linear-gradient(0deg,#160f09ce,transparent 39%,transparent 68%,#1c150dc2),linear-gradient(90deg,#201609d1,transparent 74%)
+}
+@media(max-width:799px){
+ html[data-motion=full] .conservatory .still[data-room=energy]:after{
+  background:linear-gradient(180deg,#150d07ad,transparent 29%,#150d0730 42%,#1a0f09cb 70%,#21150be3)
+ }
+ .conservatory .suite-arch .room-film{object-position:calc(10% + 14% * var(--framed)) center}
+}
+
+.conservatory .listen{
+ display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:8px 16px;
+ border-radius:32px;border:1px solid #fff9;background:#2b201b38;white-space:nowrap
+}
+.conservatory .listen[aria-pressed=true],.conservatory .listen:hover{
+ background:var(--paper);color:var(--ink)
+}
+.conservatory .garden-copy .links{gap:clamp(14px,1.6vw,28px)}
+@media(max-width:780px){
+ .conservatory .garden-copy .links{flex-wrap:wrap;gap:12px 16px}
+ .conservatory .garden-copy .listen{font-size:.94rem;padding:8px 14px}
+}
+@media(max-width:505px){
+ .conservatory .garden-copy .links{display:grid;grid-template-columns:max-content 1fr;width:fit-content;gap:4px 13px}
+ .conservatory .garden-copy .watch,.conservatory .garden-copy .listen{min-height:46px;padding:8px 14px}
+ .conservatory .garden-copy .textlink{grid-column:1/-1}
+ .conservatory .garden-copy{padding-bottom:clamp(12px,3svh,30px)}
+}
+@media(max-width:360px){
+ .conservatory .garden-copy .links{column-gap:8px}
+ .conservatory .garden-copy .watch,.conservatory .garden-copy .listen{font-size:.86rem;padding:8px 11px;gap:6px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .conservatory .garden-copy .links{margin-top:8px}
+ .conservatory .listen,.conservatory .watch{font-size:.9rem;padding:8px 14px}
+}

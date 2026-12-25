@@ -1,3 +1,4 @@
+import {motionPreference} from './MotionPreference'
 import Link from 'next/link'
 import {stops} from '../data/visit'
 import {useEffect, useRef, useState} from 'react'
@@ -91,7 +92,7 @@ export default function CareSections(){
   const container = useRef(null)
   useEffect(()=>{
     if(!window.IntersectionObserver || !Element.prototype.animate) return
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const reduce = motionPreference()
     const observer = new IntersectionObserver(entries=>{
       for(const {target, isIntersecting} of entries){
         if(!isIntersecting) continue

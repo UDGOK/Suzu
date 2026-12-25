@@ -1,3 +1,4 @@
+import {motionPreference} from './MotionPreference'
 import React,{useEffect,useRef,useState} from 'react'
 import {ChevronsLeftRight,ChevronsRightLeft,Play,Pause,RotateCcw,ArrowUp,ArrowDown,ArrowLeft,ArrowRight,Box,Footprints,Images,Map as PlanIcon,Maximize2,Minimize2,RotateCw} from 'lucide-react'
 import {MusicToggle} from './Ambience'
@@ -150,7 +151,7 @@ export default function VirtualWalkthrough(){
    if(rect.top<head || rect.bottom>innerHeight){
     const bar=stage.closest('.szt-shell')?.querySelector('.szt-bar')?.offsetHeight||0
     const room=Math.min(bar+6,Math.max(0,innerHeight-head-rect.height-62))
-    window.scrollBy({top:rect.top-head-room,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+    window.scrollBy({top:rect.top-head-room,behavior:motionPreference().matches?'instant':'smooth'})
    }
   })
  }
@@ -296,7 +297,7 @@ export default function VirtualWalkthrough(){
    const fill=new THREE.PointLight('#fff2df',5,4.9,2);scene.add(fill)
 
    const roof=[],leaves=[]
-   const reduce=window.matchMedia('(prefers-reduced-motion: reduce)')
+   const reduce=motionPreference()
    let aperture=s.closed?0:1
    root.traverse(o=>{if(o.userData.travel!=null)leaves.push(o)})
    batchStatic(root,THREE,mergeGeometries);scene.add(root)

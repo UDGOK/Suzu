@@ -1,4 +1,5 @@
-import {movePod} from './readingMotion'
+import {filmTrack} from './RoomFilm'
+import {motionPreference} from './MotionPreference'
 
 // The scroll position is the source of truth. The optional guided player moves
 // the same page as the visitor would. No wheel or touch scrolling is trapped.
@@ -8,57 +9,69 @@ const between = (a,b,x) => ease(clamp((x-a)/(b-a)))
 export function mountVisit(root){
   const $=selector=>root.querySelector(selector)
   const all=selector=>Array.from(root.querySelectorAll(selector))
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+  const reduce=motionPreference()
+  const film=filmTrack(root)
   const listeners=new AbortController()
   const on=(el,event,handler,options={})=>el.addEventListener(event,handler,{...options,signal:listeners.signal})
   const shell=$('#hero'), mast=$('#mast'), startBtn=$('.watch'), enter=$('.enter-room')
   const path=$('.journey'), pin=$('.stage'), copy=$('.visit-caption'), chrome=$('.visit-controls')
   const labels=all('.chapter')
-  const frames=all('.still').map((f,i)=>({f,pic:f.firstElementChild,label:labels[i]}))
+  const frames=all('.still').map((f,i)=>({f,pic:f.firstElementChild,label:labels[i],video:f.querySelector('.room-film')}))
   const n=frames.length, stop=n+.36
-  const pod=$('.pod-doors')
+  const arrival=$('#hero .room-film')
+  const studio=$('.suite-arch')
+  const doorTitle=$('.door-title')
   const portals=$('.portals')
   const mini=$('.sound-dock'), message=$('.sound-notice'), audio=document.getElementById('suzu-garden-music')
   const playIcon=$('.play-toggle svg path')
-  const soundBtn=$('.visit-head .sound-switch'), playBtn=$('.play-toggle')
+  const soundBtn=$('.visit-head .sound-switch'), listen=$('.listen'), playBtn=$('.play-toggle')
   const timer=$('.running-time'), segments=all('.route button'), lines=all('.route i')
   const heroCopy=$('.garden-copy'), foot=$('.scene-foot'), garden=$('.garden-scene')
   const cue=$('.first-room')
-  const seconds=7.45, entrySeconds=2.15
+  const seconds=8, entrySeconds=5.6
   let base=0, unit=1, t=0, chapter=-1, raf=0, startedAt=0, from=0
   let guiding=false, wantMusic=false, pausedWithSound=false, noticeTimer
   const timeFor = x => x<=1 ? x*entrySeconds : entrySeconds+(x-1)*seconds
   const total = timeFor(stop)
   const positionFor = s => s<=entrySeconds ? s/entrySeconds : 1+(s-entrySeconds)/seconds
-  const format=s=>'0:'+String(Math.floor(s)).padStart(2,'0')
+  const format=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')
   const musicOn=()=>!audio.paused&&!audio.ended
   function soundState() {
     const on=musicOn()
     if(soundBtn.getAttribute('aria-pressed')!==String(on)){
       soundBtn.setAttribute('aria-pressed',String(on))
+      listen.setAttribute('aria-pressed',String(on))
+      listen.lastElementChild.textContent=on?'Music off':'Music only'
       soundBtn.lastElementChild.textContent=on?'Music on':'Music off'
     }
-    const dockVisible=on&&((t<.5&&!guiding)||scrollY>base+unit*stop+30)
+    const dockVisible=on&&((chapter===0&&t>.11)||scrollY>base+unit*stop+30)
     if(mini.hidden===dockVisible)mini.hidden=!dockVisible
   }
   function music(on){
     wantMusic=on
     if(!on){audio.pause();soundState();return}
+    if(audio.error)audio.load()
     message.textContent=''
     audio.play().catch(err=>{
       if(!wantMusic||err.name==='AbortError')return
       wantMusic=false
       soundState()
-      message.textContent='Music couldn’t start. Tap Music off to try again.'
+      message.textContent='Music couldn’t start. Tap the music control to try again.'
       clearTimeout(noticeTimer)
       noticeTimer=setTimeout(()=>message.textContent='',4600)
     })
   }
   for(const ev of ['play','pause','ended','error'])on(audio,ev,soundState)
   on(soundBtn,'click',()=>{pausedWithSound=false;music(!musicOn())})
+  on(listen,'click',()=>{pausedWithSound=false;music(!musicOn())})
   on(mini,'click',()=>{pausedWithSound=false;music(false)})
   const done=()=>t>=stop-.003
   function controlState(){
+    const openingAction=guiding?'Pause visit':'Play with music'
+    if(startBtn.lastElementChild.textContent!==openingAction){
+      startBtn.lastElementChild.textContent=openingAction
+      startBtn.querySelector('path').setAttribute('d',guiding?'M6 5h4v14H6ZM14 5h4v14h-4Z':'M6.5 4 20 12 6.5 20Z')
+    }
     const text = guiding?'Pause visit':done()?'Replay visit':t>1.2?'Resume visit':'Play visit'
     if(playBtn.dataset.label!==text){
       playBtn.dataset.label=text
@@ -93,19 +106,24 @@ export function mountVisit(root){
     const still=reduce.matches
     const index=Math.floor(t)
     const local=t-index
-    const x=index===0?clamp(local):clamp((local-.44)/.56)
+    const x=index===0?clamp((local-.2)/.65):clamp((local-.50)/.44)
     const eased=still?Number(x>=.5):ease(x)
     const current=Math.min(n,index+Number(x>=.5))
     updateActive(current)
-    const entry=still?+!!current:between(.04,.52,t)
+    const entry=still?+!!current:between(.09,.53,t)
     const revealed=still?+!!current:between(.34,.65,t)
     heroCopy.style.opacity=foot.style.opacity=1-entry
     heroCopy.style.translate='0 '+(-44*entry)+'px'
-    garden.style.transform=still?'none':'scale('+(1+.17*clamp(t))+')'
+    if(!still && t<1 && garden.dataset.photo==='Conservatory')film.seek(arrival,clamp(t/.79))
+    // A different camera path for each featured room. The garden tracks
+    // forward, the pod opens along its centerline, the suite expands from an arch.
+    const suiteProgress=between(7.09,7.47,t)
+    const onPaper=!still && current===7 && suiteProgress<.25
+    if(pin.classList.contains('on-paper')!==onPaper)pin.classList.toggle('on-paper',onPaper)
     shell.style.visibility=t>=1?'hidden':'visible'
     chrome.style.opacity=revealed
     chrome.style.visibility=chapter?'visible':'hidden'
-    const portal= !still && ['reception','consult','scan','energy'].includes(frames[index]?.f.dataset.room) && eased>0 && eased<1
+    const portal= !still && frames[index]?.f.dataset.room==='consult' && eased>0 && eased<1
     portals.hidden=!portal
     if(portal){
       const amount=100*eased
@@ -114,7 +132,7 @@ export function mountVisit(root){
       portals.style.opacity=between(0,.18,x)*(1-between(.72,1,x))
     }
     for(let i=0;i<n;i++){
-      const {f,pic,label}=frames[i]
+      const {f,pic,label,video}=frames[i]
       const step=i+1
       const incoming=step===index+1
       const visible=step===index||incoming
@@ -122,14 +140,26 @@ export function mountVisit(root){
       if(visible){
         const p=clamp((t-step+ .64)/1.64)
         const scale=still?1:1.015+(i%2 ? 1-p : p)*(step===n?.24:f.dataset.room==='scan'?.067:.126)
-        if(f.dataset.room==='scan'){
-          movePod(pod,still?0:between(step+.1,step+.43,t))
+        if(video && !still){
+          const at=t-step
+          const progress=f.dataset.room==='scan'?clamp((at+.015)/.535):clamp((at+.16)/.78)
+          film.seek(video,progress)
+          if(f.dataset.room==='scan'){
+            const split=between(-.02,.143,at)
+            doorTitle.style.opacity=1-split
+            doorTitle.style.setProperty('--split',split*19+'vw')
+          }
+          if(f.dataset.room==='energy'){
+            // Drive the frame and its lighting with the same eased position.
+            studio.style.setProperty('--open',suiteProgress)
+            f.style.setProperty('--shade',between(7.125,7.27,t))
+          }
         }else pic.style.transform='scale('+scale+')'
         f.style.opacity=(incoming&&!portal)?eased:1
         f.style.clipPath=incoming&&portal?'inset(0 '+(49.99*(1-eased))+'%)':'none'
         const facial=f.querySelector('.cleansing'),light=f.querySelector('.photo-light')
         if(facial){
-          facial.style.opacity=still?'1':between(step-.16,step+.22,t)
+          facial.style.opacity=still?'0':between(step+.39,step+.59,t)
           facial.style.transform='scale('+(still?1:1+.12*clamp(t-step+.16))+')'
         }
         if(light){
@@ -140,9 +170,13 @@ export function mountVisit(root){
       const active=step===chapter
       if(label.hidden===active)label.hidden=!active
       if(active){
-        const fadeIn=still?1:between(i===0?.36:step-.38,step-.12,t)
+        const doors=!!video&&f.dataset.room==='scan'&&!still
+        const fadeIn=still?1:doors?between(step+.129,step+.255,t):between(i===0?.44:step-.38,step-.12,t)
         const fadeOut=still||step===n?0:between(step+.53,step+.81,t)
-        label.style.opacity=still?1:Math.max(.64,fadeIn*(1-fadeOut))
+        const interacting=label.contains(document.activeElement)||label.querySelector('dialog[open]')
+        if(doors&&interacting)doorTitle.style.opacity=0
+        label.style.opacity=still||interacting?1:Math.max(doors?0:.64,fadeIn*(1-fadeOut))
+        label.style.visibility=doors&&!interacting&&fadeIn<.05?'hidden':'visible'
         label.style.transform='translate3d(0,'+(38*(1-fadeIn)-30*fadeOut)+'px,0)'
         label.querySelector('p').style.translate='0 '+(17*(1-fadeIn))+'px'
       }
@@ -199,7 +233,7 @@ export function mountVisit(root){
   function jump(i){
     pause()
     if(i>n){document.getElementById('care').scrollIntoView({behavior:reduce.matches?'instant':'smooth'});return}
-    place(i<=0?0:i+.08,Math.abs(chapter-i)>1)
+    place(i<=0?0:i+(i===5?.283:.08),Math.abs(chapter-i)>1)
   }
   on(startBtn,'click',()=>play(true))
   on(playBtn,'click',()=>play(false))
@@ -226,7 +260,7 @@ export function mountVisit(root){
   on(window,'pagehide',()=>pause(true))
   on(window,'scroll',schedule,{passive:true})
   on(window,'resize',measure)
-  on(reduce,'change',()=>{pause(true);measure()})
+  on(reduce,'change',()=>{pause();measure()})
   const observer=new ResizeObserver(measure)
   observer.observe(pin)
   observer.observe(path)
@@ -234,6 +268,7 @@ export function mountVisit(root){
   if(location.hash==='#visit')place(1.06)
   return ()=>{
     listeners.abort()
+    film.destroy()
     observer.disconnect()
     guiding=wantMusic=false
     cancelAnimationFrame(tick)

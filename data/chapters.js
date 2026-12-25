@@ -25,7 +25,7 @@ const scenes={
   skin:['skin','face','skin','consult'],
   energy:['energy','consult','facial','products'],
   corridor:['departure','consult','journal','corridor'],
-  'skin-health':['face','products','skin','facial'],
+  'skin-health':['energy','products','skin','facial'],
   'preventive-care':['journal','garden','consult','assessment'],
   'follow-up':['welcome','products','skin','departure']
 }

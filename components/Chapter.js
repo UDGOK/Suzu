@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import {RoomFilm} from './RoomFilm'
 import {ArrowRight,ArrowLeft,ArrowUpRight,Plus,Box} from 'lucide-react'
 import {ReadingFrame,Cover,Picture,NextPage,Display,number,PodDoors} from './ReadingFrame'
 
@@ -9,6 +10,7 @@ function Story({page}){
         {page.pictures.map((image,i)=><div key={i} data-image={image.id} className="rd-frame">
           <Picture subject={image}/>
           {image.id==='scan'&&<PodDoors/>}
+          {['scan','garden'].includes(image.id)&&<RoomFilm room={image.id}/>}
           {image.id==='skin'&&<div className="rd-light"/>}
         </div>)}
         <div className="rd-rim"/>

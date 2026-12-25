@@ -1,9 +1,11 @@
+import {MotionToggle} from './MotionPreference'
 import {useEffect, useRef, useState} from 'react'
 import Head from 'next/head'
 import Link from 'next/link'
 import {ArrowDown, ArrowUpRight, Box, Menu, X} from 'lucide-react'
 import {MusicToggle} from './Ambience'
 import {bindReading} from './readingMotion'
+import {RoomFilm} from './RoomFilm'
 
 const nav=[['Your visit','/#visit'],['The rooms','/visit/'],['The care','/care/'],['Questions','/questions/']]
 export const number=n=>String(n).padStart(2,'0')
@@ -62,7 +64,7 @@ function TopLine({area}){
         {nav.map(([name,to])=><Link href={to} key={to} aria-current={to==='/'+area+'/'?'location':undefined} onClick={()=>setOpen(false)}>{name}</Link>)}
       </nav>
       <div className="rd-tools">
-        <MusicToggle/>
+        <MotionToggle/><MusicToggle/>
         <button className="rd-menu" ref={toggle} aria-expanded={open} aria-label={open?'Close menu':'Open menu'} aria-controls="reading-menu" onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button>
       </div>
     </div>
@@ -70,8 +72,12 @@ function TopLine({area}){
   </header>
 }
 export function Cover({title,lead,label,cover,tour,action,children}){
-  return <div className="rd-cover">
-    <div className="rd-view"><Picture subject={cover} high/></div>
+  const room=['garden','scan','energy'].includes(cover.id)?cover.id:null
+  const page=<div className="rd-cover">
+    <div className="rd-view">
+      <Picture subject={cover} high/>
+      {room&&<RoomFilm room={room}/>}
+    </div>
     <div className="rd-copy">
       <span className="rd-caption">{label}</span>
       <h1><Display text={title}/></h1>
@@ -83,6 +89,7 @@ export function Cover({title,lead,label,cover,tour,action,children}){
     </div>
     {children}
   </div>
+  return room?<div className="rd-screening" data-room={room}>{page}</div>:page
 }
 export function ReadingFrame({title,lead,url,area,cover,motion='doors',children}){
   const ref=useRef(null)

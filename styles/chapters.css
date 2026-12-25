@@ -270,3 +270,73 @@ html:has(.reading){scroll-padding-top:0}
  .reading[data-motion=pod] .rd-copy h1 i,.conservatory .chapter:has(#details-scan) i{display:inline}
  .reading[data-motion=pod] .rd-copy{max-width:65vw}
 }
+
+/* Film covers keep their existing text, links and first-visit anchors. */
+.rd-screening .rd-cover{position:sticky;top:0}
+.rd-screening::after{content:"";display:block;height:calc(.78 * var(--safe))}
+html[data-motion=still] .rd-screening::after{display:none}
+.reading .room-film[hidden],html[data-motion=still] .reading .rd-light{display:none}
+.rd-window [data-film="scan"]:not([data-ready]){opacity:0}
+@media(prefers-reduced-motion:reduce){.rd-screening::after{display:none}}
+
+/* In the studio, the framed opening becomes the full background. */
+.reading:has(.rd-screening[data-room=energy]) .rd-top:not([data-open=true]):not([data-solid=true]){
+  color:var(--earth);background:var(--paper)
+}
+.reading:has(.rd-screening[data-room=energy]) .rd-top:not([data-open=true]):not([data-solid=true]) .rd-bar{
+  border-color:var(--rule)
+}
+.reading:has(.rd-screening[data-room=energy]) .rd-top:not([data-open=true]):not([data-solid=true]) .rd-brand img{
+  filter:brightness(.28) sepia(.72)
+}
+.reading:has(.rd-screening[data-room=energy]) .rd-top:not([data-open=true]):not([data-solid=true]) .rd-tools button{
+  border-color:var(--rule)
+}
+.rd-screening[data-room=energy]{
+  --rd-frame:1;--rd-shadow:0;--rd-radius:calc(50% * var(--rd-frame))
+}
+.rd-screening[data-room=energy] .rd-cover{background:var(--paper);align-items:center}
+.rd-screening[data-room=energy] .rd-view{
+  left:calc(48% * var(--rd-frame));right:calc(var(--gutter) * var(--rd-frame));
+  top:calc((var(--head) + 4vh) * var(--rd-frame));bottom:calc(max(115px,15vh) * var(--rd-frame));
+  border-radius:var(--rd-radius) var(--rd-radius) 0 0;
+  outline:1px solid #b6967a;outline-offset:calc(.66vw * var(--rd-frame));
+}
+.rd-screening[data-room=energy] .rd-view:after{display:none}
+.rd-screening[data-room=energy] .rd-cover:after{
+  content:'';position:absolute;inset:0;z-index:-1;opacity:var(--rd-shadow);
+  background:linear-gradient(90deg,#24170be6,#24170ba8 36%,transparent 78%),linear-gradient(transparent 56%,#1c1109a6)
+}
+.rd-screening[data-room=energy] .rd-copy{max-width:38vw}
+.rd-screening[data-room=energy] h1{font-size:clamp(3.65rem,min(7.9vw,13.5vh),10.5rem);line-height:.9}
+.rd-screening[data-room=energy] h1 i{display:block}
+.rd-screening[data-room=energy] .rd-cta{gap:12px 20px}
+.rd-screening[data-room=energy]:not([data-wide=true]) .rd-cover{color:var(--earth)}
+.rd-screening[data-room=energy]:not([data-wide=true]) :is(h1 i,.rd-caption){color:var(--accent)}
+.rd-screening[data-room=energy]:not([data-wide=true]) .rd-caption:before{background:#ba8f72}
+.rd-screening[data-room=energy]:not([data-wide=true]) .rd-start{background:var(--deep);color:var(--white)}
+.rd-screening[data-room=energy]:not([data-wide=true]) .rd-start:hover{background:#495840}
+.rd-screening[data-room=energy]:not([data-wide=true]) .rd-turn a{border-color:var(--rule)}
+@media(max-width:799px) and (orientation:portrait){
+  .rd-screening[data-room=energy]{--rd-gap:calc(106px + env(safe-area-inset-bottom))}
+  .rd-screening[data-room=energy] .rd-cover{align-items:flex-end;padding-top:calc(var(--head) + 250px)}
+  .rd-screening[data-room=energy] .rd-view{
+    left:calc(11% * var(--rd-frame));right:calc(11% * var(--rd-frame));
+    top:calc((var(--head) + 20px) * var(--rd-frame));
+    bottom:calc((var(--rd-gap) + var(--rd-text-height,245px) + 30px) * var(--rd-frame))
+  }
+  .rd-screening[data-room=energy] .rd-cover:after{background:linear-gradient(transparent 15%,#1b1007be 68%,#1b1007cd)}
+  .rd-screening[data-room=energy] .rd-copy{max-width:100%}
+  .rd-screening[data-room=energy] h1{font-size:clamp(2.7rem,11.8vw,5.7rem)}
+  .rd-screening[data-room=energy] h1 i{display:inline}
+  .rd-screening[data-room=energy] .rd-cta{gap:10px 14px}
+  .rd-screening[data-room=energy] .room-film{object-position:calc(10% + 15% * var(--rd-frame)) center}
+}
+@media(max-height:540px) and (orientation:landscape){
+  .rd-screening[data-room=energy] .rd-cover{padding-bottom:80px}
+  .rd-screening[data-room=energy] .rd-view{bottom:calc(88px * var(--rd-frame))}
+  .rd-screening[data-room=energy] h1{font-size:min(7.2vw,11vh)}
+  .rd-screening[data-room=energy] .rd-copy{max-width:39vw}
+  .rd-screening[data-room=energy] .rd-cta{gap:8px 12px}
+  .rd-screening[data-room=energy] .rd-cta .rd-start{padding:8px 12px;min-height:44px}
+}

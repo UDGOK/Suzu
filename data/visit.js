@@ -19,9 +19,9 @@ export const stops = [
     ]
   },
   {
-    key:'garden', name:'Garden lounge', title:'A quiet', accent:'moment.',
+    key:'garden', name:'Garden lounge', title:'Meet beneath', accent:'the olive tree.',
     photo:interior('Conservatory'), alt:pictures[0][2], focal:55,
-    copy:'Settle in beneath the olive tree. Your clinician will meet you here and walk with you to a private room.',
+    copy:'Take a seat in the garden. Your clinician will meet you here and walk with you to a private room.',
     details:[
       ['Take a seat','Choose a spot near the tree or a quieter seat along the curved wall.'],
       ['Before you go in','Think of the one question you most want answered. It can be as simple as “What has changed since my last visit?”']
@@ -46,9 +46,9 @@ export const stops = [
     ]
   },
   {
-    key:'scan', name:'Body imaging', title:'A private', accent:'pod.',
+    key:'scan', name:'Body imaging', title:'You set', accent:'the pace.',
     photo:'/suzu/pod/open.webp', alt:'Curved glass doors stand open beneath a ring of light in the proposed imaging suite.', focal:50,
-    copy:'In Suite 02, you could change in private, put on a robe and step into the pod for optional skin photography.',
+    copy:'Skin photography is optional. You can change in private and ask to pause at any time.',
     details:[
       ['Time to change','A curved screen shelters the suite entrance. You could change behind a second door, put on a robe and signal Ready to call the operator back.'],
       ['Your permission','Closing the pod would never start a photograph. A trained operator would confirm your consent and supervise imaging. You could pause or stop at any time.']
@@ -64,9 +64,9 @@ export const stops = [
     ]
   },
   {
-    key:'energy', name:'Treatment suite', title:'Your', accent:'choice.',
+    key:'energy', name:'Treatment suite', title:'Time to', accent:'talk.',
     photo:interior('Treatment'), alt:pictures[3][2], focal:50,
-    copy:'Review costs, options and recovery together. If you choose a facial, your clinician starts by gently cleansing your skin.',
+    copy:'What would you like to change? Talk through your options, costs and recovery before you decide.',
     details:[
       ['Before treatment','Discuss the proposed steps, expected benefits, risks and alternatives. Ask about the full cost and time for recovery before you decide.'],
       ['In your suite','For a facial, settle into the reclining chair while your clinician explains each step. Ask to pause at any time. You can also leave with a plan and decide later.']

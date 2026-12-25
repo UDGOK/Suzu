@@ -3,7 +3,8 @@ import Link from 'next/link'
 import {ArrowDown, ArrowUpRight, Box, ChevronLeft, ChevronRight, Plus, X} from 'lucide-react'
 import {interior, pictures, stops} from '../data/visit'
 import {rooms} from '../data/rooms'
-import {PodDoors} from './ReadingFrame'
+import {RoomFilm} from './RoomFilm'
+import {MotionToggle} from './MotionPreference'
 import {mountVisit} from './visitMotion'
 
 const Logo = () => <img width="162" height="76" alt="Suzu Longevity and Wellness" src="/suzu/suzu-lockup-light.svg"/>
@@ -27,6 +28,7 @@ function Mast(){
       <a href="#visit">Your visit</a><Link href="/care/">The care</Link><Link href="/visit/">The space</Link><Link href="/questions/">Questions</Link>
     </nav>
     <div className="actions">
+      <MotionToggle/>
       <Link href="/tour/" className="topTour" prefetch={false}><Box/>Explore in 3D</Link>
       <button className="menu" aria-expanded={open} aria-controls="nav" aria-label={open?'Close menu':'Open menu'} onClick={()=>menu(!open)}><i/><i/></button>
     </div>
@@ -47,12 +49,19 @@ function Opening(){
   }
   return <div id="hero" onTouchStart={e=>{touch.current=e.touches.length===1?e.touches[0]:null}} onTouchEnd={swipe}
     onKeyDown={e=>{if(!e.altKey && ['ArrowLeft','ArrowRight'].includes(e.key))advance(e.key==='ArrowLeft'?-1:1)}}>
-    <div className="garden-scene"><img key={id} fetchPriority="high" src={interior(id)} alt={alt}/></div>
+    <div className="garden-scene" data-photo={id}>
+      <img key={id} fetchPriority="high" src={id==='Conservatory'?'/suzu/motion/garden.webp':interior(id)} alt={alt}/>
+      <RoomFilm room="garden"/>
+    </div>
     <div className="garden-copy">
       <div className="garden-place"><span className="label">Tulsa, Oklahoma</span></div>
-      <h1>Skin health.<br/><i>Preventive care.</i></h1>
-      <p>A new clinic is taking root in Tulsa. Start with your skin and plan your care with a clinician who gets to know you over time.</p>
-      <div className="links"><button className="primary watch"><Play/>Play with music</button><a className="textlink" href="#care">Explore care</a></div>
+      <h1>A quiet<br/><i>arrival.</i></h1>
+      <p>Skin health and preventive care, coming to Tulsa. Step inside for a preview of your visit.</p>
+      <div className="links">
+        <button className="primary watch"><Play/><span>Play with music</span></button>
+        <button type="button" className="listen" aria-label="Music only" aria-pressed="false"><Wave/><span>Music only</span></button>
+        <a className="textlink" href="#care">Explore care</a>
+      </div>
     </div>
     <div className="scene-foot">
       <div className="scene-name"><span className="fig">{ordinal(picture+1)}</span><span className="meter"><i style={{transform:'translateX('+picture*100+'%)'}}/></span><span className="fig">04</span><span id="sceneCaption" aria-live="polite">{label}</span></div>
@@ -98,14 +107,22 @@ export default function Conservatory(){
         <div className="visit-images">
           {stops.map(s=><div key={s.key} className="still" data-room={s.key} style={{'--focal':s.focal+'%'}} hidden>
             <img decoding="async" fetchPriority="low" src={s.photo} alt={s.alt}/>
-            {s.key==='scan'&&<PodDoors/>}
+            {s.key==='garden'&&<RoomFilm room="garden"/>}
+            {s.key==='scan'&&<>
+              <RoomFilm room="scan"/>
+              <div className="door-title" aria-hidden="true">
+                <span className="label">The imaging suite</span>
+                <div>In <i>private.</i></div>
+              </div>
+            </>}
+            {s.key==='energy'&&<div className="suite-arch"><RoomFilm room="energy"/></div>}
             {s.key==='skin'&&<div className="photo-light"/>}
             {s.key==='energy'&&<div className="cleansing"><img src="/suzu/visit/facial.webp" alt="A clinician gently cleansing a patient’s cheek."/></div>}
           </div>)}
           <div className="portals" aria-hidden hidden><div/><div/></div>
         </div>
         <div className="visit-caption">
-          {stops.map((s,i)=><div className="chapter" key={s.key} hidden>
+          {stops.map((s,i)=><div className="chapter" data-stop={s.key} key={s.key} hidden>
             <div className="chapter-index"><span>{ordinal(i+1)} &nbsp;/&nbsp; {ordinal(stops.length)}</span><em/>{s.name}</div>
             <h2>{s.title+" "}<i>{s.accent}</i></h2>
             <p>{s.copy}</p>
@@ -115,7 +132,7 @@ export default function Conservatory(){
         <div className="visit-controls">
           <div className="visit-head">
             <a href="#top" className="brand" aria-label="Back to Suzu home"><Logo/></a>
-            <div className="visit-top-actions"><button className="sound-switch" aria-label="Spa music" aria-pressed="false"><Wave/><span>Music off</span></button>
+            <div className="visit-top-actions"><MotionToggle/><button className="sound-switch" aria-label="Spa music" aria-pressed="false"><Wave/><span>Music off</span></button>
               <a className="to-care" href="#care">Skip visit <ArrowDown/></a></div>
           </div>
           <div className="director">

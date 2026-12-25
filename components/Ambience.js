@@ -8,7 +8,7 @@ export function GardenAudio(){
   const {pathname,asPath}=useRouter()
   useEffect(()=>{
     const audio=ref.current
-    audio.volume=.67
+    audio.volume=.65
     return ()=>audio.pause()
   },[])
   useEffect(()=>{
@@ -27,7 +27,7 @@ export function GardenAudio(){
     }
   },[pathname,asPath])
   return <audio ref={ref} id="suzu-garden-music" className="garden-music"
-    preload="none" playsInline loop src="/suzu/visit/garden.mp3"/>
+    preload="none" playsInline loop src="/suzu/motion/olive.mp3"/>
 }
 
 export function MusicToggle({className=''}){

@@ -1,3 +1,6 @@
+import {motionPreference} from './MotionPreference'
+import {filmTrack} from './RoomFilm'
+
 // All reading positions come from the layout, including when text is enlarged.
 // A frame is requested only in response to scroll, focus, hover or a resize.
 const limit=x=>Math.min(1,Math.max(0,x))
@@ -32,10 +35,19 @@ export function bindReading(root,effect){
   const pod=select('.rd-window .pod-doors')
   const stack=select('#begin'), directory=stack.classList.contains('rd-directory')
   const rows=all(directory?'.rd-row':'.rd-step')
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+  const reduce=motionPreference()
+  const film=filmTrack(root)
+  const screening=select('.rd-screening'), heroFilm=select('.rd-cover .room-film')
+  const podFilm=select('.rd-window [data-film="scan"]')
+  const gardenFilm=select('.rd-window [data-film="garden"]')
+  const saveData=!!navigator.connection?.saveData
+  if(saveData)all('.room-film').forEach(video=>video.hidden=true)
   const tiny=matchMedia('(max-width: 799px)')
   const eventGroup=new AbortController()
   function on(el,type,fn){el.addEventListener(type,fn,{passive:true,signal:eventGroup.signal})}
+  // The pod poster is closed. While downloading, show the existing doors
+  // beneath it until the first scroll-selected frame is decoded.
+  if(podFilm)on(podFilm,'seeked',()=>{podFilm.dataset.ready='true'})
   let frame=0, focus=-1, last=-1
   function request(){if(!frame)frame=requestAnimationFrame(render)}
   function render(){
@@ -63,11 +75,22 @@ export function bindReading(root,effect){
     const bottom=more?.getBoundingClientRect()
     const ratio=limit((y-root.offsetTop)/Math.max(1,root.offsetHeight-h))
     const pass=limit(-hero.top/hero.height)
-    const hasScrolled=hero.top<-34
+    const pin=screening?.getBoundingClientRect()
+    const hasScrolled=(pin||hero).top<-34
     if((top.dataset.solid==='true')!==hasScrolled)top.dataset.solid=String(hasScrolled)
     line.style.transform='scaleX('+ratio+')'
     if(hero.bottom>-h*.5){
-      scene.style.transform=gentle?'none':'translate3d(0,'+pass*14+'%,0) scale('+(1.01+.1*pass)+')'
+      if(pin){
+        const progress=gentle?0:limit(-pin.top/Math.max(1,pin.height-hero.height))
+        if(!gentle)film.seek(heroFilm,progress)
+        if(screening.dataset.room==='energy'){
+          const opened=smooth((progress-.08)/.77)
+          screening.style.setProperty('--rd-frame',1-opened)
+          screening.style.setProperty('--rd-shadow',smooth((opened-.15)/.33))
+          screening.dataset.wide=String(opened>.41)
+        }
+      }
+      scene.style.transform=gentle||pin?'none':'translate3d(0,'+pass*14+'%,0) scale('+(1.01+.1*pass)+')'
       caption.style.transform=gentle?'none':'translateY('+(-48*pass)+'px)'
       caption.style.opacity=gentle?1:1-.8*smooth((pass-.45)/.5)
     }
@@ -87,7 +110,9 @@ export function bindReading(root,effect){
     if(pod){
       // The same view spans stepping in, closing the doors and stepping out.
       const progress=i=>smooth(((anchor-positions[i])/(positions[i+1]-positions[i])-.19)/.62)
-      movePod(pod,gentle?Number(current===3):progress(2)-progress(3))
+      const closed=gentle?Number(current===3):progress(2)-progress(3)
+      movePod(pod,closed)
+      if(!gentle&&anchor>positions[1]-h*.5&&screen.bottom>0)film.seek(podFilm,1-closed)
     }
     const entrance=smooth((h-screen.top)/Math.max(1,h*.72))
     media.style.clipPath=gentle||entrance===1?'none':'inset(0 '+(1-entrance)*7+'% 0 '+(1-entrance)*7+'% round '+(1-entrance)*43+'% '+(1-entrance)*43+'% 0 0)'
@@ -99,6 +124,9 @@ export function bindReading(root,effect){
       if(directory||gentle)p=i===(pod?Math.min(current,2):current)?1:0
       node.style.opacity=directory||effect==='light'||pod?p:p>0?1:0
       node.style.clipPath=directory||gentle?'none':mask(effect,p)
+      if(!gentle&&gardenFilm&&node.contains(gardenFilm)&&screen.top<h*1.3&&screen.bottom>0&&along>=-1.15){
+        film.seek(gardenFilm,limit((along+.66)/1.26))
+      }
       const shift=limit(along+.75)
       photo.style.transform=gentle||pod?'none':'scale('+(1.025+.1*(i%2===0?shift:1-shift))+')'
       const light=node.querySelector('.rd-light')
@@ -128,7 +156,11 @@ export function bindReading(root,effect){
   on(window,'scroll',()=>{focus=-1;request()})
   on(window,'resize',request)
   on(reduce,'change',request)
-  const observer=new ResizeObserver(request)
+  const observer=new ResizeObserver(()=>{
+    if(screening?.dataset.room==='energy')screening.style.setProperty('--rd-text-height',caption.offsetHeight+'px')
+    request()
+  })
+  if(screening?.dataset.room==='energy')observer.observe(caption)
   observer.observe(root)
   observer.observe(stack)
   const notes=select('[data-reveal]')
@@ -142,5 +174,5 @@ export function bindReading(root,effect){
     seen.observe(notes)
   }
   render()
-  return ()=>{cancelAnimationFrame(frame);observer.disconnect();seen?.disconnect();eventGroup.abort()}
+  return ()=>{film.destroy();cancelAnimationFrame(frame);observer.disconnect();seen?.disconnect();eventGroup.abort()}
 }

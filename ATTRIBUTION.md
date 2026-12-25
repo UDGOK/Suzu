@@ -20,3 +20,7 @@ The design studies use these [Poly Haven](https://polyhaven.com/) assets under [
 The consultation, assessment, imaging and facial images are AI-generated illustrations. The people shown are fictional. The instrumental soundtrack was generated for Suzu with OpenAI Sound and edited for looping.
 
 The added welcome, lounge, product, portrait, notebook and gallery scenes are AI-generated design illustrations of the proposed clinic. The examples of questions visitors might ask are illustrative.
+
+The garden, imaging suite and treatment room motion studies were generated in Higgsfield using SUZU room references. They illustrate the proposed design. Equipment and door movement are conceptual.
+
+“Under the Olive Tree” is an original instrumental generated with OpenAI Sound for SUZU. A soft entrance, stereo level adjustment and a fading tail suit optional, repeating background listening.
