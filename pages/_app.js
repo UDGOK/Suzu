@@ -12,6 +12,8 @@ import '../styles/sections.css'
 import '../styles/ambience.css'
 import '../styles/chapters.css'
 import '../styles/owner.css'
+import '../styles/ownerAssets.css'
+import '../styles/studyPlan.css'
 
 const links=[['The care','/care/'],['The space','/visit/'],['Questions','/questions/']]
 function Header({tour}){

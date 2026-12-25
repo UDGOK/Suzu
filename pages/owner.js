@@ -1,4 +1,5 @@
 import Head from 'next/head'
+import OwnerAssets from '../components/OwnerAssets'
 import {useEffect, useRef, useState} from 'react'
 import {ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, Download, Eye, EyeOff, FileText, LockKeyhole, LogOut, Search, X} from 'lucide-react'
 
@@ -79,7 +80,7 @@ function ResearchItem({item,data,choose}) {
   </details>
 }
 
-function Study({machine:m,data,choose}) {
+function Study({machine:m,data,choose,viewAssets}) {
   const refs=[...(m.moreSources||[]),{name:'Primary reference',url:m.source},{name:'Safety and regulatory reference',url:m.safetySource}]
   const related=[...data.shows,...data.references].filter(x=>x.related?.includes(m.id))
   return <article className="ol-study">
@@ -89,7 +90,7 @@ function Study({machine:m,data,choose}) {
       <div>
         <div className="ol-meta"><b>{m.status}</b> {m.room}</div>
         <p>{m.review}</p>
-        {m.tour && <a className="ol-link ol-tour" href={'/tour/?room='+encodeURIComponent(m.tour)} target="_blank" rel="noreferrer">View this room in 3D <ArrowUpRight size={16}/></a>}
+        {m.id===data.assets?.machine ? <button className="ol-link ol-tour" onClick={viewAssets}>View 3D model and assets <ArrowRight size={16}/></button> : m.tour && <a className="ol-link ol-tour" href={'/tour/?room='+encodeURIComponent(m.tour)} target="_blank" rel="noreferrer">View this room in 3D <ArrowUpRight size={16}/></a>}
         <div className="ol-price">{m.price && <span><small>Planning cost</small>{m.price}</span>}{!!m.minutes && <span><small>Room time</small>{m.minutes} min</span>}</div>
       </div>
       {(m.media||m.poster) && <figure>
@@ -113,7 +114,12 @@ function Study({machine:m,data,choose}) {
 const sections=['Equipment','Files','Research']
 const topics=['Trade shows','References','Equipment groups','Source links']
 function Reader({data,logout,leaving}) {
-  const [tab,change]=useState(0)
+  const [tab,change]=useState(()=>data.assets && window.location.hash==='#assets'?3:0)
+  useEffect(()=>{
+    const hash=()=>{if(window.location.hash==='#assets' && data.assets)change(3);else change(t=>t===3?0:t)}
+    window.addEventListener('hashchange',hash)
+    return ()=>window.removeEventListener('hashchange',hash)
+  },[data.assets])
   const [topic,setTopic]=useState(0)
   const [q,search]=useState('')
   const [filter,narrow]=useState('')
@@ -121,10 +127,15 @@ function Reader({data,logout,leaving}) {
   const [detail,show]=useState(false)
   const top=()=>window.scrollTo({top:0,behavior:'instant'})
   const reset=()=>{search('');narrow('');show(false)}
-  const move=t=>{reset();change(t);top()}
+  const move=t=>{
+    reset();change(t);top()
+    if(t===3 || window.location.hash==='#assets'){
+      window.history.replaceState(window.history.state,'',window.location.pathname+(t===3?'#assets':''))
+    }
+  }
   const explore=id=>{select(id);show(true);top()}
   const choose=id=>{move(0);explore(id)}
-  const list=[data.machines,data.docs,[data.shows,data.references,data.groups,data.sources][topic]][tab]
+  const list=[data.machines,data.docs,[data.shows,data.references,data.groups,data.sources][topic],[]][tab]
   const field=tab<2?'category':['region','kind','group','origin'][topic]
   const filters=uniq(list.map(i=>i[field]))
   const filtered=list.filter(i=>(!filter||filter===i[field]) && applies(i,q))
@@ -139,8 +150,9 @@ function Reader({data,logout,leaving}) {
     <header>{home}<button onClick={logout} disabled={leaving}><LogOut size={16}/> {leaving?'Closing…':'Sign out'}</button></header>
     <div className="ol-top">
       <h1>Owner library</h1>
-      <nav aria-label="Library">{sections.map((name,i)=><button key={i} aria-pressed={tab===i} onClick={()=>{byStatus('');move(i)}}>{name}</button>)}</nav>
+      <nav aria-label="Library">{(data.assets?[...sections,'Assets']:sections).map((name,i)=><button key={i} aria-pressed={tab===i} onClick={()=>{byStatus('');move(i)}}>{name}</button>)}</nav>
     </div>
+    {tab===3 ? <OwnerAssets data={data} choose={choose} asset={asset} Document={Document}/> : <>
     {tab===2 && <div className="ol-topics">{topics.map((label,i)=><button key={label} aria-pressed={topic===i} onClick={()=>{reset();setTopic(i)}}>{label}</button>)}</div>}
     <div className="ol-tools">
       <div><Search size={18}/><input type="search" value={q} placeholder={grid?'Find a machine or procedure':tab===1?'Search project files':'Search '+topics[topic].toLowerCase()} aria-label="Search library" onChange={e=>{search(e.target.value);show(false)}}/>
@@ -155,13 +167,14 @@ function Reader({data,logout,leaving}) {
       </aside>
       <div className="ol-body">
         <button className="ol-link ol-back" onClick={()=>{show(false);top()}}><ArrowLeft size={16}/> Equipment</button>
-        <Study key={current.id} machine={current} data={data} choose={id=>{byStatus('');choose(id)}}/>
+        <Study key={current.id} viewAssets={()=>move(3)} machine={current} data={data} choose={id=>{byStatus('');choose(id)}}/>
       </div>
     </div> : <div className="ol-catalog">
       <div className="ol-kicker" role="status">{results.length} {results.length===1?'result':'results'}</div>
       {tab===1?<>{uniq(results.map(d=>d.category)).map(c=><section key={c}><h2>{c}</h2>{results.filter(d=>d.category===c).map(d=><Document key={d.id} doc={d}/>)}</section>)}</>:
       topic===3?<External links={results}/>:results.map((item,i)=><ResearchItem key={topic+item.name+i} {...{item,data,choose}}/>)}
     </div>}
+    </>}
   </div>
 }
 
