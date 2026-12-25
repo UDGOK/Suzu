@@ -1,30 +1,35 @@
 import React,{useEffect,useRef,useState} from 'react'
-import {Play,Pause,RotateCcw,ArrowUp,ArrowDown,ArrowLeft,ArrowRight,Box,Footprints,Images,Map as PlanIcon,Maximize2,Minimize2,RotateCw} from 'lucide-react'
+import {ChevronsLeftRight,ChevronsRightLeft,Play,Pause,RotateCcw,ArrowUp,ArrowDown,ArrowLeft,ArrowRight,Box,Footprints,Images,Map as PlanIcon,Maximize2,Minimize2,RotateCw} from 'lucide-react'
 import {MusicToggle} from './Ambience'
-import {canWalk,roomViews,duration as DURATION} from '../data/virtual_nav.mjs'
+import {canWalk,inDoorway,nearImaging,roomViews,duration as DURATION} from '../data/virtual_nav.mjs'
 
-const FT=.3048, revision='earth-scan-r4', model='/suzu/virtual/Suzu_Flagship_Virtual.glb?v='+revision
+const FT=.3048, revision='pavilion-r6', model='/suzu/virtual/Suzu_Flagship_Virtual.glb?v='+revision
 // The numbered markers correspond to the suite numbers at each door.
 const destinations={
  reception:['R',8,26],garden:['G',22.5,31],consult:['06',35.5,31.8],
- assessment:['01',21.5,7.7],exam:['02',32.7,5.5],scan:['S',40.65,9.4],skin:['03',51.5,7.7],
+ assessment:['01',21.5,7.7],scan:['02',36.5,5.68],exam:['02',36.5,5.68],skin:['03',51.5,7.7],
  energy:['04',48.5,29],treatment:['05',61.5,29],corridor:['A',42,19],
  private:['B',55,38.1],recovery:['C',74,34.6]
 }
 const stops=roomViews.map(([image,name,eye,focus,lens])=>({image,name,eye,focus,lens,pin:destinations[image]}))
 const order=Object.keys(destinations).map(key=>stops.findIndex(stop=>stop.image===key))
-const still=i=>'/suzu/virtual/'+stops[i].image+'.jpg?v='+revision
+const podView=i=>['scan','exam'].includes(stops[i].image)
+const locations=order.filter(i=>stops[i].image!=='exam')
+const still=(i,closed=stops[i].image==='exam')=>podView(i)
+ ? '/suzu/pod/'+(closed?'closed':'open')+'.webp'
+ : '/suzu/virtual/'+stops[i].image+'.jpg?v='+revision
 const marker=i=>stops[i].pin[0]
 function FloorPlan({active,onChoose,viewRef,showLocation}){
+ if(stops[active]?.image==='exam')active=stops.findIndex(stop=>stop.image==='scan')
  return <div className="szt-plan">
   <div className="szt-plan-copy"><span>3,200 sq ft · Six suites</span><h2>Find <em>your room.</em></h2>
-   <p>Choose a room to step inside. In Suite 02, select S to face the proposed imaging booth.</p>
-   <div className="szt-legend">{[...order].sort((a,b)=>marker(a).localeCompare(marker(b))).map(i=><button key={i} aria-pressed={active===i} onClick={()=>onChoose(i)}><b>{marker(i)}</b>{stops[i].name}</button>)}</div>
+   <p>Choose a room to step inside. Select 02 to try the sliding privacy doors.</p>
+   <div className="szt-legend">{[...locations].sort((a,b)=>marker(a).localeCompare(marker(b))).map(i=><button key={i} aria-pressed={active===i} onClick={()=>onChoose(i)}><b>{marker(i)}</b>{stops[i].name}</button>)}</div>
    {showLocation&&<span className="szt-key"><i/> Your position</span>}
   </div>
   <div className="szt-map">
    <img src={'/suzu/virtual/plan.jpg?v='+revision} alt="Floor plan with three diagnostic rooms across the main gallery from the garden, consultation room and two treatment suites."/>
-   {order.map(i=><button key={i} title={stops[i].name} aria-label={'Enter '+stops[i].name} aria-pressed={i===active} onClick={()=>onChoose(i)}
+   {locations.map(i=><button key={i} title={stops[i].name} aria-label={'Enter '+stops[i].name} aria-pressed={i===active} onClick={()=>onChoose(i)}
      style={{left:stops[i].pin[1]*1.25+'%',top:stops[i].pin[2]*2.5+'%'}}>{marker(i)}</button>)}
    <span className="szt-here" ref={viewRef} hidden={!showLocation} aria-hidden="true"/>
   </div>
@@ -47,7 +52,7 @@ const isCover=o=>/^(CEILING[ _]|Plaster[ _]lintel|Bronze[ _]soffit|Bronze[ _]tra
 function batchStatic(root,THREE,mergeGeometries){
   root.updateMatrixWorld(true);const batches=new Map(),sources=[]
   root.traverse(o=>{
-    if(!o.isMesh||o.isSkinnedMesh||Array.isArray(o.material)||!o.geometry||/Entrance[ _]glass/i.test(o.name))return
+    if(!o.isMesh||o.isSkinnedMesh||Array.isArray(o.material)||!o.geometry||o.parent?.userData.travel!=null||/Entrance[ _]glass/i.test(o.name))return
     const material=o.material;if(material.transparent)return
     const g=o.geometry
     // Keep dense foliage and fittings quantized, shared and independently frustum culled.
@@ -69,16 +74,18 @@ function batchStatic(root,THREE,mergeGeometries){
   const retained=new Set();root.traverse(o=>{if(o.geometry)retained.add(o.geometry)})
   for(const g of new Set(sources))if(!retained.has(g))g.dispose()
 }
-function frameLens(camera,lens){
+function frameLens(camera,lens,room){
  // Preserve the Blender frame at 16:10, with a wider vertical view on a phone.
  camera.fov=2*Math.atan(18/(lens*Math.max(1.06,Math.min(camera.aspect,1.68))))*180/Math.PI
+ // Frame the entire threshold and both leaves at the entry stop.
+ if(room==='scan'||room==='exam')camera.fov=Math.min(105,Math.max(90,2*Math.atan(.79/camera.aspect)*180/Math.PI))
  camera.updateProjectionMatrix()
 }
 function makeCameraAt(camera,s){
  const [x,y,z]=s.eye, [a,b,c]=s.focus
  camera.position.set(x*FT,z*FT,y*FT)
  camera.lookAt(a*FT,c*FT,b*FT)
- frameLens(camera,s.lens)
+ frameLens(camera,s.lens,s.image)
 }
 function release(root){
  const seen=new Set()
@@ -93,10 +100,29 @@ function release(root){
  })
 }
 export default function VirtualWalkthrough(){
- const viewRef=useRef(null),host=useRef(null),api=useRef(null),state=useRef({t:0,i:1,mode:'photo',play:false})
+ const viewRef=useRef(null),host=useRef(null),api=useRef(null),state=useRef({t:0,i:1,mode:'photo',play:false,closed:false})
  const [ready,status]=useState('idle'),[mode,setMode]=useState('photo'),[playing,setPlaying]=useState(false)
  const [time,setTime]=useState(0),[selected,setSelected]=useState(1),[progress,setProgress]=useState(0)
  const [mapOpen,setMapOpen]=useState(false)
+ const [closed,setClosed]=useState(false),[inSuite,setInSuite]=useState(false)
+ function setDoors(value){
+  state.current.closed=value;setClosed(value)
+ }
+ function toggleDoors(){
+  const s=state.current
+  if(s.mode==='walk'&&!s.closed&&api.current?.atDoor()){
+   warn('Step clear of the doorway before closing the doors.')
+   return
+  }
+  if(s.mode==='tour'||s.mode==='slides'||s.mode==='light')play(false)
+  warn('')
+  const next=!s.closed
+  setDoors(next)
+  if((s.mode==='walk'||s.mode==='photo')&&podView(s.i)){
+   s.i=stops.findIndex(stop=>stop.image===(next?'exam':'scan'))
+   setSelected(s.i)
+  }
+ }
  useEffect(()=>{if(mapOpen)api.current?.refresh()},[mapOpen])
  const [large,enlarge]=useState(false),[notice,warn]=useState(''),[attempt,reload]=useState(0)
  const live=['tour','orbit','walk'].includes(mode)&&ready==='ready'
@@ -105,7 +131,9 @@ export default function VirtualWalkthrough(){
  function switchTo(value,full=false,target){
   if(value==='tour'&&state.current.software&&!full)value='light'
   if(value==='tour')state.current.force=full
-  if(value==='walk'&&slides)state.current.i=target??activeRoom
+  if(value==='walk'&&slides)state.current.i=target??(podView(activeRoom)?stops.findIndex(stop=>stop.image===(state.current.closed?'exam':'scan')):activeRoom)
+  if(value==='tour'||value==='light'||value==='slides')setDoors(false)
+  else if(value!==state.current.mode)setDoors(stops[state.current.i].image==='exam')
   state.current.mode=value;setMode(value);warn('')
   if(['tour','walk','orbit'].includes(value)&&(ready==='idle'||(ready==='failed'&&value!=='tour'))){status('loading');setProgress(0);reload(n=>n+1)}
   if((value==='tour'||value==='slides'||value==='light')&&state.current.t>=DURATION)seek(0)
@@ -127,12 +155,12 @@ export default function VirtualWalkthrough(){
   })
  }
  function enterRoom(i){
-  state.current.i=i;setSelected(i);warn('')
+  state.current.i=i;setSelected(i);warn('');setDoors(stops[i].image==='exam')
   switchTo('walk',false,i)
   focusView()
  }
  function choose(i){
-  state.current.i=i;setSelected(i);warn('')
+  state.current.i=i;setSelected(i);warn('');setDoors(stops[i].image==='exam')
   if(slides){state.current.mode='photo';setMode('photo');play(false)}
   else if(mode==='tour'||mode==='orbit')switchTo('walk')
   api.current?.jump(i)
@@ -267,7 +295,10 @@ export default function VirtualWalkthrough(){
    skylight.position.set(22.5*FT,10.84*FT,31*FT);scene.add(skylight)
    const fill=new THREE.PointLight('#fff2df',5,4.9,2);scene.add(fill)
 
-   const roof=[]
+   const roof=[],leaves=[]
+   const reduce=window.matchMedia('(prefers-reduced-motion: reduce)')
+   let aperture=s.closed?0:1
+   root.traverse(o=>{if(o.userData.travel!=null)leaves.push(o)})
    batchStatic(root,THREE,mergeGeometries);scene.add(root)
 
    root.traverse(o=>{if(isCover(o))roof.push(o)})
@@ -285,7 +316,7 @@ export default function VirtualWalkthrough(){
     const first=!orbit.userData.framed
     orbit.userData.framed=true
     for(const camera of [walk,orbit,guided]){camera.aspect=w/h;camera.updateProjectionMatrix()}
-    frameLens(walk,stops[s.i].lens);frameLens(guided,18.6)
+    frameLens(walk,stops[s.i].lens,stops[s.i].image);frameLens(guided,18.6)
     if(first||s.mode==='orbit')reset()
     dirty=true
    }
@@ -299,15 +330,24 @@ export default function VirtualWalkthrough(){
     walk.getWorldDirection(dir);dir.y=0;dir.normalize()
     if(d==='left'||d==='right')dir.cross(up)
     const pos=walk.position.clone().addScaledVector(dir,FT*(d==='back'||d==='left'?-.7:.7))
-    if(canWalk(pos.x,pos.z)){walk.position.copy(pos);warn('');dirty=true}
+    if(canWalk(pos.x,pos.z,.46,s.closed||aperture<1)){
+     walk.position.copy(pos);setInSuite(nearImaging(pos.x,pos.z));warn('');dirty=true
+    }else if(inDoorway(pos.x,pos.z)&&s.closed)warn('Open the privacy doors to pass through.')
     else warn('Turn toward a doorway or choose another room.')
    }
    const turn=angle=>{walk.rotateOnWorldAxis(up,angle);dirty=true}
-   const jump=i=>{makeCameraAt(walk,stops[i]);dirty=true}
+   const jump=i=>{
+    makeCameraAt(walk,stops[i])
+    setInSuite(nearImaging(walk.position.x,walk.position.z))
+    dirty=true
+   }
    jump(s.i);seek(s.t)
-   api.current={move,turn,jump,seek,reset,refresh:()=>requestAnimationFrame(()=>{dirty=true})}
+   api.current={move,turn,jump,seek,reset,atDoor:()=>inDoorway(walk.position.x,walk.position.z),refresh:()=>requestAnimationFrame(()=>{dirty=true})}
    const keys=e=>{
     if(s.mode!=='walk'||e.metaKey||e.altKey||e.ctrlKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return
+    if(e.key.toLowerCase()==='p'&&nearImaging(walk.position.x,walk.position.z)){
+     e.preventDefault();if(!e.repeat)toggleDoors();return
+    }
     const direction={w:'forward',s:'back',a:'left',d:'right',ArrowUp:'forward',ArrowDown:'back',ArrowLeft:'left',ArrowRight:'right'}[e.key]
     if(direction){e.preventDefault();move(direction)}
    }
@@ -358,6 +398,12 @@ export default function VirtualWalkthrough(){
     }
     else{lastGuidedFrame=0;misses=0}
     if(control.enabled)control.update()
+    const target=s.closed?0:1
+    if(aperture!==target){
+     aperture=reduce.matches?target:THREE.MathUtils.clamp(aperture+Math.sign(target-aperture)*delta/.98,0,1)
+     dirty=true
+    }
+    if(dirty)for(const leaf of leaves)leaf.rotation.y=leaf.userData.travel*aperture*aperture*(3-2*aperture)
     // Keep UI input and the timeline live while the CPU finishes the last frame.
     if(pending){
      if(gl.clientWaitSync(pending,0,0)===gl.TIMEOUT_EXPIRED){frame=requestAnimationFrame(draw);return}
@@ -395,9 +441,12 @@ export default function VirtualWalkthrough(){
   return()=>{if(!dead)cleanup()}
  },[attempt])
  const activeRoom=slides?order[Math.min(order.length-1,Math.floor(time*order.length/DURATION))]:selected
- const cover=still(activeRoom)
+ useEffect(()=>{
+  if(slides)setDoors(stops[activeRoom].image==='exam')
+ },[slides,activeRoom])
+ const cover=still(activeRoom,closed)
  const current=stops[activeRoom]
- const imaging=mode==='tour'&&!slides?time>32&&time<38.5:mode!=='orbit'&&['scan','exam'].includes(current.image)
+ const imaging=mode==='tour'&&!slides?time>32&&time<38.5:mode==='walk'&&live?inSuite:mode!=='orbit'&&podView(activeRoom)
  return <section className="sz-tour">
   <div className="szt-intro"><h1>Inside <em>Suzu</em></h1><p>Explore six suites around the indoor garden. Start with the <a href="/visit/body-imaging/">body imaging concept</a> or take the guided tour.</p></div>
   <div className={'szt-shell'+(large?' szt-large':'')}>
@@ -410,11 +459,17 @@ export default function VirtualWalkthrough(){
    {mapOpen&&<FloorPlan active={slides?activeRoom:mode==='walk'||mode==='photo'?selected:-1} onChoose={enterRoom} viewRef={viewRef} showLocation={live&&(mode==='tour'||mode==='walk')}/>}
    <div className="szt-stage">
     <div ref={host} className="szt-canvas" style={{visibility:live?'visible':'hidden'}}/>
-    {!live&&<div className={'szt-poster'+(slides?' szt-film':'')} data-playing={playing} style={{'--backdrop':'url('+cover+')'}}><img key={cover} src={cover} alt={current.name+' rendering'}/>
+    {!live&&<div className={'szt-poster'+(slides?' szt-film':'')} data-playing={playing} style={{'--backdrop':'url('+cover+')'}}><img key={cover} src={cover} alt={podView(activeRoom)?(closed?'The two curved opal panels meet at the center of Suite 02.':'Open privacy doors reveal two ivory arches beneath a round light in Suite 02.'):current.name+' rendering'}/>
      <div className="szt-caption">
      {slides?<span>{current.name}</span>:mode==='photo'?<><span>{current.name}</span><button type="button" onClick={()=>switchTo('tour')}><Play/> {time>0&&time<DURATION?'Resume guided tour':ready==='failed'?'Play room views':'Start 3D tour'}<small>{clock(DURATION)}</small></button></>:<span role="status">{mode==='walk'?current.name+' · ':''}{progress===100?'Preparing the rooms…':'Loading 3D'+(progress?' · '+progress+'%':'…')}</span>}
      </div>
     </div>}
+    {imaging&&<button className="szt-door" type="button" onClick={toggleDoors}
+      aria-keyshortcuts={live&&mode==='walk'?'P':undefined}
+      title={live&&mode==='walk'?'Press P to move the doors':undefined}>
+     {closed?<ChevronsLeftRight/>:<ChevronsRightLeft/>}
+     {closed?'Open privacy doors':'Close privacy doors'}
+    </button>}
    </div>
    {ready==='failed'&&<p role="status" className="szt-fallback">3D is unavailable. You can still play a slideshow of all {stops.length} views. Choose Free walk to retry 3D.</p>}
    {(live||slides)&&<div className="szt-controls">
@@ -424,7 +479,7 @@ export default function VirtualWalkthrough(){
      <button type="button" aria-label="Turn left" onClick={()=>api.current?.turn(Math.PI/8)}><RotateCcw/></button>
      {[['left',ArrowLeft],['forward',ArrowUp],['back',ArrowDown],['right',ArrowRight]].map(([d,I])=><button key={d} type="button" aria-label={'Move '+d} onClick={()=>api.current?.move(d)}><I/></button>)}
      <button type="button" aria-label="Turn right" onClick={()=>api.current?.turn(-Math.PI/8)}><RotateCw/></button></div>
-     <span role="status">{notice||'Drag to look around. Use the controls or arrow keys to move.'}</span></>}
+     <span role="status">{notice||(imaging?'Drag to look around. Use the arrow keys to move and P for the doors.':'Drag to look around. Use the controls or arrow keys to move.')}</span></>}
    </div>}
    {mode==='light'&&<div className="szt-light szt-options-lite">
     <span>Lightweight tour for this device</span>
@@ -432,7 +487,7 @@ export default function VirtualWalkthrough(){
     <button onClick={()=>switchTo('tour',true)}><Box/>Load full 3D tour</button>
    </div>}
    {mode==='photo'&&ready!=='failed'&&<div className="szt-light"><button type="button" onClick={()=>{seek(0);switchTo('slides')}}><Play size={14}/>Play the room slideshow</button></div>}
-   {imaging&&<div className="szt-suite"><div><b>Suite 02　/　Design concept</b><p>The curved booth would use even light for whole-body skin photographs. The exam bed and review screen sit alongside it.</p></div><a href="/visit/body-imaging/">Explore the visit ↗</a></div>}
+   {imaging&&<div className="szt-suite"><div><b>Suite 02　/　Design concept</b><p>Two curved panels slide around the imaging area. A circular light sits above the paired arches.</p></div><a href="/visit/body-imaging/">Explore the visit ↗</a></div>}
    <div className="szt-rooms" aria-label="Room views">{order.map(i=><button type="button" key={stops[i].image} aria-pressed={slides?i===activeRoom:i===selected&&['walk','photo'].includes(mode)} onClick={()=>{choose(i);focusView()}}><img src={still(i)} alt=""/><span><small aria-hidden="true">{marker(i)} </small>{stops[i].name}</span></button>)}</div>
   </div>
   <p className="szt-foot">Open Plan to see the 80 × 40 ft layout. Choose a room below the viewer to change the scene, or select a marker on the plan to enter in 3D.</p>

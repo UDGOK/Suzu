@@ -11,6 +11,24 @@ export function Picture({subject,high=false}){
   return <img src={subject.photo} alt={subject.alt} fetchPriority={high?'high':'auto'}
     decoding="async" style={{objectPosition:subject.focal+'% 48%',transformOrigin:subject.focal+'% 48%'}}/>
 }
+// The two renderings share a fixed camera. Keep the jambs still while sliding
+// the inner panels, then blend the change in light across the outer glass.
+export function PodDoors(){
+  return <svg className="pod-doors" viewBox="0 0 950 633.5" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <image id="pod-closed" href="/suzu/pod/closed.webp" width="950" height="633.5"/>
+      <clipPath id="pod-opening"><path d="M285 96 Q475 65 665 96 V582 Q475 615 285 582Z"/></clipPath>
+      <clipPath id="pod-sides"><rect width="285" height="634"/><rect x="665" width="285" height="634"/></clipPath>
+      <clipPath id="pod-left"><rect width="475.2" height="634"/></clipPath>
+      <clipPath id="pod-right"><rect x="474.8" width="476" height="634"/></clipPath>
+    </defs>
+    <g clipPath="url(#pod-opening)">
+      <g transform="translate(-163 0)"><use href="#pod-closed" clipPath="url(#pod-left)"/></g>
+      <g transform="translate(163 0)"><use href="#pod-closed" clipPath="url(#pod-right)"/></g>
+    </g>
+    <use href="#pod-closed" clipPath="url(#pod-sides)" opacity="0"/>
+  </svg>
+}
 export function Display({text}){
   const last=text.lastIndexOf(' ')
   return last<1?text:<>{text.slice(0,last+1)}<i>{text.slice(last+1)}</i></>

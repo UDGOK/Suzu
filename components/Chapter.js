@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import {ArrowRight,ArrowLeft,ArrowUpRight,Plus,Box} from 'lucide-react'
-import {ReadingFrame,Cover,Picture,NextPage,Display,number} from './ReadingFrame'
+import {ReadingFrame,Cover,Picture,NextPage,Display,number,PodDoors} from './ReadingFrame'
 
 function Story({page}){
   return <section id="begin" className="rd-story" aria-label="What to expect">
@@ -8,6 +8,7 @@ function Story({page}){
       <div className="rd-window" aria-hidden="true">
         {page.pictures.map((image,i)=><div key={i} data-image={image.id} className="rd-frame">
           <Picture subject={image}/>
+          {image.id==='scan'&&<PodDoors/>}
           {image.id==='skin'&&<div className="rd-light"/>}
         </div>)}
         <div className="rd-rim"/>
@@ -17,11 +18,14 @@ function Story({page}){
       </nav>
     </div>
     <div className="rd-steps">
-      {page.story.map(([title,copy,question],i)=><section className="rd-step" id={'step-'+(i+1)} key={title}>
+      {page.story.map(([title,copy,question],i)=><section className="rd-step" id={'step-'+(i+1)} key={title} tabIndex={page.key==='scan'?-1:undefined} aria-labelledby={'step-title-'+i}>
         <div className="rd-line">
           <span className="rd-caption">{page.name} &nbsp; / &nbsp; {number(i+1)}</span>
-          <h2><Display text={title}/></h2>
+          <h2 id={'step-title-'+i}><Display text={title}/></h2>
           <p>{copy}</p>
+          {page.key==='scan'&&i>=2&&<a className="rd-path rd-pod-action" href={i===4?'#step-3':'#step-'+(i+2)}>
+            {i===2?'Close the pod':i===3?'Open the pod':'See the doors again'} <ArrowRight/>
+          </a>}
           <aside>
             <span>A question to ask</span>
             <blockquote>“{question}”</blockquote>
@@ -35,9 +39,9 @@ function Story({page}){
 export default function Chapter({page,related,next,previous,total}){
   const room=page.area==='visit'
   const tour=room?'/tour/?room='+page.key:'/tour/'
-  return <ReadingFrame key={page.url} {...page} title={page.name}>
+  return <ReadingFrame key={page.url} url={page.url} area={page.area} cover={page.cover} lead={page.lead} motion={page.motion} title={page.name}>
     <Cover title={page.name} label={(room?'The rooms':'The care')+'　/　'+number(page.index+1)+' of '+number(total)}
-      lead={page.lead} cover={page.cover} tour={tour} action="What to expect">
+      lead={page.lead} cover={page.cover} tour={tour} action={page.key==='scan'?'Explore the pod':'What to expect'}>
       <div className="rd-turn">
         <Link href={'/'+page.area+'/'}>{room?'All rooms':'All care'}</Link>
         <Link href={previous?.url||'/'+page.area+'/'} aria-label={'Previous — '+(previous?.name||'Overview')}><ArrowLeft/></Link>

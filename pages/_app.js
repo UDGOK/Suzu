@@ -11,6 +11,7 @@ import '../styles/visit.css'
 import '../styles/sections.css'
 import '../styles/ambience.css'
 import '../styles/chapters.css'
+import '../styles/owner.css'
 
 const links=[['The care','/care/'],['The space','/visit/'],['Questions','/questions/']]
 function Header({tour}){
@@ -32,12 +33,12 @@ export default function App({Component,pageProps}){
     <meta property="og:site_name" content="Suzu Health"/>
   </Head>
   <a className="skip" href="#content">Skip to content</a>
-  <GardenAudio/>
+  {route!=='/owner' && <GardenAudio/>}
   {(route==="/tour"||route==="/404") && <Header key={route} tour={route==="/tour"}/>}
   <main id="content"><Component {...pageProps}/></main>
   <footer className="site-foot"><div className="page-width foot-inside">
    <Link href="/" aria-label="Home"><img src="/suzu/suzu-lockup-light.svg" alt="Suzu Longevity and Wellness"/></Link>
-   <div><b>Suzu Health</b><p>Tulsa, Oklahoma · In development</p></div>
+   <div><b>Suzu Health</b><p>Tulsa, Oklahoma · In development</p><a href="/owner/" className="owner-library">Owner library</a></div>
    <p>All images and 3D views illustrate the proposed clinic. Services and room layouts may change before opening.</p>
   </div></footer></>
 }

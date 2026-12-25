@@ -110,15 +110,18 @@ export const rooms = [
   {
     key: 'scan',
     slug: 'body-imaging',
-    lead: 'Inside Suite 02, a curved wall of soft light frames a proposed space for whole-body skin photography.',
+    lead: 'Step inside Suite 02, a proposed private space for whole-body skin photography.',
     story: [
-      ['Decide what to share', 'Before any photographs, you would agree on the areas in view, who could see the pictures and how long they would be kept.', 'Can we leave one area out?'],
-      ['Step into the light', 'The circular canopy, floor and curved backdrop spread the light around you. The design aims to make photographs easier to compare across visits.', 'What if standing in the booth feels difficult?'],
-      ['Review side by side', 'A screen beside the exam bed gives you a place to look at the photographs with a clinician and discuss any changes you have noticed.', 'What would you like to look at more closely?']
+      ['A screened entrance', 'A curved wall blocks the view from the gallery into Suite 02. Before you change, a team member would explain the photographs, which areas would be visible and who could see the images.', 'Can I choose which areas to include?'],
+      ['Time to change', 'The team member would step out and close the suite door. Behind a second door, you could change in private. Once you have your robe on, signal “Ready” to call the operator back.', 'Can I have a little more time?'],
+      ['Inside the pod', 'Step in wearing your robe. In this design, you would press “Close” and the curved panels would slide together once the doorway is clear. Closing the doors does not start a photograph.', 'What if I’m uncomfortable standing here?'],
+      ['With your permission', 'A trained operator would confirm your consent, guide your position and supervise the photographs. They may need to see your pose and the images. You could ask to pause or stop at any time.', 'Who would be able to see my photographs?'],
+      ['When you’re ready', 'Put your robe back on before opening the pod. The suite door stays closed as you return to the changing room. Once dressed, you could review the photographs with your clinician.', 'How long would you keep the images?']
     ],
     faq: [
-      ['Can I schedule this today?', 'This is a design study. Suzu is still evaluating imaging equipment and the privacy arrangements for Suite 02.'],
-      ['What would a photograph tell me?', 'It would record the visible surface of your skin. A clinician would need to assess any area of concern. The booth would not produce a diagnosis.']
+      ['Can I decline photography?', 'Yes. You could choose to skip photography or stop partway through. Your clinician could talk you through other ways to follow the changes you’ve noticed.'],
+      ['What if the sliding doors won’t open?', 'The design includes a separate rear door that would open by hand into the screened suite. This proposed exit still needs safety review.'],
+      ['Can I schedule this today?', 'Suite 02 is a design study. The layout and clinical procedures are still under review, and appointments are not yet available.']
     ],
     care: 'preventive-care'
   },

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import {ArrowDown, ArrowUpRight, Box, ChevronLeft, ChevronRight, Plus, X} from 'lucide-react'
 import {interior, pictures, stops} from '../data/visit'
 import {rooms} from '../data/rooms'
+import {PodDoors} from './ReadingFrame'
 import {mountVisit} from './visitMotion'
 
 const Logo = () => <img width="162" height="76" alt="Suzu Longevity and Wellness" src="/suzu/suzu-lockup-light.svg"/>
@@ -69,7 +70,7 @@ function Details({step}){
   const dialog=useRef(null)
   const id='details-'+step.key
   return <>
-    <Link href={page} prefetch={false} className="room-details">Visit details <ArrowUpRight size={17}/></Link>
+    <Link href={page} prefetch={false} className="room-details">{step.key==='scan'?'Explore the pod':'Visit details'} <ArrowUpRight size={17}/></Link>
     <button className="brief-entry" aria-label={'Quick view of '+step.name} title="Quick view" aria-haspopup="dialog" aria-controls={id} onClick={()=>dialog.current.showModal()}><Plus/></button>
     <dialog ref={dialog} id={id} aria-labelledby={id+'-title'} className="room-dialog"
       onClick={e=>{if(e.target===dialog.current)dialog.current.close()}}>
@@ -97,6 +98,7 @@ export default function Conservatory(){
         <div className="visit-images">
           {stops.map(s=><div key={s.key} className="still" data-room={s.key} style={{'--focal':s.focal+'%'}} hidden>
             <img decoding="async" fetchPriority="low" src={s.photo} alt={s.alt}/>
+            {s.key==='scan'&&<PodDoors/>}
             {s.key==='skin'&&<div className="photo-light"/>}
             {s.key==='energy'&&<div className="cleansing"><img src="/suzu/visit/facial.webp" alt="A clinician gently cleansing a patient’s cheek."/></div>}
           </div>)}

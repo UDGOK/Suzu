@@ -15,13 +15,19 @@ Open [the home page](http://localhost:3000/) or [the tour](http://localhost:3000
 
 ## Deployment
 
-Run `npm run build` from the project root. Next.js exports the site to `out/`. Serve that directory over HTTPS at the root of a domain, with directory index support for `/tour/`. The project also includes settings for Vercel. No application keys or database are required.
+Run `npm run build` from the project root. Deploy through the connected Vercel project using the Next.js framework preset. The owner library requires a server runtime. Leave the output directory on automatic. Run `npx next start` to check a production build locally.
+
+## Owner library
+
+The public build contains only a sign-in form and the reader. Configure `SUZU_OWNER_HASH` (hex salt, a colon, then 32 bytes of Node scrypt output encoded as hex), `SUZU_SESSION_KEY` (32 random bytes in hex) and `BLOB_READ_WRITE_TOKEN` for a private Vercel Blob store as server-only secrets. Rotate the session key when changing access. Unconfigured deployments deny access.
+
+Upload the catalog and its referenced files to the private store under `owner/`. Only the authenticated file handler reads that prefix. Test a direct document request before sign-in and again after sign-out. Both requests must be denied. Never put the catalog, downloaded files, local environment or upload credentials into the working tree.
 
 ## Tour
 
 Three.js loads the Blender scene on demand. Visitors can play or scrub the camera path, choose a room, walk with arrow keys or on-screen controls, and rotate the cutaway. The room gallery works without WebGL 2. Check all twelve room images and the 3D views after replacing any assets.
 
-The site is entirely public. Keep restricted documents and credentials outside this repository and build output. See [visual credits](ATTRIBUTION.md) for font licenses and material sources.
+Keep restricted documents and credentials outside this repository and build output. See [visual credits](ATTRIBUTION.md) for font licenses and material sources.
 
 ## The Conservatory
 
@@ -40,6 +46,6 @@ The static path lists are derived from `data/rooms.js` and `data/services.js`. K
 
 The virtual tour uses the 80 × 40 ft, 3,200 sq ft concept with 17 zones. Three diagnostic spaces face the consultation and treatment side across the six-foot central gallery. Each treatment suite also opens to a rear gallery that leads to recovery. Reception faces a glazed atrium. This is a design visualization with illustrative furniture, doors and travel paths. Dimensions and clearances need field verification.
 
-The twelve gallery views and the top-down locator were rendered in Blender from the same scene as the web model. Each of the eight visit stories links to its corresponding camera. The additional views show the exam suite, second treatment suite, private gallery and recovery. Use `/tour/?view=plan` for the interactive plan, `/tour/?view=guided` for the walkthrough or `/tour/?view=cutaway` to rotate the building. In `data/virtual_nav.mjs`, a camera record holds its key, label, XYZ eye and focus in plan feet, and focal length in mm. Positive plan Y runs toward the entrance. In Three.js use (X, Z, Y) × 0.3048. Use `/visit/body-imaging/` for the Suite 02 story and `/tour/?room=scan` to look at the standing photography bay. This illustrative bay is a concept and makes no clinical claim. The 65.5-second camera path and entry leaves are stored in the GLB. Keep the locator, collision mask, room renders and model together on future revisions.
+The twelve gallery views and the top-down locator were rendered in Blender from the same scene as the web model. Each of the eight visit stories links to its corresponding camera. The additional views show the closed imaging suite, second treatment suite, private gallery and recovery. Use `/tour/?view=plan` for the interactive plan, `/tour/?view=guided` for the walkthrough or `/tour/?view=cutaway` to rotate the building. In `data/virtual_nav.mjs`, a camera record holds its key, label, XYZ eye and focus in plan feet, and focal length in mm. Positive plan Y runs toward the entrance. In Three.js use (X, Z, Y) × 0.3048. Use `/visit/body-imaging/` for the Suite 02 story and `/tour/?room=scan` to look at the standing photography bay. Press P or use the privacy control to operate the curved doors. The two views share one room. This illustrative bay is a concept and makes no clinical claim. The 65.5-second camera path and entry leaves are stored in the GLB. Keep the locator, collision mask, room renders and model together on future revisions.
 
 When WebGL reports a software renderer or guided rendering repeatedly stalls, Guided tour uses the twelve rendered views with a timed transition and optional full 3D playback. Free walk and Cutaway still open the complete Blender model. On hardware-accelerated devices the guided path remains the default.

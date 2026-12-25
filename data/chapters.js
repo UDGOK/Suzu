@@ -5,7 +5,8 @@ import {services} from './services'
 const still=(id,focal,alt)=>({photo:'/suzu/visit/'+id+'.webp',focal,alt})
 const art={
   ...Object.fromEntries(stops.map(({key,photo,focal,alt})=>[key,{photo,focal,alt}])),
-  exam:{photo:'/suzu/virtual/exam.jpg?v=earth-scan-r4',focal:34,alt:'In Suite 02 a padded bed faces a wall-mounted display next to a circular standing booth.'},
+  entry:{photo:'/suzu/pod/entry.webp',focal:50,alt:'An open walnut door reveals a curved screen between the gallery and the suite.'},
+  changing:{photo:'/suzu/pod/changing.webp',focal:45,alt:'A robe hangs above a bench in the private changing room.'},
   tea:still('tea',41,'A pair of ceramic cups under the olive tree.'),
   products:still('products',69,'A tray of skin care products in the morning light.'),
   welcome:still('welcome',64,'A team member greeting a visitor at the curved reception desk.'),
@@ -14,13 +15,13 @@ const art={
   departure:still('departure',69,'A patient and clinician walking out together through the gallery.'),
   facial:still('facial',70,'A clinician gently cleansing the cheek of a patient in a reclining chair.')
 }
-// A cover followed by three images, hand-framed for both narrow and wide screens.
+// A cover and three scenes. The last scene in Suite 02 spans entry, closure and exit.
 const scenes={
   reception:['reception','welcome','journal','garden'],
   garden:['garden','tea','journal','departure'],
   consult:['consult','face','products','journal'],
   assessment:['assessment','consult','assessment','journal'],
-  scan:['scan','journal','scan','exam'],
+  scan:['scan','entry','changing','scan'],
   skin:['skin','face','skin','consult'],
   energy:['energy','consult','facial','products'],
   corridor:['departure','consult','journal','corridor'],
@@ -29,7 +30,7 @@ const scenes={
   'follow-up':['welcome','products','skin','departure']
 }
 const transitions={
-  reception:'doors',garden:'light',consult:'turn',assessment:'rise',scan:'lens',skin:'lens',energy:'light',
+  reception:'doors',garden:'light',consult:'turn',assessment:'rise',scan:'pod',skin:'lens',energy:'light',
   corridor:'doors','skin-health':'lens','preventive-care':'rise','follow-up':'turn'
 }
 const describe=(entry,area,index)=>{

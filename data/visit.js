@@ -46,12 +46,12 @@ export const stops = [
     ]
   },
   {
-    key:'scan', name:'Body imaging', title:'Inside the', accent:'light.',
-    photo:'/suzu/virtual/scan.jpg?v=earth-scan-r4', alt:'The proposed illuminated photography booth beside the exam bed in Suite 02.', focal:52,
-    copy:'Explore the design for whole-body skin photography. In Suite 02, a curved backdrop and two circles of light surround a standing platform.',
+    key:'scan', name:'Body imaging', title:'A private', accent:'pod.',
+    photo:'/suzu/pod/open.webp', alt:'Curved glass doors stand open beneath a ring of light in the proposed imaging suite.', focal:50,
+    copy:'In Suite 02, you could change in private, put on a robe and step into the pod for optional skin photography.',
     details:[
-      ['Your choice','The proposed visit would begin with a conversation about consent, coverage and the handling of photographs.'],
-      ['The design','The equipment is still under review. The screen and exam bed beside the booth leave space for a private conversation.']
+      ['Time to change','A curved screen shelters the suite entrance. You could change behind a second door, put on a robe and signal Ready to call the operator back.'],
+      ['Your permission','Closing the pod would never start a photograph. A trained operator would confirm your consent and supervise imaging. You could pause or stop at any time.']
     ]
   },
   {

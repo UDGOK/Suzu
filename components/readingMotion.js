@@ -12,12 +12,24 @@ const mask=(effect,p)=>{
   return 'none'
 }
 
+export function movePod(svg,closed){
+  const [left,right]=svg.children[1].children
+  const offset=163*(1-closed)
+  left.setAttribute('transform','translate('+(-offset)+' 0)')
+  right.setAttribute('transform','translate('+offset+' 0)')
+  const glass=svg.lastElementChild
+  glass.setAttribute('clip-path',closed===1?'none':'url(#pod-sides)')
+  glass.setAttribute('opacity',smooth(closed))
+  svg.style.visibility=closed===0?'hidden':'visible'
+}
+
 export function bindReading(root,effect){
   const select=s=>root.querySelector(s)
   const all=s=>Array.from(root.querySelectorAll(s))
   const top=select('.rd-top'), cover=select('.rd-cover'), scene=select('.rd-view img')
   const caption=select('.rd-copy'), line=select('.rd-progress'), more=select('.rd-next')
   const media=select('.rd-window'), frames=all('.rd-frame'), nav=all('.rd-nav a')
+  const pod=select('.rd-window .pod-doors')
   const stack=select('#begin'), directory=stack.classList.contains('rd-directory')
   const rows=all(directory?'.rd-row':'.rd-step')
   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
@@ -32,7 +44,13 @@ export function bindReading(root,effect){
     const gentle=reduce.matches, hero=cover.getBoundingClientRect(), screen=media.getBoundingClientRect()
     const topSize=top.offsetHeight
     let anchor=small?Math.max(h*.5,(h+Math.min(h*.55,screen.bottom))/2):(h+topSize)/2
-    const positions=rows.map(row=>{const b=row.getBoundingClientRect();return b.top+b.height/2})
+    // For long steps align the doors with the start of the text, even in
+    // landscape or with larger text. An anchor jump must reach a full stop.
+    if(pod)anchor=topSize+(small&&getComputedStyle(stack).display==='block'?screen.height:0)
+    const positions=rows.map(row=>{
+      const b=row.getBoundingClientRect()
+      return pod?b.top:b.top+b.height/2
+    })
     if(directory){
       // Even a short directory should show the first photo on arrival and
       // reach the last one before the list scrolls off the screen.
@@ -66,21 +84,29 @@ export function bindReading(root,effect){
       })
       last=current
     }
+    if(pod){
+      // The same view spans stepping in, closing the doors and stepping out.
+      const progress=i=>smooth(((anchor-positions[i])/(positions[i+1]-positions[i])-.19)/.62)
+      movePod(pod,gentle?Number(current===3):progress(2)-progress(3))
+    }
     const entrance=smooth((h-screen.top)/Math.max(1,h*.72))
     media.style.clipPath=gentle||entrance===1?'none':'inset(0 '+(1-entrance)*7+'% 0 '+(1-entrance)*7+'% round '+(1-entrance)*43+'% '+(1-entrance)*43+'% 0 0)'
+    const offset=i=>(anchor-positions[i])/Math.max(1,i?positions[i]-positions[i-1]:h)
     for(let i=0;i<frames.length;i++){
       const node=frames[i], photo=node.firstElementChild
-      const span=positions[i]-(positions[i-1]??positions[i]-h)
-      const along=(anchor-positions[i])/Math.max(1,span)
+      const along=offset(i)
       let p=i===0?1:smooth((along+.78)/.56)
-      if(directory||gentle)p=i===current?1:0
-      node.style.opacity=directory||effect==='light'?p:p>0?1:0
+      if(directory||gentle)p=i===(pod?Math.min(current,2):current)?1:0
+      node.style.opacity=directory||effect==='light'||pod?p:p>0?1:0
       node.style.clipPath=directory||gentle?'none':mask(effect,p)
       const shift=limit(along+.75)
-      photo.style.transform=gentle?'none':'scale('+(1.025+.1*(i%2===0?shift:1-shift))+')'
+      photo.style.transform=gentle||pod?'none':'scale('+(1.025+.1*(i%2===0?shift:1-shift))+')'
       const light=node.querySelector('.rd-light')
       if(light)light.style.transform='translate3d(0,'+(limit(along+.5)*100-50)+'%,0)'
-      if(!directory){
+    }
+    if(!directory){
+      for(let i=0;i<rows.length;i++){
+        const along=offset(i)
         const inner=rows[i].firstElementChild
         const travel=Math.max(-1,Math.min(1,along))
         inner.style.transform=gentle?'none':'translateY('+(-18*travel)+'px)'

@@ -1,3 +1,5 @@
+import {movePod} from './readingMotion'
+
 // The scroll position is the source of truth. The optional guided player moves
 // the same page as the visitor would. No wheel or touch scrolling is trapped.
 const clamp = x => Math.max(0,Math.min(1,x))
@@ -14,6 +16,7 @@ export function mountVisit(root){
   const labels=all('.chapter')
   const frames=all('.still').map((f,i)=>({f,pic:f.firstElementChild,label:labels[i]}))
   const n=frames.length, stop=n+.36
+  const pod=$('.pod-doors')
   const portals=$('.portals')
   const mini=$('.sound-dock'), message=$('.sound-notice'), audio=document.getElementById('suzu-garden-music')
   const playIcon=$('.play-toggle svg path')
@@ -119,7 +122,9 @@ export function mountVisit(root){
       if(visible){
         const p=clamp((t-step+ .64)/1.64)
         const scale=still?1:1.015+(i%2 ? 1-p : p)*(step===n?.24:f.dataset.room==='scan'?.067:.126)
-        pic.style.transform='scale('+scale+')'
+        if(f.dataset.room==='scan'){
+          movePod(pod,still?0:between(step+.1,step+.43,t))
+        }else pic.style.transform='scale('+scale+')'
         f.style.opacity=(incoming&&!portal)?eased:1
         f.style.clipPath=incoming&&portal?'inset(0 '+(49.99*(1-eased))+'%)':'none'
         const facial=f.querySelector('.cleansing'),light=f.querySelector('.photo-light')

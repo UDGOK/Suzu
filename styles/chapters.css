@@ -197,3 +197,76 @@ html:has(.reading){scroll-padding-top:0}
  .rd-step{min-height:unset;padding-block:52px}
  .rd-story .rd-nav a i{transition:none}
 }
+/* Suite 02. Match the SVG viewport to the still beneath it at every crop. */
+.reading .pod-doors,.conservatory .pod-doors{
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden;
+  fill:initial;stroke:none
+}
+.rd-frame[data-image="scan"] img,.conservatory .still[data-room="scan"]>img{object-position:center}
+.reading .rd-pod-action{
+  display:inline-flex;background:var(--deep);color:var(--white);margin-top:19px;
+  min-height:48px;padding:10px 22px;border-radius:32px;gap:15px
+}
+.reading .rd-pod-action:after{display:none}
+.reading .rd-pod-action:hover{background:#495840}
+.reading .rd-pod-action:focus-visible{outline-color:var(--accent)}
+.reading[data-motion=pod] .rd-nav{gap:4%;left:5%;right:calc(5% + var(--gutter))}
+.reading[data-motion=pod] .rd-nav a{gap:8px}
+.reading[data-motion=pod] .rd-step{min-height:max(560px,calc(var(--safe) - var(--head)))}
+.reading[data-motion=pod] .rd-line aside{margin-top:26px}
+.reading[data-motion=pod] .rd-cover,.conservatory .still[data-room=scan]{background:#281e15}
+@media(min-width:800px){
+ .reading[data-motion=pod] .rd-view,.conservatory .still[data-room=scan]>img,.conservatory .still[data-room=scan] .pod-doors{
+   position:absolute;left:26%;width:74%
+ }
+ .reading[data-motion=pod] .rd-view:after{
+   background:linear-gradient(90deg,#281e15,transparent 48%),linear-gradient(180deg,#1b150e99,transparent 24%,transparent 73%,#130c05b3)
+ }
+ .conservatory .still[data-room=scan]:after{
+   background:linear-gradient(90deg,#281e15 26%,transparent 61%),linear-gradient(180deg,#1b150e99,transparent 24%,transparent 73%,#130c05bf)
+ }
+ .reading[data-motion=pod] .rd-copy{max-width:37vw}
+ .reading[data-motion=pod] .rd-copy h1{line-height:.86;margin-bottom:28px}
+ .reading[data-motion=pod] .rd-copy h1 i{display:block}
+ .reading[data-motion=pod] .rd-copy p,.conservatory .chapter:has(#details-scan) p{max-width:34vw}
+ .reading[data-motion=pod] .rd-cta{gap:20px}
+ .reading[data-motion=pod] .rd-start{padding-inline:18px}
+ .conservatory .chapter:has(#details-scan){max-width:36vw}
+ .conservatory .chapter:has(#details-scan) i{display:block}
+ .reading[data-motion=pod] .rd-gallery{display:flex;align-items:center}
+ .reading[data-motion=pod] .rd-window{width:100%;max-height:46vw}
+ .reading[data-motion=pod] .rd-nav{bottom:calc(50% - min(23vw,(var(--safe) - var(--head)) / 2 - clamp(26px,3.8vw,80px)) + 1.5vh)}
+}
+@media(max-width:799px){
+ .reading[data-motion=pod] .rd-view,.conservatory .still[data-room=scan]>img,.conservatory .still[data-room=scan] .pod-doors{
+   position:absolute;inset:0 0 auto;width:100%;height:62%
+ }
+ .reading[data-motion=pod] .rd-view:after{
+   background:linear-gradient(#190f06a1,transparent 35%,transparent 60%,#281e15)
+ }
+ .conservatory .still[data-room=scan]:after{
+   background:linear-gradient(#190f06a1,transparent 22%,transparent 34%,#281e15 62%)
+ }
+ .reading[data-motion=pod] .rd-nav{left:4%;right:4%;gap:3%}
+ .reading[data-motion=pod] .rd-rim{background:linear-gradient(transparent 68%,#1a1108cf)}
+ .reading[data-motion=pod] .rd-step{min-height:max(405px,calc(var(--safe) - var(--band) - var(--head)));padding-block:35px}
+ .reading[data-motion=pod] .rd-line aside{margin-top:20px}
+}
+@media(max-width:799px) and (max-height:700px) and (orientation:portrait){
+ .reading[data-motion=pod] .rd-view:after{background:linear-gradient(#190f06b3,transparent 33%,#281e1599 66%,#281e15)}
+ .reading[data-motion=pod] .rd-copy h1{margin-block:12px}
+ .reading[data-motion=pod] .rd-cta{margin-top:16px}
+}
+@media(min-width:560px) and (max-width:799px) and (max-height:540px) and (orientation:landscape){
+ .reading[data-motion=pod] .rd-story{display:grid;grid-template-columns:1.03fr 1fr}
+ .reading[data-motion=pod] .rd-gallery{height:calc(var(--safe) - var(--head))}
+ .reading[data-motion=pod] .rd-step{padding:30px 4vw;scroll-margin-top:var(--head)}
+ .reading[data-motion=pod] .rd-line h2{font-size:2.45rem}
+ .reading[data-motion=pod] .rd-nav a{gap:4px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .reading[data-motion=pod] .rd-view,.conservatory .still[data-room=scan]>img,.conservatory .still[data-room=scan] .pod-doors{height:100%}
+ .reading[data-motion=pod] .rd-view:after,.conservatory .still[data-room=scan]:after{background:linear-gradient(90deg,#20170ff5,transparent 80%),linear-gradient(0deg,#1a1008ad,transparent 30%,transparent 70%,#170d0699)}
+ .reading[data-motion=pod] .rd-copy h1 i,.conservatory .chapter:has(#details-scan) i{display:inline}
+ .reading[data-motion=pod] .rd-copy{max-width:65vw}
+}

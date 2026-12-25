@@ -188,3 +188,16 @@
  .szt-film[data-playing=false] img{animation-play-state:paused}
  @keyframes suzu-frame-in{from{opacity:.76;transform:scale(1)}15%{opacity:1}to{opacity:1;transform:scale(1.04)}}
 }
+
+.szt-stage .szt-door{
+ position:absolute;top:clamp(12px,2vw,24px);right:clamp(12px,2vw,24px);
+ display:flex;align-items:center;gap:9px;padding:10px 18px;min-height:46px;border-radius:28px;
+ color:#fffdf6;background:#3d432feF;border:1px solid #fff7e76b;
+ font-size:.94rem;line-height:1.25;box-shadow:0 3px 16px #2f23132b
+}
+.szt-stage .szt-door:hover{background:#272d1b}
+.szt-stage .szt-door:focus-visible{outline:3px solid white;outline-offset:2px}
+@media(max-width:650px){
+ .szt-stage .szt-door{font-size:.84rem;min-height:44px;padding:8px 13px}
+ .szt-poster:has(+.szt-door) img{object-fit:contain}
+}

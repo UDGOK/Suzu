@@ -1,12 +1,15 @@
 import Link from 'next/link'
+import {stops} from '../data/visit'
 import {useEffect, useRef, useState} from 'react'
 import {Box, ChevronLeft, ChevronRight, Plus, ArrowUpRight} from 'lucide-react'
 
+const pod=stops.find(room=>room.key==='scan')
 const rooms = [
   ['Conservatory', 'The indoor garden', 'An olive tree beneath the round skylight, surrounded by curved lounge seating.'],
   ['Arrival', 'Reception', 'A limestone desk beneath the bronze Suzu wordmark.'],
   ['Corridor', 'The gallery', 'A softly lit gallery lined with fluted glass doors and a recessed bench.'],
-  ['Treatment', 'A private suite', 'A reclining chair, task lamp and pale oak cabinetry in a private skin care suite.']
+  ['Treatment', 'A private suite', 'A reclining chair, task lamp and pale oak cabinetry in a private skin care suite.'],
+  [pod.photo, 'The imaging pod', pod.alt]
 ]
 const destinations = ['/care/skin-health/','/care/preventive-care/','/care/follow-up/']
 const care = [
@@ -18,12 +21,12 @@ const questions = [
   ['Is Suzu open for appointments?', 'Suzu is in development in Tulsa, Oklahoma. We haven’t announced an opening date or street address yet. Appointments are not available.'],
   ['Will I need a membership?', 'We plan to offer individual visits without a required membership. The final service menu will be available before booking opens.'],
   ['Will every visit include imaging or tests?', 'Your visit starts with a conversation. A clinician would discuss which options make sense for you and ask for your consent before taking measurements or photographs.'],
-  ['What can I explore in the tour?', 'Walk through reception, the garden and the care suites with a guide or explore on your own. You can also rotate a cutaway of the clinic or browse all seven room images.']
+  ['What can I explore in the tour?', 'Walk through reception, the garden and the care suites with a guide or explore on your own. You can also rotate a cutaway of the clinic or browse the room images.']
 ]
 
 function RoomPhoto({index}){
   const [file,, alt] = rooms[index]
-  return <img loading="lazy" decoding="async" src={'/suzu/interiors/Suzu_'+file+'.jpg'} alt={alt}/>
+  return <img loading="lazy" decoding="async" src={file.startsWith('/')?file:'/suzu/interiors/Suzu_'+file+'.jpg'} alt={alt}/>
 }
 
 function Care(){
@@ -114,6 +117,7 @@ export default function CareSections(){
           <p>The plan for our Tulsa clinic begins with an indoor garden. A softly lit gallery leads to private consultation rooms and skin care suites.</p>
           <Link className="su-explore" href="/tour/" prefetch={false}><Box size={20} aria-hidden="true"/>Walk through Suzu</Link>
           <Link className="su-read su-directory" href="/visit/">Browse the rooms <ArrowUpRight/></Link>
+          <Link className="su-read su-directory" href="/visit/body-imaging/">Explore the imaging pod <ArrowUpRight/></Link>
         </div>
       </div>
       <Gallery/>
