@@ -125,6 +125,10 @@ if (process.argv[2]) {
     const body=await readFile(process.env.SUZU_TEST_CATALOG,'utf8')
     store.set('owner/catalog.json',{body,pathname:'owner/catalog.json',etag:hex(8)})
   }
+  if (process.env.SUZU_TEST_DASHBOARD) {
+    const body=await readFile(process.env.SUZU_TEST_DASHBOARD,'utf8')
+    store.set('owner/dashboard.json',{body,pathname:'owner/dashboard.json',etag:hex(8)})
+  }
   const port=Number(process.argv[2])
   const {default:next}=await import('next')
   const app=next({dev:false,port,hostname:'127.0.0.1'})

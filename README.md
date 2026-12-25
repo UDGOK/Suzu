@@ -75,3 +75,9 @@ The public service menu is maintained in `data/menu.mjs`. Reconcile any clinical
 The public /digital/ page is an in-memory simulation. Reloading clears progress. Keep it disconnected from patient accounts, clinical systems, contact records and analytics. The examples separate a released source report from its reviewed explanation. A corrected report invalidates the previous explanation until review. No credentials, private documents, model calls or real results belong in this repository.
 
 For a quick check, switch between the app and web portal, try check-in, simulate a release, review it and return to the source to simulate a correction. Check that the previous summary disappears and the corrected value remains visible. Test the waitlist separately.
+
+## Clinic dashboard preview
+
+From the signed-in owner library, select Dashboard or use /owner/#dashboard. The separate dashboard.json fixture is read from the private owner store after session verification. Never commit the fixture, credentials, clinic prices or owner targets. Only the scheduling rules and interface live here. The sample workspace resets on exit and does not write records, contact vendors or patients, charge cards or call AI. Staff sign-in, clinical systems and financial integrations require separate production work. Never use the owner login for patient records.
+
+After a production build the local test server accepts SUZU_TEST_DASHBOARD and SUZU_TEST_CATALOG file paths for isolated fictional fixtures. Check guest denial, the six suites, booking conflicts, optional photography, result correction, simulated checkout, reset and sign-out. Keep the live opening waitlist separate.

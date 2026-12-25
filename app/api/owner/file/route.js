@@ -20,11 +20,11 @@ export async function GET(req) {
     const query = req.nextUrl.searchParams
     const file = query.get('file') || ''
     const projectAsset = /^assets\/[A-Za-z0-9_-]{1,96}\.(?:glb|blend|obj|mtl|zip|jpg|pdf)$/.test(file)
-    if (!projectAsset && !/^(?:catalog\.json|files\/[a-z0-9_-]+\.(?:pdf|md|zip|xlsx)|films\/[a-z0-9_-]+\.(?:jpg|webp|png|mp4))$/.test(file)) return end(404)
+    if (!projectAsset && !/^(?:(?:catalog|dashboard)\.json|files\/[a-z0-9_-]+\.(?:pdf|md|zip|xlsx)|films\/[a-z0-9_-]+\.(?:jpg|webp|png|mp4))$/.test(file)) return end(404)
     const range = req.headers.get('range')
     if (range && !/^bytes=(?:\d{1,12}-\d{0,12}|-\d{1,12})$/.test(range)) return end(416)
     const asset = await get('owner/' + file, {
-      access: 'private', useCache: file !== 'catalog.json',
+      access: 'private', useCache: !file.endsWith('.json'),
       ...(range && { headers: { range } }), abortSignal: req.signal,
     })
     if (!asset) return end(404)
