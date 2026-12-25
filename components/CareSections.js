@@ -1,0 +1,132 @@
+import Link from 'next/link'
+import {useEffect, useRef, useState} from 'react'
+import {Box, ChevronLeft, ChevronRight, Plus} from 'lucide-react'
+
+const rooms = [
+  ['Conservatory', 'The indoor garden', 'An olive tree beneath the round skylight, surrounded by curved lounge seating.'],
+  ['Arrival', 'Reception', 'A limestone desk beneath the bronze Suzu wordmark.'],
+  ['Corridor', 'The gallery', 'A softly lit gallery lined with fluted glass doors and a recessed bench.'],
+  ['Treatment', 'A private suite', 'A reclining chair, task lamp and pale oak cabinetry in a private skin care suite.']
+]
+const care = [
+  ['Skin health', 'Tell your clinician what’s changed and what you’d like to address. If you choose to take photographs, you can look at them together at a later visit to see how your skin has changed.', 3],
+  ['Preventive care', 'Talk through your health history and priorities. Your clinician may suggest checking vital signs, taking body measurements or ordering selected lab work, and explain what each could tell you.', 1],
+  ['Follow-up', 'Compare your latest measurements or photos with earlier ones. Discuss what needs attention now and decide together when to check in again.', 2]
+]
+const questions = [
+  ['Is Suzu open for appointments?', 'Suzu is in development in Tulsa, Oklahoma. We haven’t announced an opening date or street address yet. Appointments are not available.'],
+  ['Will I need a membership?', 'We plan to offer individual visits without a required membership. The final service menu will be available before booking opens.'],
+  ['Will every visit include imaging or tests?', 'Your visit starts with a conversation. A clinician would discuss which options make sense for you and ask for your consent before taking measurements or photographs.'],
+  ['What can I explore in the tour?', 'Walk through reception, the garden and the care suites with a guide or explore on your own. You can also rotate a cutaway of the clinic or browse all seven room images.']
+]
+
+function RoomPhoto({index}){
+  const [file,, alt] = rooms[index]
+  return <img loading="lazy" decoding="async" src={'/suzu/interiors/Suzu_'+file+'.jpg'} alt={alt}/>
+}
+
+function Care(){
+  const [active, setActive] = useState(0)
+  const [image, setImage] = useState(care[0][2])
+  return <section className="su-panel" id="care" aria-labelledby="care-title">
+    <div data-entrance="">
+      <p className="su-eyebrow">The care</p>
+      <h2 id="care-title">What brings<br/>you <em>in?</em></h2>
+      <div className="su-list">
+        {care.map(([name, text, photo], i) => <div className="su-option" key={name}>
+          <h3><button aria-expanded={active===i} aria-controls={'care-detail-'+i}
+            onClick={()=>{setActive(active===i ? -1 : i); setImage(photo)}}>
+            {name}<Plus aria-hidden="true"/>
+          </button></h3>
+          <div className="su-detail" id={'care-detail-'+i} aria-hidden={active!==i}>
+            <div><p>{text}</p></div>
+          </div>
+        </div>)}
+      </div>
+    </div>
+    <div className="su-art" data-entrance=""><RoomPhoto key={image} index={image}/></div>
+  </section>
+}
+
+function Gallery(){
+  const [index, setIndex] = useState(2)
+  const finger = useRef(null)
+  const step = delta=>setIndex(i=>(i+delta+rooms.length)%rooms.length)
+  function swipe(event){
+    const start=finger.current
+    finger.current=null
+    if (!start || event.touches.length) return
+    const end=event.changedTouches[0]
+    const dx=end.clientX-start.clientX
+    if(Math.abs(dx)>45 && Math.abs(dx)>1.5*Math.abs(end.clientY-start.clientY)) step(dx<0?1:-1)
+  }
+  function arrows(event){
+    if(event.altKey || event.ctrlKey || event.metaKey) return
+    if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+      event.preventDefault()
+      event.stopPropagation()
+      step(event.key==='ArrowLeft'?-1:1)
+    }
+  }
+  return <figure className="su-gallery" aria-label="Interior previews" aria-roledescription="carousel" onKeyDown={arrows} data-entrance="">
+    <div className="su-frame" onTouchStart={event=>{finger.current=event.touches.length===1?event.touches[0]:null}}
+      onTouchCancel={()=>{finger.current=null}} onTouchEnd={swipe}>
+      <RoomPhoto key={index} index={index}/>
+    </div>
+    <figcaption>
+      <span aria-live="polite" aria-atomic="true">{rooms[index][1]}</span>
+      <div>
+        <button aria-label="Previous room image" onClick={()=>step(-1)}><ChevronLeft aria-hidden="true"/></button>
+        <button aria-label="Next room image" onClick={()=>step(1)}><ChevronRight aria-hidden="true"/></button>
+      </div>
+    </figcaption>
+  </figure>
+}
+
+export default function CareSections(){
+  const container = useRef(null)
+  useEffect(()=>{
+    if(!window.IntersectionObserver || !Element.prototype.animate) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const observer = new IntersectionObserver(entries=>{
+      for(const {target, isIntersecting} of entries){
+        if(!isIntersecting) continue
+        observer.unobserve(target)
+        if(!reduce.matches && !target.matches(':focus-within')){
+          target.animate([{opacity:.4,transform:'translateY(22px)'},{opacity:1,transform:'translateY(0)'}],
+            {duration:620,easing:'cubic-bezier(.22,.72,.26,1)'})
+        }
+      }
+    }, {rootMargin:'0px 0px -4% 0px'})
+    container.current.querySelectorAll('[data-entrance]').forEach(node=>observer.observe(node))
+    return ()=>observer.disconnect()
+  },[])
+  return <div className="su-sections" ref={container}>
+    <Care/>
+    <section id="space" aria-labelledby="space-title">
+      <div className="su-space-intro" data-entrance="">
+        <div>
+          <p className="su-eyebrow">The space</p>
+          <h2 id="space-title">From the garden<br/>to <em>your suite.</em></h2>
+        </div>
+        <div>
+          <p>The plan for our Tulsa clinic begins with an indoor garden. A softly lit gallery leads to private consultation rooms and skin care suites.</p>
+          <Link className="su-explore" href="/tour/" prefetch={false}><Box size={20} aria-hidden="true"/>Walk through Suzu</Link>
+        </div>
+      </div>
+      <Gallery/>
+    </section>
+    <section id="questions" className="su-panel" aria-labelledby="questions-title">
+      <div data-entrance="">
+        <p className="su-eyebrow">Before you visit</p>
+        <h2 id="questions-title">Common <br/><em>questions.</em></h2>
+      </div>
+      <div className="su-list" data-entrance="">
+        {questions.map(([question,answer],i)=><details key={question} open={i===0}>
+          <summary>{question}<Plus aria-hidden="true"/></summary>
+          <p>{answer}</p>
+        </details>)}
+      </div>
+    </section>
+  </div>
+}

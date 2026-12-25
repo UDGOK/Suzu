@@ -5,6 +5,9 @@ import Link from 'next/link'
 import {Box, Menu, X} from 'lucide-react'
 import '../styles/site.css'
 import '../styles/tour.css'
+import '../styles/conservatory.css'
+import '../styles/visit.css'
+import '../styles/sections.css'
 
 const links=[['The care','/#care'],['The space','/#space'],['Questions','/#questions']]
 function Header({tour}){
@@ -26,7 +29,7 @@ export default function App({Component,pageProps}){
     <meta property="og:site_name" content="Suzu Health"/>
   </Head>
   <a className="skip" href="#content">Skip to content</a>
-  <Header key={route} tour={route==='/tour'}/>
+  {route!=="/" && <Header key={route} tour={route==="/tour"}/>}
   <main id="content"><Component {...pageProps}/></main>
   <footer className="site-foot"><div className="page-width foot-inside">
    <Link href="/" aria-label="Home"><img src="/suzu/suzu-lockup-light.svg" alt="Suzu Longevity and Wellness"/></Link>

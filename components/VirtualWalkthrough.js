@@ -121,6 +121,15 @@ export default function VirtualWalkthrough(){
  }
  function seek(v){state.current.t=v;api.current?.seek(v);setTime(v)}
  useEffect(()=>{
+  // Resolve once after hydration. The mode ref also guards Strict Mode's effect replay.
+  if(state.current.mode!=='photo')return
+  const room=new URLSearchParams(window.location.search).get('room')
+  const i=stops.findIndex(stop=>stop.image===room)
+  if(i<0)return
+  choose(i)
+  switchTo('walk')
+ },[])
+ useEffect(()=>{
   if(!slides||!playing)return
   let prev=performance.now()
   const timer=setInterval(()=>{
@@ -319,7 +328,7 @@ export default function VirtualWalkthrough(){
     <div ref={host} className="szt-canvas" style={{visibility:live?'visible':'hidden'}}/>
     {!live&&<div className="szt-poster"><img key={cover} src={cover} alt={activeRoom<0?'Suzu garden lounge design concept':current.name+' rendering'}/>
      <div className="szt-caption">
-     {slides?<span>{current.name}</span>:mode==='photo'?<><span>{selected<0?'Interior concept':current.name}</span><button type="button" onClick={()=>switchTo('tour')}><Play/> {time>0&&time<DURATION?'Resume guided tour':ready==='failed'?'Play room views':'Start 3D tour'}<small>0:36</small></button></>:<span role="status">{progress===100?'Preparing the rooms…':'Loading 3D'+(progress?' · '+progress+'%':'…')}</span>}
+     {slides?<span>{current.name}</span>:mode==='photo'?<><span>{selected<0?'Interior concept':current.name}</span><button type="button" onClick={()=>switchTo('tour')}><Play/> {time>0&&time<DURATION?'Resume guided tour':ready==='failed'?'Play room views':'Start 3D tour'}<small>0:36</small></button></>:<span role="status">{mode==='walk'&&selected>=0?current.name+' · ':''}{progress===100?'Preparing the rooms…':'Loading 3D'+(progress?' · '+progress+'%':'…')}</span>}
      </div>
     </div>}
    </div>
