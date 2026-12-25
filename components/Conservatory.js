@@ -26,7 +26,7 @@ function Mast(){
   return <header id="mast" ref={head} className={open?'open':''}>
     <a className="brand" href="#top" aria-label="Suzu Health home" onClick={()=>menu(false)}><Logo/></a>
     <nav id="nav" aria-label="Main" onClick={()=>menu(false)}>
-      <a href="#visit">Your visit</a><Link href="/services/">Services</Link><Link href="/care/">The care</Link><Link href="/visit/">The space</Link><Link href="/questions/">Questions</Link>
+      <a href="#visit">Your visit</a><Link href="/services/">Services</Link><Link href="/digital/">App &amp; portal</Link><Link href="/visit/">The space</Link><Link href="/questions/">Questions</Link>
     </nav>
     <div className="actions">
       <MotionToggle/>

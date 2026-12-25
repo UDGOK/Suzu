@@ -1,0 +1,113 @@
+.opening-footer{flex-wrap:wrap}
+.service-overview .digital-link{margin-top:24px;color:#f3d6ae}
+.dc{--moss:#344333;--cream:#fbf7ef}
+.dc-hero{color:var(--cream);background:linear-gradient(95deg,#19261ef7 0%,#1d281ecc 39%,#2d231c55 100%),url('/suzu/motion/garden.webp') center/cover;min-height:100svh;display:flex;flex-direction:column}
+.dc header,.dc header nav,.dc-join,.dc-try,.dc-switch,.dc-switch button,.dc-brand,.dc-device nav,.dc-device nav button,.dc-row,.dc-next,.dc-reset,.dc-reset button,.dc-explore{display:flex;align-items:center}
+.dc header,.dc-stage,.dc-guide{width:min(89%,1430px);margin:auto}
+.dc header{margin-block:0;padding:18px 0;justify-content:space-between;border-bottom:1px solid #fffbef4a}
+.dc header nav{gap:clamp(15px,2vw,38px)}
+.dc-join{background:var(--cream);color:var(--moss);padding:13px 22px;border-radius:30px;gap:12px;font-weight:bold}
+.dc-stage,.dc-guide{display:grid;grid-template-columns:.95fr 1.05fr;align-items:center;gap:4vw;padding:clamp(34px,4vw,75px) 0}
+.dc-copy,.dc-guide>div:first-child{padding-left:3vw}
+.dc-label,.dc-brand span,.dc-visit span,.dc-card span{font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+.dc-copy .dc-label,.dc-copy i{color:#f4d5ab}
+.dc h1,.dc h2,.dc h3,.dc-visit b,.dc-reading{font:400 clamp(5rem,8.2vw,9rem)/.94 var(--serif);letter-spacing:-.048em}
+.dc-copy h1{margin:30px 0}
+.dc-copy p{font-size:clamp(1.08rem,1.45vw,1.3rem);line-height:1.66;max-width:34ch;text-wrap:pretty}
+.dc-copy small{display:block;max-width:42ch;font-size:.92rem;margin-top:18px;color:#eee7d7}
+.dc-try,.dc-explore{gap:16px;width:fit-content;min-height:44px;margin-top:32px;border-bottom:1px solid}
+.dc-try:hover,.dc header nav>a:first-child:hover{color:#f3d6ae}
+.dc-demo{display:flex;flex-direction:column;align-items:center;gap:18px;min-width:0;scroll-margin-top:-65px}
+.dc-switch{border:1px solid #fff8;border-radius:40px;background:#23241fba;padding:4px}
+.dc-switch button{border-radius:40px;font-size:.92rem;padding:8px 20px;gap:8px;min-height:42px}
+.dc-switch svg,.dc-row svg{width:17px;height:17px}
+.dc-switch [aria-pressed=true]{background:var(--cream);color:var(--moss)}
+.dc-device{background:var(--cream);color:var(--moss);padding:0 20px;display:grid;grid-template-rows:auto 1fr auto;width:100%;max-width:345px;min-height:522px;border:6px solid #2c2923;outline:1px solid #d4bc99;border-radius:37px;box-shadow:0 24px 52px #15120e47,inset 0 0 0 1px #dfd2bd}
+.dc-brand,.dc-device nav{justify-content:space-between}
+.dc-brand{padding:22px 3px 17px;border-bottom:1px solid var(--hair)}
+.dc-brand img{width:88px}
+.dc-brand span,.dc-card span,.dc-visit span{font-size:.66rem;letter-spacing:.12em}
+.dc-brand span,.dc-card span{color:#815034}
+.dc-device nav{grid-row:3;gap:4px;padding:6px 0 11px;border-top:1px solid var(--hair)}
+.dc-device nav button{flex-direction:column;gap:4px;padding:9px 4px;font-size:.76rem;border-radius:13px;min-width:21%}
+.dc-device nav button[aria-pressed=true]{background:#ece6d9;color:#734221;font-weight:bold}
+.dc-device nav button:hover{background:#f2eee5}
+.dc-wide{max-width:560px;border-radius:20px;grid-template-columns:29% 1fr;grid-template-rows:auto 1fr}
+.dc-wide .dc-brand{grid-column:1/-1}
+.dc-wide nav{grid-row:2;flex-direction:column;justify-content:flex-start;padding:24px 12px 24px 0;border-top:0;border-right:1px solid var(--hair)}
+.dc-wide nav button{width:100%;flex-direction:row;font-size:.86rem;gap:9px;padding:13px 8px}
+.dc-wide .dc-screen{padding:16px 0 16px clamp(16px,1.7vw,34px)}
+.dc-pane{display:flex;flex-direction:column;gap:12px;padding:16px 0}
+.dc-screen h2{font-size:2.28rem;line-height:1.06}
+.dc-visit,.dc-card{border-radius:17px;padding:17px;background:#eee7db}
+.dc-visit{background:linear-gradient(30deg,#192619ec,#1d251d18),url('/suzu/visit/tea.webp') center 64%/cover;color:var(--cream);padding-top:54px}
+.dc-visit b{display:block;font-size:1.8rem;line-height:1.15}
+.dc-row{gap:10px;font-size:.91rem}
+.dc-row svg{color:#895135}
+.dc-pane p{font-size:.92rem;line-height:1.48;text-wrap:pretty}
+.dc-pane p b,.dc-card b{display:block;font-size:1rem;margin-bottom:4px}
+.dc-reading{font-size:2.6rem}
+.dc-reading small{font:400 .92rem DM,sans-serif;letter-spacing:0}
+.dc-next{justify-content:space-between;background:var(--moss);color:#fffdf5;border-radius:30px;padding:12px 18px;min-height:48px;font-size:.94rem;gap:6px;text-align:left}
+.dc-next svg{flex-shrink:0}
+.dc-next:hover{background:#475942}
+.dc-sub{font-size:.9rem;min-height:42px;text-decoration:underline;text-underline-offset:4px}
+.dc-reset{gap:23px;font-size:.84rem;padding:0 18px;background:#19281fcc;border-radius:28px}
+.dc-reset button{gap:7px;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+.dc-guide{align-items:start;padding-block:clamp(68px,9vw,158px);color:var(--moss)}
+.dc-guide .dc-label,.dc-guide i,.dc-guide article>span{color:var(--clay)}
+.dc-guide h2{margin-top:22px;font-size:clamp(3.6rem,5.6vw,6rem)}
+.dc-guide article{display:flex;gap:clamp(15px,2vw,36px);border-top:1px solid var(--hair);padding:32px 0}
+.dc-guide article>span{padding-top:5px;font-size:.9rem;letter-spacing:.1em}
+.dc-guide h3{font-size:clamp(2.05rem,2.85vw,3rem);line-height:1.06}
+.dc-guide p{font-size:1.04rem;color:#555144;max-width:53ch;margin-top:14px}
+@media(min-width:961px){.dc-guide>div:first-child{position:sticky;top:15vh}}
+@media(max-width:1150px){
+ .dc-copy,.dc-guide>div:first-child{padding-left:0}
+ .dc-wide nav button{flex-direction:column}
+ .dc-wide{grid-template-columns:25% 1fr}
+}
+@media(max-width:960px){
+ .dc-stage,.dc-guide{grid-template-columns:1fr;gap:42px;width:min(89%,660px)}
+ .dc-hero{background:linear-gradient(150deg,#19261ef5,#202a1eb3 68%,#24261980),url('/suzu/motion/garden.webp') center/cover}
+ .dc-copy h1{margin:22px 0;font-size:clamp(3.65rem,13vw,6.4rem)}
+ .dc-copy p,.dc-copy small{max-width:45ch}
+ .dc-guide article{padding-block:24px}
+ .dc-try,.dc-explore{margin-top:20px}
+ .dc-wide nav button{flex-direction:row}
+ .dc-wide{grid-template-columns:30% 1fr}
+}
+@media(max-width:580px){
+ .dc header{width:92%;padding:14px 0}
+ .dc header img{width:105px}
+ .dc header nav{gap:8px}
+ .dc header nav>a:first-child{display:none}
+ .dc-join{font-size:.88rem;gap:6px;padding:11px 13px}
+ .dc-label{font-size:.68rem}
+ .dc-demo{gap:14px}
+ .dc-device{padding:0 15px}
+ .dc-wide{width:105%;padding:0 11px;grid-template-columns:25% 1fr}
+ .dc-wide nav{padding-right:4px}
+ .dc-wide nav button{flex-direction:column;font-size:.7rem;padding-inline:0}
+ .dc-wide .dc-pane{padding-block:0}
+ .dc-wide .dc-screen{padding-left:10px}
+ .dc-wide .dc-card,.dc-wide .dc-next{padding:12px}
+ .dc-wide .dc-visit b{font-size:1.55rem}
+ .dc-wide .dc-row{gap:4px;font-size:.85rem}
+ .dc-wide .dc-row svg{flex-shrink:0}
+ .dc-pane p,.dc-wide .dc-next{font-size:.88rem}
+ .dc-guide h2{font-size:clamp(2.8rem,12vw,4rem)}
+}
+@media(max-width:360px){
+ .dc header nav .su-motion{display:none}
+ .dc-wide nav button{font-size:.64rem}
+ .dc-screen h2{font-size:1.92rem}
+ .dc-device{padding:0 10px}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=still]) .dc-copy,html:not([data-motion=still]) .dc-pane{animation:su-rise .48s ease-out both}
+ html:not([data-motion=still]) .dc-device{transition:max-width .38s cubic-bezier(.22,.62,.25,1)}
+ @supports(animation-timeline:view()){
+  html:not([data-motion=still]) .dc-guide article{animation:su-rise linear both;animation-timeline:view();animation-range:entry 0% entry 68%}
+ }
+}

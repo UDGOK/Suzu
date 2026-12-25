@@ -30,6 +30,7 @@ export default function Directory({area,title,lead,list,cover}){
       {area!=='visit'&&<Link href="/visit/" className="rd-path">The rooms <ArrowUpRight/></Link>}
       {area!=='care'&&<Link href="/care/" className="rd-path">The care <ArrowUpRight/></Link>}
       {area!=='questions'&&<Link href="/questions/" className="rd-path">Questions <ArrowUpRight/></Link>}
+      <Link href="/digital/" className="rd-path">App &amp; portal <ArrowUpRight/></Link>
       <Link href="/#visit" className="rd-path">Guided visit <ArrowUpRight/></Link>
     </nav>
   </ReadingFrame>

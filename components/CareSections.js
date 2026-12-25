@@ -20,6 +20,7 @@ const care = [
 ]
 const questions = [
   ['Is Suzu open for appointments?', 'We plan to open in Tulsa in summer 2027. Join the email waitlist for the opening date, prices and booking news. Joining does not reserve an appointment.'],
+  ['Will there be an app?', 'Yes. We’re planning a mobile app and web portal for booking, digital check-in, results and follow-up. The preview uses fictional data. Patient accounts will be separate from the email waitlist.'],
   ['Will I need a membership?', 'We plan to offer individual visits without a required membership. The final service menu will be available before booking opens.'],
   ['Will every visit include imaging or tests?', 'Your visit starts with a conversation. A clinician would discuss which options make sense for you and ask for your consent before taking measurements or photographs.'],
   ['What can I explore in the tour?', 'Walk through reception, the garden and the care suites with a guide or explore on your own. You can also rotate a cutaway of the clinic or browse the room images.']

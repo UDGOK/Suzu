@@ -163,10 +163,14 @@ function libraryTab(assets){
   switch(window.location.hash){
     case '#waitlist':return 4
     case '#assets':return assets?3:0
+    case '#digital':
     case '#migraine':return 1
     default:return 0
   }
 }
+const fileSearch=()=>({
+  '#digital':'digital care','#migraine':'migraine'
+})[window.location.hash]||''
 function Reader({data,logout,leaving,lock}) {
   const [tab,change]=useState(()=>libraryTab(data.assets))
   const [photos,setPhotos]=useState(()=>window.location.hash==='#photos')
@@ -174,16 +178,15 @@ function Reader({data,logout,leaving,lock}) {
   useEffect(()=>{
     const hash=()=>{
       setPhotos(window.location.hash==='#photos')
-      const migraine=window.location.hash==='#migraine'
       change(libraryTab(data.assets))
-      search(migraine?'migraine':'');narrow('');byStatus('')
+      search(fileSearch());narrow('');byStatus('')
       show(false)
     }
     window.addEventListener('hashchange',hash)
     return ()=>window.removeEventListener('hashchange',hash)
   },[data.assets])
   const [topic,setTopic]=useState(0)
-  const [q,search]=useState(()=>window.location.hash==='#migraine'?'migraine':'')
+  const [q,search]=useState(fileSearch)
   const [filter,narrow]=useState('')
   const [selection,select]=useState({id:data.machines[0]?.id})
   const body=useRef(null)

@@ -14,6 +14,8 @@ export const sources={
 const pages=[
   ['/','Suzu Health','Suzu Health | Skin, Preventive & Migraine Care in Tulsa',
     'Suzu Health opens in Tulsa in summer 2027. Explore skin health, preventive care and adult migraine visits. Join the waitlist for booking news.'],
+  ['/digital/','App & portal','Patient App & Web Portal Preview | Suzu Health Tulsa',
+    'Preview the Suzu Health app and web portal planned for summer 2027. Try digital check-in, real-time result updates and clinician-reviewed summaries with sample data.'],
   ['/services/','Services','Skin, Wellness & Migraine Services in Tulsa | Suzu Health',
     'Browse the services planned for summer 2027 in Tulsa, from facials and skin photography to preventive health checks, adult migraine care and follow-up.'],
   ['/waitlist/','Opening waitlist','Join the Tulsa Waitlist for Summer 2027 | Suzu Health',
@@ -31,7 +33,7 @@ const pages=[
   ['/visit/','The rooms','Inside the Planned Tulsa Clinic | Suzu Health',
     'Explore eight stops at Suzu Health in Tulsa, Oklahoma. See the indoor garden, consultation room, private imaging pod and treatment suite.'],
   ['/visit/reception/','Reception','Reception & Check-In | Suzu Health Tulsa',
-    'Start at the proposed Tulsa reception desk. Preview check-in, see how to request a quieter welcome and choose where to discuss personal details.'],
+    'Preview digital check-in at Suzu Health in Tulsa, see how to request a quieter welcome and choose where to discuss personal details.'],
   ['/visit/garden-lounge/','Garden lounge','Indoor Garden & Quiet Waiting Area | Suzu Health Tulsa',
     'Visit the garden lounge in Suzu Health’s Tulsa design. Find a seat under the skylight, away from the main walkway, and prepare for a private conversation.'],
   ['/visit/consultation/','Consultation','Private Skin Consultation Room | Suzu Health Tulsa',
@@ -54,6 +56,7 @@ const pages=[
 // Short lines for the limited space in a messaging app. No tracking parameters.
 const previews={
   '/':['A quiet arrival','Opening summer 2027 in Tulsa. Explore the clinic and join the waitlist.'],
+  '/digital/':['App & portal preview','Try a sample digital visit. Planned for summer 2027 in Tulsa.'],
   '/services/':['Our services','Explore six areas of care planned for summer 2027 in Tulsa.'],
   '/waitlist/':['Join the waitlist','Tulsa · Summer 2027. Get the service menu and news when booking opens.'],
   '/care/':['Planned care in Tulsa','Explore skin health, preventive care, migraine visits and follow-up.'],

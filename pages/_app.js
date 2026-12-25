@@ -20,6 +20,7 @@ import '../styles/ownerAssets.css'
 import '../styles/studyPlan.css'
 import '../styles/films.css'
 import '../styles/opening.css'
+import '../styles/digital.css'
 
 const links=[['Services','/services/'],['Waitlist','/waitlist/'],['The care','/care/'],['The space','/visit/'],['Questions','/questions/']]
 function Header({tour}){
@@ -52,7 +53,7 @@ export default function App({Component,pageProps}){
   <footer className="site-foot"><div className="page-width foot-inside">
    <Link href="/" aria-label="Home"><img src="/suzu/suzu-lockup-light.svg" alt="Suzu Longevity and Wellness"/></Link>
    <div><b>Suzu Health</b><p>Tulsa, Oklahoma · Opening summer 2027</p>{record&&<ShareClip key={record.url} record={record}/>}<a href="/owner/" className="owner-library" rel="nofollow">Owner library</a></div>
-   {record&&<nav className="opening-footer" aria-label="Clinic"><Link href="/services/">Services</Link><Link href="/waitlist/">Waitlist</Link><Link href="/questions/">Questions</Link></nav>}
+   {record&&<nav className="opening-footer" aria-label="Clinic"><Link href="/services/">Services</Link><Link href="/digital/">App &amp; portal</Link><Link href="/waitlist/">Waitlist</Link><Link href="/questions/">Questions</Link></nav>}
    <p>All images and 3D views illustrate the proposed clinic. Services and room layouts may change before opening.</p>
   </div></footer></>
 }

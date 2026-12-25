@@ -10,6 +10,7 @@ const pages=Object.values(catalog)
 const routes=new Map(allPages.map(page=>[page.url,page]))
 for(const area of ['visit','care','questions'])routes.set('/'+area+'/',directoryProps(area).props)
 routes.set('/',{cover:{photo:'/suzu/motion/garden.webp'}})
+routes.set('/digital/',{cover:{photo:'/suzu/motion/garden.webp'}})
 routes.set('/tour/',{cover:{photo:tourPoster}})
 routes.set('/services/',{cover:serviceCover,list:menu})
 routes.set('/waitlist/',{cover:invitation})
@@ -45,8 +46,8 @@ const sitemap=['<?xml version="1.0" encoding="UTF-8"?>',
 const robots=['User-agent: *','Disallow: /api/owner/','Allow: /','','Sitemap: '+absolute('/sitemap.xml'),''].join('\n')
 const line=entry=>'- ['+entry.label+']('+entry.url+'): '+entry.description
 const llms=['# Suzu Health','','> '+profile,'',
-  'The opening is planned for summer 2027. The public email waitlist is open for updates. Appointments are unavailable. The street address, exact date and pricing have not been announced. Images and the 3D tour are concept studies.',
-  '','## Clinic information','',...['/','/waitlist/','/questions/','/tour/'].map(path=>line(catalog[path])),
+  'The opening is planned for summer 2027. The public email waitlist is open for updates. Appointments are unavailable. The app and portal preview uses fictional data. Patient accounts, live results and AI-assisted summaries are planned for opening. The street address, exact date and pricing have not been announced. Images and the 3D tour are concept studies.',
+  '','## Clinic information','',...['/','/waitlist/','/digital/','/questions/','/tour/'].map(path=>line(catalog[path])),
   '','## Planned care','',line(catalog['/services/']),...pages.filter(p=>p.path.startsWith('/care/')).map(line),
   '','## Rooms and patient experience','',...pages.filter(p=>p.path.startsWith('/visit/')).map(line),''].join('\n')
 for(const [file,content] of Object.entries({'robots.txt':robots,'sitemap.xml':sitemap,'llms.txt':llms})){
@@ -66,7 +67,7 @@ const shade=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1200" he
 const type=async(text,font,file)=>sharp({text:{text:'<span foreground="#fff7e8">'+escape(text)+'</span>',font,fontfile:resolve('public/'+file+'.ttf'),rgba:true}}).png().toBuffer({resolveWithObject:true})
 const center=({data,info},y)=>({input:data,left:Math.round((1200-info.width)/2),top:Math.round(y-info.height/2)})
 const city=await type('T U L S A    ·    O K L A H O M A','DM Sans 21','text')
-const special={'/':'A quiet arrival','/waitlist/':'Summer 2027','/services/':'Our services','/care/':'The care','/visit/':'The rooms','/tour/':'Inside Suzu','/questions/':'Before you visit'}
+const special={'/digital/':'App & portal','/':'A quiet arrival','/waitlist/':'Summer 2027','/services/':'Our services','/care/':'The care','/visit/':'The rooms','/tour/':'Inside Suzu','/questions/':'Before you visit'}
 for(const {path,share,clip,label,summary} of pages){
   if(summary.length>80)throw Error('Shorten the message caption for '+path)
   await access('public'+clip)

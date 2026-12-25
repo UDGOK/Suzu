@@ -48,6 +48,9 @@ const chapters={
 export const questions=[
   ['Is Suzu open for appointments?', 'We plan to open in Tulsa in summer 2027. Join the email waitlist for the opening date, prices and booking news. Joining does not reserve an appointment.', 'reception'],
   ['Where is Suzu Health located?', 'We’re planning the clinic in Tulsa, Oklahoma. We’ll share the street address and directions once the location is confirmed.', 'garden'],
+  ['Will I need to download the app?', 'We’re planning both a mobile app and a web portal. You’ll be able to book a visit, check in and see your plan from a browser. Staff can help at reception. Joining the waitlist does not create a patient account.', 'journal'],
+  ['When will I see my results?', 'We plan to show results in real time as they’re released to your account. Lab processing times vary. A clinician’s explanation may arrive later. If a result changes, the updated report will be marked as corrected.', 'assessment'],
+  ['How will Suzu use AI?', 'We plan to use AI to help clinicians draft assessments from your visit notes and results. Your clinician will check the source information, make care decisions and approve any summary before you see it. The preview uses fictional examples.', 'consult'],
   ['What might my visit include?', 'The tour shows one possible visit. Start with a private conversation about your goals. Your clinician can explain optional checks, skin photography and care choices before you decide.', 'consult'],
   ['What if light or noise makes my headaches worse?', 'Our planned migraine visits include a quieter waiting option, adjustable lighting and the choice to keep music off. A clinician would help you plan for attacks and follow up on how you’re doing.', 'tea', 'migraine'],
   ['Do I need a membership?', 'We plan to offer individual visits without a required membership. We’ll share the final service menu and pricing before booking opens.', 'journal'],

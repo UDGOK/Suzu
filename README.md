@@ -69,3 +69,9 @@ Share `/waitlist/` directly in campaigns. Public calls to action open the same e
 Open `/owner/#waitlist` to search, export or remove signups. Contact records stay in private Blob storage under `waitlist/opening/`, apart from the owner file catalog. Preserve the private `waitlist/config/identity` object when migrating the store so duplicate detection keeps working. Keep exports private, honor removal requests and export a fresh list before any campaign. No mailing provider is connected to the form.
 
 The public service menu is maintained in `data/menu.mjs`. Reconcile any clinical changes with the care guides and FAQ. Test the API with `node scripts/waittest.mjs` using its isolated in-memory store.
+
+## Digital visit preview
+
+The public /digital/ page is an in-memory simulation. Reloading clears progress. Keep it disconnected from patient accounts, clinical systems, contact records and analytics. The examples separate a released source report from its reviewed explanation. A corrected report invalidates the previous explanation until review. No credentials, private documents, model calls or real results belong in this repository.
+
+For a quick check, switch between the app and web portal, try check-in, simulate a release, review it and return to the source to simulate a correction. Check that the previous summary disappears and the corrected value remains visible. Test the waitlist separately.

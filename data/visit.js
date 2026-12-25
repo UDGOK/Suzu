@@ -12,7 +12,7 @@ export const stops = [
   {
     key:'reception', name:'Reception', title:'Welcome to', accent:'Suzu.',
     photo:interior('Arrival'), alt:pictures[1][2], focal:42,
-    copy:'Check in at the stone desk. Our team will confirm your details and ask what brings you here today.',
+    copy:'Check in through the app or web portal. Our team will be ready at the stone desk if you’d like help.',
     details:[
       ['At the desk','Confirm your contact information and let us know if you need any help getting around the clinic.'],
       ['In private','Save personal health questions for your clinician. If you have a list of medications or skin products, keep it handy.']
@@ -77,7 +77,7 @@ export const stops = [
     photo:interior('Corridor'), alt:pictures[2][2], focal:49,
     copy:'Leave with a plan for daily care, what to watch for and when to check in again.',
     details:[
-      ['At home','Review your care instructions and ask whom to contact if something changes or you have a question.'],
+      ['At home','Open your plan in the app or web portal to review aftercare and send a nonurgent question to your team.'],
       ['At your next visit','Decide when to come back and which questions, photos or measurements you’d like to revisit together.']
     ]
   }

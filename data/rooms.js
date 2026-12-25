@@ -2,7 +2,7 @@ export const rooms = [
   {
     key: 'reception',
     slug: 'reception',
-    lead: 'Just inside the glass doors, a curved stone desk marks the start of your visit.',
+    lead: 'Check in on your phone or through the web portal before you arrive. Our team can also help you at the stone desk.',
     story: [
       [
         'A personal greeting',
@@ -11,7 +11,7 @@ export const rooms = [
       ],
       [
         'A little discretion',
-        'Think about which phone or inbox you check privately. This is a good moment to say how you’d like to hear from the clinic.',
+        'Choose how you’d like us to let you know there’s an update. We plan to keep the details inside the app and portal.',
         'Can we talk about what goes in a voicemail?'
       ],
       [
@@ -193,7 +193,7 @@ export const rooms = [
       ],
       [
         'Make room for questions',
-        'If you’re expecting a result or a reply, agree on how it will reach you and whom to contact if you haven’t heard back.',
+        'Look for released results and care team replies in your app or web portal. Ask whom to contact if an update hasn’t arrived.',
         'Who should I ask for when I call?'
       ],
       [
