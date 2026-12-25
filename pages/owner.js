@@ -1,6 +1,6 @@
 import Head from 'next/head'
 import OwnerAssets from '../components/OwnerAssets'
-import {useEffect, useRef, useState} from 'react'
+import {useEffect, useLayoutEffect, useRef, useState} from 'react'
 import {ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, Download, Eye, EyeOff, FileText, Image as Photo, LayoutGrid, List, LockKeyhole, LogOut, Play, Search, X, ZoomIn} from 'lucide-react'
 
 const asset = (file,download=false) => '/api/owner/file/?file='+encodeURIComponent(file)+(download?'&download=1':'')
@@ -174,26 +174,37 @@ function Reader({data,logout,leaving}) {
   const [topic,setTopic]=useState(0)
   const [q,search]=useState('')
   const [filter,narrow]=useState('')
-  const [selected,select]=useState(data.machines[0]?.id)
+  const [selection,select]=useState({id:data.machines[0]?.id})
+  const body=useRef(null)
   const [detail,show]=useState(false)
   const top=()=>window.scrollTo({top:0,behavior:'instant'})
   const reset=()=>{search('');narrow('');show(false)}
-  const view=(t,gallery=false)=>{
-    show(false);setPhotos(gallery);change(t);top()
+  const view=(t,gallery=false,scrollToTop=true)=>{
+    show(false);setPhotos(gallery);change(t)
+    if(scrollToTop)top()
     window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search+(t===3?'#assets':gallery?'#photos':''))
   }
   const move=t=>{reset();view(t)}
-  const explore=id=>{returnTo.current=window.scrollY;select(id);show(true);top()}
+  const explore=id=>{
+    returnTo.current=window.scrollY
+    select({id,action:'open'});show(true)
+  }
   const back=()=>{
     show(false)
-    requestAnimationFrame(()=>window.scrollTo({top:returnTo.current,behavior:'instant'}))
+    select({id:selection.id,action:'back'})
   }
-  const choose=id=>{move(0);explore(id)}
+  const choose=id=>{
+    if(tab!==0 || !results.some(item=>item.id===id)){
+      returnTo.current=null
+      reset();byStatus('');view(0,false,false)
+    }
+    select({id,action:'linked'});show(true)
+  }
   const list=[data.machines,data.docs,[data.shows,data.references,data.groups,data.sources][topic],[]][tab]
   const field=tab<2?'category':['region','kind','group','origin'][topic]
   const filters=uniq(list.map(i=>i[field]))
   const filtered=list.filter(i=>(!filter||filter===i[field]) && applies(i,q))
-  const m=filtered.find(i=>i.id===selected)||filtered[0]
+  const m=filtered.find(i=>i.id===selection.id)||filtered[0]
   const grid=tab===0
   const [status,byStatus]=useState('')
   const results=grid?filtered.filter(i=>!status||i.status===status):filtered
@@ -203,7 +214,35 @@ function Reader({data,logout,leaving}) {
   }
   const current=grid && (results.includes(m)?m:results[0])
   const left=useRef()
-  useEffect(()=>{if(left.current)left.current.scrollTop=0},[q,filter,status])
+  useLayoutEffect(()=>{if(left.current)left.current.scrollTop=0},[q,filter,status])
+  // Measure the new layout before paint. Opening a record can replace the entire gallery.
+  useLayoutEffect(()=>{
+    if(!selection.action)return
+    const scrollToY=top=>window.scrollTo({top,behavior:'instant'})
+    const list=left.current
+    const row=list?.querySelector('[aria-pressed=true]')
+    if(selection.action==='back'){
+      if(returnTo.current!==null)scrollToY(returnTo.current)
+      else if(row)scrollToY(window.scrollY+row.getBoundingClientRect().top-22)
+      return
+    }
+    const panel=body.current
+    if(!panel)return
+    const standalone=panel.querySelector('.ol-back').getClientRects().length>0
+    const y=panel.getBoundingClientRect().top
+    // Keep a visible desktop heading in place. For deeper reading, align it with the sticky list.
+    if(standalone || selection.action==='linked' || y<0 || y>window.innerHeight*.55){
+      scrollToY(window.scrollY+y-(standalone?0:22))
+    }
+    if(standalone)panel.querySelector('.ol-back').focus({preventScroll:true})
+    // A related record can be outside the independently scrolling list.
+    if(!standalone && row && selection.action==='linked'){
+      const item=row.getBoundingClientRect(),bounds=list.getBoundingClientRect()
+      if(item.top<bounds.top || item.bottom>bounds.bottom){
+        list.scrollTop+=item.top-bounds.top-(bounds.height-item.height)/2
+      }
+    }
+  },[selection])
   return <div className={'ol-reader'+(grid && detail?' ol-detail':'')+(grid && detail && photos?' ol-from-photos':'')}>
     <header>{home}<button onClick={logout} disabled={leaving}><LogOut size={16}/> {leaving?'Closing…':'Sign out'}</button></header>
     <div className="ol-top">
@@ -233,9 +272,9 @@ function Reader({data,logout,leaving}) {
           {i.photo && <img loading="lazy" decoding="async" src={asset(i.photo.thumb)} alt=""/>}
           <span>{i.name}<small>{i.category} · {i.status}</small></span><ChevronRight size={17}/></button>)}</div>
       </aside>}
-      <div className="ol-body">
+      <div className="ol-body" ref={body}>
         <button className="ol-link ol-back" onClick={back}><ArrowLeft size={16}/> {photos?'Back to photos':'Equipment'}</button>
-        <Study key={current.id} viewAssets={()=>move(3)} machine={current} data={data} choose={id=>{byStatus('');choose(id)}}/>
+        <Study key={current.id} viewAssets={()=>move(3)} machine={current} data={data} choose={choose}/>
       </div>
     </div> : <div className="ol-catalog">
       <div className="ol-kicker" role="status">{results.length} {results.length===1?'result':'results'}</div>

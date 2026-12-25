@@ -43,7 +43,7 @@
 .ol-list button,.ol-find summary,.ol-resources a{display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;width:100%;padding:16px 0;border-bottom:1px solid var(--hair);line-height:1.35}
 .ol-list button{padding-inline:14px}
 .ol-list button:hover{background:var(--soft)}
-.ol-list button[aria-pressed=true],.ol-list button[aria-pressed=true] small{color:var(--paper);background:var(--olive)}
+.ol .ol-list button[aria-pressed=true],.ol-list button[aria-pressed=true] small{color:var(--paper);background:var(--olive)}
 .ol-body,.ol-study-grid>*{min-width:0}
 .ol-back{display:none}
 .ol-study h2{margin:9px 0 24px}
