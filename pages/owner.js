@@ -166,13 +166,14 @@ function libraryTab(assets){
     case '#dashboard':return 5
     case '#waitlist':return 4
     case '#assets':return assets?3:0
+    case '#oklahoma':
     case '#digital':
     case '#migraine':return 1
     default:return 0
   }
 }
 const fileSearch=()=>({
-  '#digital':'digital care','#migraine':'migraine'
+  '#oklahoma':'oklahoma launch checklist','#digital':'digital care','#migraine':'migraine'
 })[window.location.hash]||''
 function Reader({data,logout,leaving,lock}) {
   const [tab,change]=useState(()=>libraryTab(data.assets))

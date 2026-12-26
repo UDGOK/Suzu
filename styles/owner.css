@@ -216,3 +216,7 @@ body:has(.ol-wait dialog[open]){overflow:hidden}
 @media(max-width:365px){
   .ol-reader nav button{font-size:.84rem}
 }
+@media print{
+  .ol-wait,.ol-wait dialog,.ol-wait dialog::backdrop{display:none!important}
+  .ol-reader:has(.ol-wait)::after{content:"Waitlist contact information is hidden in print."}
+}

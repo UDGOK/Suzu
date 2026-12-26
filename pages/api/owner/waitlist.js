@@ -19,6 +19,12 @@ export default async function handle(req,res) {
       if (!validRemoval(req.body)) return end(400)
       return end(await remove(req.body) ? 204 : 409)
     }
+    if (req.method==='POST'&&req.body?.action==='export'&&req.body?.confirm===true) {
+      const rows = await entriesFor(await sortedIDs())
+      res.setHeader('Content-Type','text/csv; charset=utf-8')
+      res.setHeader('Content-Disposition','attachment; filename="SUZU-waitlist.csv"')
+      return res.status(200).send('\uFEFF"Email","Joined (UTC)","Opening email consent","Scope"\r\n'+csv(rows))
+    }
     if (req.method==='POST') {
       const email = normalizeEmail(req.body?.email)
       if (!email) return end(400)
@@ -27,14 +33,8 @@ export default async function handle(req,res) {
     }
     const {page='1',limit='25',format='json'} = req.query
     if (!positive(page) || !positive(limit) || Number(limit)>100 ||
-        !['json','csv'].includes(format)) return end(400)
+        format!=='json') return end(400)
     const ids = await sortedIDs()
-    if (format==='csv') {
-      const rows = await entriesFor(ids)
-      res.setHeader('Content-Type','text/csv; charset=utf-8')
-      res.setHeader('Content-Disposition','attachment; filename="SUZU-waitlist.csv"')
-      return res.status(200).send('\uFEFF"Email","Joined (UTC)","Opening email consent"\r\n'+csv(rows))
-    }
     const size = Number(limit)
     const current = Math.min(Number(page), Math.ceil(ids.length/size) || 1)
     const entries = await entriesFor(ids.slice((current-1)*size,current*size))

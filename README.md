@@ -64,9 +64,9 @@ To change a video preview, update the shot map in `scripts/clips.mjs` and run `n
 
 ## Summer 2027 opening
 
-Share `/waitlist/` directly in campaigns. Public calls to action open the same email form in a dialog. The short homepage invitation can be dismissed without entering an address. A signup is an opt-in for opening and booking announcements. It does not create a patient account, store a service preference, reserve an appointment or send an email.
+Share `/waitlist/` directly in campaigns. Public calls to action open the same email form in a dialog. The short homepage invitation can be dismissed without entering an address. The form shows the exact scope of the opening email invitation. Each new signup stores that text. Older records remain limited to opening and booking announcements. Link to `/waitlist/#privacy` and `/waitlist/#stop` for the notice and opt-out form. It does not create a patient account, store a service preference, reserve an appointment or send an email.
 
-Open `/owner/#waitlist` to search, export or remove signups. Contact records stay in private Blob storage under `waitlist/opening/`, apart from the owner file catalog. Preserve the private `waitlist/config/identity` object when migrating the store so duplicate detection keeps working. Keep exports private, honor removal requests and export a fresh list before any campaign. No mailing provider is connected to the form.
+Open `/owner/#waitlist` to search, export or remove signups. Contact records stay in private Blob storage under `waitlist/opening/`, apart from the owner file catalog. Preserve the private `waitlist/config/identity` object when migrating the store so duplicate detection keeps working. Exports require a confirmed authenticated same-origin POST. They omit stopped addresses and include each signup’s scope. A repeated public signup never undoes a stop. Deleting a record also deletes the local stop, so preserve required suppression records separately. Keep exports private, reconcile all opt-outs with the sending provider immediately before each send and dispose of stale copies. No mailing provider is connected to the form.
 
 The public service menu is maintained in `data/menu.mjs`. Reconcile any clinical changes with the care guides and FAQ. Test the API with `node scripts/waittest.mjs` using its isolated in-memory store.
 

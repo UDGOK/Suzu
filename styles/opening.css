@@ -194,3 +194,9 @@ html:has(.arrival-pop[open]){overflow:hidden}
  .arrival-nudge img{height:48px;width:48px}
 }
 @media(min-width:781px) and (max-width:1030px) and (max-height:700px){.arrival-nudge{display:none}}
+.arrival-privacy{margin:12px 0 0;border-top:1px solid #ddd4c3}
+.arrival-privacy summary,.arrival-privacy button{cursor:pointer;color:var(--copper);font-size:.9rem;line-height:1.5;padding:12px 0}
+.arrival-privacy button{text-decoration:underline;text-underline-offset:4px}
+.arrival-privacy p{font-size:.88rem;line-height:1.5;margin:3px 0 10px}
+.arrival-copy .arrival-stopped{margin-top:20px;background:#e8ecd9;padding:16px;border-radius:10px}
+.arrival-copy .arrival-privacy+.arrival-line{margin-top:2px}

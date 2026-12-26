@@ -323,3 +323,7 @@ body:has(.cd-sheet[open]){overflow:hidden}
  @keyframes cd-in{from{opacity:.25;transform:translateY(5px)}}
  @keyframes cd-drawer{from{opacity:.1;transform:translateX(var(--slide,40px))}}
 }
+.cd .cd-clinical{border:1px solid var(--line);border-radius:14px;padding:12px 15px;margin:17px 0 0}
+.cd .cd-clinical legend{font-weight:bold;font-size:14px;padding:0 6px}
+.cd .cd-clinical small{margin-bottom:9px}
+.cd .cd-clinical label{padding-block:5px}

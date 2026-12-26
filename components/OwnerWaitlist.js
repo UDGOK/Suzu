@@ -22,6 +22,7 @@ export default function OwnerWaitlist({lock}){
   const pending=useRef(null)
   const dialog=useRef(null)
   const heading=useRef(null)
+  const download=useRef(null)
 
   async function request(action,operation){
     pending.current?.abort()
@@ -63,8 +64,9 @@ export default function OwnerWaitlist({lock}){
   },[])
 
   function exportList(){
+    download.current.close()
     request('Preparing CSV…',async signal=>{
-      const response=await fetch(endpoint+'?format=csv',{signal,cache:'no-store'})
+      const response=await fetch(endpoint,{signal,cache:'no-store',method:'POST',headers:json,body:JSON.stringify({action:'export',confirm:true})})
       if(!response.ok||!response.headers.get('content-type')?.includes('text/csv'))throw response
       const blob=await response.blob()
       if(signal.aborted)return
@@ -77,11 +79,11 @@ export default function OwnerWaitlist({lock}){
     })
   }
   function remove(){
-    const {id,createdAt}=selected
+    const {id,createdAt,pausedAt}=selected
     dialog.current.close()
     request('Removing signup…',async signal=>{
       const response=await fetch(endpoint,{
-        signal,cache:'no-store',method:'DELETE',headers:json,body:JSON.stringify({id,createdAt})
+        signal,cache:'no-store',method:'DELETE',headers:json,body:JSON.stringify({id,createdAt,pausedAt})
       })
       if(response.status!==204)throw response
       if(signal.aborted)return
@@ -101,11 +103,11 @@ export default function OwnerWaitlist({lock}){
     <div className="ol-wait-head">
       <div><span className="ol-kicker">Tulsa · Summer 2027</span>
         <h2 id="ol-wait-title" ref={heading} tabIndex={-1}>Opening waitlist</h2>
-        {total!==null&&<p><strong>{total.toLocaleString('en-US')} {total===1?'signup':'signups'}</strong> for email updates about the opening.</p>}
+        {total!==null&&<p><strong>{total.toLocaleString('en-US')} {total===1?'record':'records'}</strong> including opt-outs.</p>}
       </div>
       <div className="ol-wait-actions">
         <button type="button" className="ol-link" disabled={!!busy} onClick={()=>{setTerm('');load()}}><RefreshCw size={16}/>Refresh</button>
-        <button type="button" className="cta" disabled={!!busy||!total} onClick={exportList}><Download size={17}/>Export all as CSV</button>
+        <button type="button" className="cta" disabled={!!busy||!total} onClick={()=>download.current.showModal()}><Download size={17}/>Export active emails</button>
       </div>
     </div>
     <form className="ol-wait-lookup" role="search" aria-label="Find a signup" autoComplete="off" onSubmit={e=>{e.preventDefault();load(1,term.trim())}}>
@@ -119,12 +121,12 @@ export default function OwnerWaitlist({lock}){
     {list&&<>
       {list.entries.length?<>
         <div className="ol-wait-section">
-          <span className="ol-kicker">{search?'Exact match':'Newest first'}</span>
+          <span className="ol-kicker">{search?'Exact match':'Recently updated'}</span>
           {buttons}
         </div>
         <ul aria-label="Opening email signups">
           {list.entries.map(entry=><li key={entry.id}>
-            <div><span>{entry.email}</span><time dateTime={entry.createdAt}>{date.format(new Date(entry.createdAt))}</time></div>
+            <div><span>{entry.email}<small>{entry.pausedAt?'Stopped · '+date.format(new Date(entry.pausedAt)):entry.notice?'Opening, booking, services and prices':'Opening and booking only'}</small></span><time dateTime={entry.createdAt}>{date.format(new Date(entry.createdAt))}</time></div>
             <button type="button" className="ol-link" disabled={!!busy} aria-label={'Remove '+entry.email}
               onClick={()=>{select(entry);dialog.current.showModal()}}><Trash2 size={16}/>Remove</button>
           </li>)}
@@ -133,10 +135,18 @@ export default function OwnerWaitlist({lock}){
       </>:<p className="ol-empty">{search?'No signup found for that email.':'New signups will appear here.'}</p>}
       <small>Keep the list private. Use a fresh export for each update so removed addresses stay off future mailings.</small>
     </>}
+    <dialog ref={download} aria-labelledby="ol-wait-export">
+      <h3 id="ol-wait-export">Download active emails?</h3>
+      <p>This saves a private CSV to this device. It excludes opt-outs and includes each signup’s scope. Check any new stops before sending, honor the mailing provider’s suppression list and remove stale copies.</p>
+      <div className="ol-wait-actions">
+        <button type="button" className="cta outline" onClick={()=>download.current.close()}>Cancel</button>
+        <button type="button" className="cta" onClick={exportList}>Download CSV</button>
+      </div>
+    </dialog>
     <dialog ref={dialog} aria-labelledby="ol-wait-confirm" aria-describedby="ol-wait-email" onClose={()=>select(null)}>
       <h3 id="ol-wait-confirm">Remove this signup?</h3>
       <p id="ol-wait-email">{selected?.email}</p>
-      <p>The address will be deleted from the waitlist. This cannot be undone.</p>
+      <p>The address and its preference will be deleted. If it was stopped, removing that record will allow a fresh signup. This cannot be undone.</p>
       <div className="ol-wait-actions">
         <button type="button" className="cta outline" onClick={()=>dialog.current.close()}>Cancel</button>
         <button type="button" className="cta" onClick={remove}>Remove signup</button>

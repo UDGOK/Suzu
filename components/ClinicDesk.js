@@ -486,6 +486,9 @@ function Visit({id}){
     s.equipment&&items[t.service].equipment===s.equipment))
   const current=v.day===baseDay
   const imaging=s.group==='Imaging'
+  // Conservative rehearsal for the sample medical procedures. Production needs enforceable clinician permissions.
+  const procedure=['texture','firming'].includes(s.id)
+  const ready=v.consent&&(!imaging||v.photo)&&(!procedure||(v.assessed&&v.ordered&&v.staffed))
   return <>
     <Person id={v.patient}/>
     <div className="cd-box">
@@ -500,9 +503,16 @@ function Visit({id}){
       <p>Demo consent checks</p>
       <label className="cd-check"><input type="checkbox" checked={!!v.consent} onChange={e=>edit(v,{consent:e.target.checked})}/>Visit consent confirmed</label>
       <label className="cd-check"><input type="checkbox" checked={!!v.photo} onChange={e=>edit(v,{photo:e.target.checked})}/>Clinical photography {imaging?'authorized':'authorized (optional)'}</label>
+      {procedure&&<fieldset className="cd-clinical">
+        <legend>Medical procedure rehearsal</legend>
+        <small>Simulated checks only. Live orders and sign-off require authorized clinical users.</small>
+        <label className="cd-check"><input type="checkbox" checked={!!v.assessed} onChange={e=>edit(v,{assessed:e.target.checked})}/>History, exam and suitability documented</label>
+        <label className="cd-check"><input type="checkbox" checked={!!v.ordered} onChange={e=>edit(v,{ordered:e.target.checked})}/>Patient-specific order verified</label>
+        <label className="cd-check"><input type="checkbox" checked={!!v.staffed} onChange={e=>edit(v,{staffed:e.target.checked})}/>Credentials, training and supervision verified</label>
+      </fieldset>}
       {current&&v.status==='Booked'&&<button className="cd-primary" onClick={()=>edit(v,{status:'Arrived'})}>Check in <ArrowRight/></button>}
       {current&&v.status==='Arrived'&&<>
-        <button className="cd-primary" disabled={!v.consent||imaging&&!v.photo||clash} onClick={()=>edit(v,{status:'In care'})}>Start visit <ArrowRight/></button>
+        <button className="cd-primary" disabled={!ready||clash} onClick={()=>edit(v,{status:'In care'})}>Start visit <ArrowRight/></button>
         {clash&&<p role="status">A room, provider, patient or device is still in use.</p>}
         {imaging&&!v.photo&&<small>Photography requires separate consent. You can reschedule or cancel if declined.</small>}
       </>}
@@ -564,7 +574,7 @@ function Booking(){
     e.preventDefault()
     if(issue)return
     if(prior){
-      edit(prior,{...model,consent:false,photo:false,status:'Booked'})
+      edit(prior,{...model,consent:false,photo:false,assessed:false,ordered:false,staffed:false,status:'Booked'})
       open('visit',prior.id)
     }else book(model)
   }
