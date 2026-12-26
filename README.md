@@ -81,3 +81,11 @@ For a quick check, switch between the app and web portal, try check-in, simulate
 From the signed-in owner library, select Dashboard or use /owner/#dashboard. The separate dashboard.json fixture is read from the private owner store after session verification. Never commit the fixture, credentials, clinic prices or owner targets. Only the scheduling rules and interface live here. The sample workspace resets on exit and does not write records, contact vendors or patients, charge cards or call AI. Staff sign-in, clinical systems and financial integrations require separate production work. Never use the owner login for patient records.
 
 After a production build the local test server accepts SUZU_TEST_DASHBOARD and SUZU_TEST_CATALOG file paths for isolated fictional fixtures. Check guest denial, the six suites, booking conflicts, optional photography, result correction, simulated checkout, reset and sign-out. Keep the live opening waitlist separate.
+
+## Owner brand studio
+
+Open `/owner/#brand` or choose Brand studio after sign-in. The 3D project tab still uses `#assets`. The authenticated file route streams the studio catalog, protected fonts, preview art, downloads and ZIPs from the private `owner/brand/` prefix. Preserve its paths when migrating stores. Public pages use only their existing website artwork and fonts. Never check the studio package or its catalog into the public repo.
+
+The studio groups alternate formats by design. Each catalog item has a unique key, title, note and file list with relative path, size label, byte count and uppercase extension. Optional thumbnails are inline data URLs in the private JSON. The catalog also indexes kits by use. For future releases, keep file keys referenced by the studio stable, verify the generated ZIPs, upload the assets and publish the index last.
+
+For isolated UI checks, set SUZU_TEST_BRAND to a local fixture directory containing catalog.json and the asset folders when running the existing test server. Use synthetic owner records. Verify unauthorized requests, direct hash navigation, logo choices, font rendering, preview/download consistency, MP4 range playback and post-logout access. Treat embroidery files as shop tests pending a physical sample.

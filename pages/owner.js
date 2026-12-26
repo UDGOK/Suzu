@@ -5,6 +5,7 @@ import OwnerWaitlist from '../components/OwnerWaitlist'
 import {useEffect, useLayoutEffect, useRef, useState} from 'react'
 import {ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, Download, Eye, EyeOff, FileText, Image as Photo, LayoutGrid, List, LockKeyhole, LogOut, Play, Search, X, ZoomIn} from 'lucide-react'
 
+const BrandStudio = dynamic(()=>import('../components/BrandStudio'),{ssr:false,loading:()=> <div className="ol-empty" role="status">Opening the brand studio…</div>})
 const ClinicDesk = dynamic(()=>import('../components/ClinicDesk'),{ssr:false,loading:()=> <div className="ol-empty" role="status">Opening the clinic dashboard…</div>})
 const asset = (file,download=false) => '/api/owner/file/?file='+encodeURIComponent(file)+(download?'&download=1':'')
 const post = body => fetch('/api/owner/session/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'})
@@ -22,7 +23,7 @@ function Gate({submit,busy,error}) {
       <form onSubmit={submit}>
         <span className="ol-kicker"><LockKeyhole size={15}/> Private access</span>
         <h1>Owner library</h1>
-        <p>Sign in to preview the clinic dashboard, manage the waitlist and browse equipment studies, clinic plans and project files.</p>
+        <p>Sign in to preview the clinic dashboard, manage the waitlist and browse brand assets, equipment studies and clinic plans.</p>
         <label htmlFor="pass">Password</label>
         <div className="ol-password"><input type={show?'text':'password'} name="pass" id="pass" autoComplete="current-password" required maxLength={128} disabled={busy}/>
           <button type="button" aria-label={show?'Hide password':'Show password'} onClick={()=>reveal(!show)}>{show?<EyeOff size={19}/>:<Eye size={19}/>}</button>
@@ -163,6 +164,7 @@ const sections=['Equipment','Files','Research']
 const topics=['Trade shows','References','Equipment groups','Source links']
 function libraryTab(assets){
   switch(window.location.hash){
+    case '#brand':return 6
     case '#dashboard':return 5
     case '#waitlist':return 4
     case '#assets':return assets?3:0
@@ -200,7 +202,7 @@ function Reader({data,logout,leaving,lock}) {
   const view=(t,gallery=false,scrollToTop=true)=>{
     show(false);setPhotos(gallery);change(t)
     if(scrollToTop)top()
-    window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search+(t===5?'#dashboard':t===4?'#waitlist':t===3?'#assets':gallery?'#photos':''))
+    window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search+(t===6?'#brand':t===5?'#dashboard':t===4?'#waitlist':t===3?'#assets':gallery?'#photos':''))
   }
   const move=t=>{reset();view(t)}
   const explore=id=>{
@@ -261,14 +263,15 @@ function Reader({data,logout,leaving,lock}) {
       }
     }
   },[selection])
+  if(tab===6)return <BrandStudio exit={()=>move(0)} logout={logout} leaving={leaving} lock={lock}/>
   if(tab===5)return <ClinicDesk exit={()=>move(0)} logout={logout} leaving={leaving} lock={lock}/>
   return <div className={'ol-reader'+(grid && detail?' ol-detail':'')+(grid && detail && photos?' ol-from-photos':'')}>
     <header>{home}<button className="ol-desk-link" onClick={()=>move(5)}><LayoutGrid size={16}/> Dashboard</button><button onClick={logout} disabled={leaving}><LogOut size={16}/> {leaving?'Closing…':'Sign out'}</button></header>
     <div className="ol-top">
       <h1>Owner library</h1>
-      <nav aria-label="Library">{[...sections,data.assets&&'Assets','Waitlist'].map((name,i)=>name&&<button key={i} aria-pressed={tab===i} onClick={()=>{byStatus('');move(i)}}>{name}</button>)}</nav>
+      <nav aria-label="Library">{[...sections,data.assets&&'3D assets','Waitlist',null,'Brand studio'].map((name,i)=>name&&<button key={i} aria-pressed={tab===i} onClick={()=>{byStatus('');move(i)}}>{name}</button>)}</nav>
     </div>
-    {tab===4 ? <OwnerWaitlist lock={lock}/> : tab===3 ? <OwnerAssets data={data} choose={choose} asset={asset} Document={Document}/> : <>
+    {tab===4 ? <OwnerWaitlist lock={lock}/> : tab===3 ? <><button className="ol-brand-entry" onClick={()=>move(6)}>Looking for logos or social artwork? <strong>Open Brand studio</strong> <ArrowUpRight size={17}/></button><OwnerAssets data={data} choose={choose} asset={asset} Document={Document}/></> : <>
     {tab===2 && <div className="ol-topics">{topics.map((label,i)=><button key={label} aria-pressed={topic===i} onClick={()=>{reset();setTopic(i)}}>{label}</button>)}</div>}
     <div className="ol-tools">
       <div><Search size={18}/><input type="search" value={q} placeholder={grid?'Find a machine or procedure':tab===1?'Search project files':'Search '+topics[topic].toLowerCase()} aria-label="Search library" onChange={e=>{search(e.target.value);show(false)}}/>

@@ -26,8 +26,13 @@ globalThis.fetch = async (input,init={})=>{
   const headers = new Headers(init.headers)
   assert.equal(headers.get('authorization'),'Bearer '+process.env.BLOB_READ_WRITE_TOKEN)
   if (url.hostname===memory) {
-    assert.equal(url.searchParams.get('cache'),'0')
+    if (!url.pathname.startsWith('/owner/brand/') || url.pathname.endsWith('.json')) assert.equal(url.searchParams.get('cache'),'0')
     const data = store.get(url.pathname.slice(1))
+    if (data && headers.get('range') && Buffer.isBuffer(data.body)) {
+      const [a,b]=headers.get('range').slice(6).split('-')
+      const total=data.body.length, start=a?Number(a):Math.max(0,total-Number(b)), last=a&&b?Math.min(total-1,Number(b)):total-1
+      return new Response(data.body.subarray(start,last+1),{status:206,headers:{etag:data.etag,'content-length':String(last-start+1),'content-range':'bytes '+start+'-'+last+'/'+total}})
+    }
     return data ? new Response(data.body,{headers:{etag:data.etag}}) : fail(404)
   }
   assert.equal(url.hostname,'test.invalid')
@@ -154,6 +159,17 @@ if (process.argv[2]) {
   if (process.env.SUZU_TEST_DASHBOARD) {
     const body=await readFile(process.env.SUZU_TEST_DASHBOARD,'utf8')
     store.set('owner/dashboard.json',{body,pathname:'owner/dashboard.json',etag:hex(8)})
+  }
+  if (process.env.SUZU_TEST_BRAND) {
+    const {readdir}=await import('node:fs/promises')
+    const dir=process.env.SUZU_TEST_BRAND
+    for(const sub of await readdir(dir,{withFileTypes:true})) {
+      const paths=sub.isDirectory()?(await readdir(dir+'/'+sub.name)).map(f=>sub.name+'/'+f):[sub.name]
+      for(const f of paths){
+        const body=await readFile(dir+'/'+f)
+        store.set('owner/brand/'+f,{body,pathname:'owner/brand/'+f,etag:hex(8)})
+      }
+    }
   }
   const port=Number(process.argv[2])
   const {default:next}=await import('next')
