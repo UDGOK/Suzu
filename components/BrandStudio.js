@@ -1,4 +1,5 @@
-import {useEffect,useRef,useState} from 'react'
+import {useEffect,useMemo,useRef,useState} from 'react'
+import {campaignGroups} from '../lib/brand-campaigns.mjs'
 import {ArrowLeft,ArrowUpRight,Check,ChevronLeft,ChevronRight,Copy,Download,Expand,LogOut,Play,RotateCcw,Search,X} from 'lucide-react'
 
 const names={studio:'Guides & studies',logos:'Logos',social:'Social',youtube:'YouTube',motion:'Motion',templates:'Editable',production:'Print',embroidery:'Embroidery',signage:'Signage',fonts:'Fonts',web:'Web & icons'}
@@ -6,7 +7,7 @@ const collections={logos:'Logos & web',social:'Social & YouTube',motion:'Motion'
 const marks={lockup:'Full signature',wordmark:'Wordmark',symbol:'Dotted U'}
 const colors={bronze:['Bronze','#4a3f35'],light:['Chalk','#f5f2ec'],olive:['Olive','#47543e'],black:['Black','#000000'],white:['White','#ffffff']}
 const palette=[['Bronze','#4A3F35','57 61 70 50'],['Clay','#975132','29 73 87 22'],['Chalk','#F5F2EC','2 3 6 0'],['Copper','#C29676','23 42 57 1'],['Olive','#47543E','66 48 75 39'],['Stone','#70655B','52 52 59 23']]
-const chapters={logo:'Logo studio',media:'Social & film',type:'Type & color',shop:'Print & stitch',library:'All assets'}
+const chapters={logo:'Logo studio',media:'Social & film',type:'Type & color',shop:'Print & stitch',library:'Campaigns & assets'}
 const byKey=(c,k)=>c.items.find(i=>i.key===k)
 const groupOf=i=>i.key.split('/')[0]
 const size=n=>n>=1e6?(n/1e6).toFixed(1)+' MB':Math.max(1,Math.round(n/1000))+' KB'
@@ -192,14 +193,36 @@ function Production({catalog,show}){
     })}</div>
   </section>
 }
+function CampaignCollections({groups,selected,choose,clear}){
+  return <div className="bs-collections">
+    <div className="bs-campaign-heading">
+      <div><div className="bs-kicker">Browse by campaign</div><h3>Creative <i>collections.</i></h3><p>Choose a collection to see its films, artwork and available downloads.</p></div>
+      {selected&&<button type="button" className="bs-inline" onClick={clear}>View all assets <X size={15} aria-hidden="true"/></button>}
+    </div>
+    <div className="bs-campaign-grid" role="group" aria-label="Campaign collections">
+      {groups.map(group=>{
+        const cover=group.items.find(i=>i.thumb)||group.items[0]
+        const files=group.items.reduce((n,i)=>n+i.files.length,0)
+        return <button type="button" key={group.id} className="bs-campaign-card" aria-pressed={selected===group.id} aria-label={group.label+' · '+group.items.length+' designs'} onClick={()=>choose(group.id)}>
+          <span className="bs-campaign-cover" aria-hidden="true"><Preview item={cover}/></span>
+          <span className="bs-campaign-info"><b>{group.label}</b><span className="bs-campaign-desc">{group.description}</span><small>{group.items.length} {group.items.length===1?'design':'designs'} · {files} {files===1?'file':'files'}</small></span>
+          {selected===group.id?<Check className="bs-campaign-arrow" size={16} aria-hidden="true"/>:<ChevronRight className="bs-campaign-arrow" size={16} aria-hidden="true"/>}
+        </button>
+      })}
+    </div>
+  </div>
+}
 function Studio({catalog,exit,logout,leaving}){
   const [filter,choose]=useState('all'),[query,search]=useState(''),[fmt,format]=useState(''),[selected,show]=useState(null)
-  const [limit,more]=useState(12),[active,highlight]=useState('logo')
+  const [limit,more]=useState(12),[active,highlight]=useState('logo'),[campaign,setCampaign]=useState('')
   const all=catalog.items
+  const groups=useMemo(()=>campaignGroups(all),[all])
+  const currentCampaign=groups.find(g=>g.id===campaign)
+  const scoped=currentCampaign?currentCampaign.items:all
   const queryParts=query.toLowerCase().trim().split(/\s+/)
   const matches=it=>it.files.some(f=>(!fmt||fmt===f.ext)&&queryParts.every(q=>[it.title,it.note,names[groupOf(it)],f.path,f.size].join(' ').toLowerCase().includes(q)))
-  const results=all.filter(it=>matches(it)&&(filter==='all'||groupOf(it)===filter))
-  const formats=[...new Set(all.flatMap(i=>i.files.map(f=>f.ext)))].sort()
+  const results=scoped.filter(it=>matches(it)&&(filter==='all'||groupOf(it)===filter))
+  const formats=[...new Set(scoped.flatMap(i=>i.files.map(f=>f.ext)))].sort()
   const kit=catalog.kits.complete
   const [fontError,setError]=useState(false)
   useEffect(()=>{
@@ -217,7 +240,12 @@ function Studio({catalog,exit,logout,leaving}){
     return ()=>window.removeEventListener('scroll',update)
   },[])
   function jump(to){document.getElementById('bs-'+to)?.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}
-  function reset(){search('');choose('all');format('');more(12)}
+  function reset(){setCampaign('');search('');choose('all');format('');more(12)}
+  function openCampaign(id){
+    search('');choose('all');format('');more(12);setCampaign(id)
+    // Bring the selected collection into view on mobile without changing the owner hash.
+    requestAnimationFrame(()=>document.getElementById('bs-asset-results')?.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}))
+  }
   const film=byKey(catalog,'motion/suzu-logo-reveal')
   return <>
     <div className="bs-wrap bs-head"><button onClick={exit}><ArrowLeft size={17}/> Owner library</button>
@@ -230,6 +258,7 @@ function Studio({catalog,exit,logout,leaving}){
         <p>Choose a logo for a uniform, preview a channel banner or download the full SUZU collection.</p>
         <Save className="bs-primary" file={kit}>Download full kit</Save>
         <small>{kit.count} files · {size(kit.bytes)} · ZIP</small>
+        <button className="bs-inline bs-browse-campaigns" onClick={()=>jump('library')}>Browse campaign collections <ChevronRight size={16} aria-hidden="true"/></button>
       </div>
       <button className="bs-cover" onClick={()=>show(film)} aria-label="Play SUZU logo reveal">
         <img src={call('studio/stationery-concept.jpg')} alt="SUZU stationery concept with a clay dot on textured paper" fetchPriority="high"/>
@@ -253,13 +282,18 @@ function Studio({catalog,exit,logout,leaving}){
       <section className="bs-section" id="bs-library">
         <div className="bs-title"><div><div className="bs-kicker">05   /   The collection</div><h2>All <i>assets.</i></h2></div>
           <span>{all.length} designs · {kit.count} files</span></div>
+        <CampaignCollections groups={groups} selected={campaign} choose={openCampaign} clear={reset}/>
+        <div id="bs-asset-results" className="bs-collection-selection">
+          <div><div className="bs-kicker">{currentCampaign?'Selected collection':'Browse the library'}</div><h3>{currentCampaign?currentCampaign.label:'All assets'}</h3></div>
+          {currentCampaign&&<button type="button" className="bs-inline" onClick={reset}>Clear collection <X size={15} aria-hidden="true"/></button>}
+        </div>
         <div className="bs-filters">
-          <label><Search size={18}/><input type="search" value={query} aria-label="Search brand assets" placeholder="Search logos, embroidery, Shorts…" onChange={e=>{search(e.target.value);more(12)}}/></label>
+          <label><Search size={18}/><input type="search" value={query} aria-label="Search brand assets" placeholder={currentCampaign?'Search this collection…':'Search logos, films, campaigns…'} onChange={e=>{search(e.target.value);more(12)}}/></label>
           <select value={fmt} aria-label="File format" onChange={e=>{format(e.target.value);more(12)}}><option value="">All formats</option>{formats.map(f=><option key={f}>{f}</option>)}</select>
           <button className="bs-inline" onClick={reset}><RotateCcw size={15}/> Reset</button>
         </div>
-        <div className="bs-categories" role="group" aria-label="Asset categories">{Object.entries({all:'All',...names}).map(([k,v])=>
-          <button key={k} aria-pressed={filter===k} onClick={()=>{choose(k);more(12)}}>{v} <span>{all.filter(i=>(k==='all'||groupOf(i)===k)&&matches(i)).length}</span></button>)}</div>
+        <div className="bs-categories" role="group" aria-label="Asset categories">{Object.entries({all:'All',...names}).filter(([k])=>k==='all'||scoped.some(i=>groupOf(i)===k)).map(([k,v])=>
+          <button key={k} aria-pressed={filter===k} onClick={()=>{choose(k);more(12)}}>{v} <span>{scoped.filter(i=>(k==='all'||groupOf(i)===k)&&matches(i)).length}</span></button>)}</div>
         <p className="bs-results" role="status">{results.length?results.length+' matching '+(results.length===1?'design':'designs'):'No matches. Try a different format or reset your search.'}</p>
         <div className="bs-grid">
           {results.slice(0,limit).map(item=>{

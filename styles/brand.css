@@ -235,3 +235,38 @@ body:has(.bs-dialog[open]){overflow:hidden}
  .bs-jump{display:block;min-width:0;max-width:60%;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:4px;font:400 14px DM,sans-serif;padding:9px 7px}
  .bs-rail a{font-size:13px;gap:3px}
 }
+
+/* Editorial campaign index in the authenticated Brand Studio. */
+.bs-browse-campaigns{margin-top:16px;display:flex!important}
+.bs-collections{margin:0 0 38px}
+.bs-campaign-heading,.bs-collection-selection{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.bs-campaign-heading h3{margin:7px 0 8px;font-size:clamp(2rem,3.2vw,3.1rem)}
+.bs-campaign-heading h3 i{color:var(--clay)}
+.bs-campaign-heading p{margin:0 0 18px}
+.bs-campaign-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bs-campaign-card{position:relative;display:grid;grid-template-columns:72px minmax(0,1fr) 16px;gap:13px;align-items:center;text-align:left;min-height:116px;padding:10px 12px 10px 10px;border:1px solid var(--line);border-radius:6px;background:#fffdf8;color:var(--ink)}
+.bs-campaign-card:hover{border-color:var(--clay);background:#f2ebdf}
+.bs-campaign-card[aria-pressed=true]{background:var(--sage);border-color:var(--sage);color:#fffaf3}
+.bs-campaign-cover{position:relative;display:grid;place-items:center;width:72px;height:94px;border-radius:4px;overflow:hidden;background:#e9dfd0;container-type:inline-size}
+.bs-campaign-cover img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.bs-campaign-cover img.bs-fit,.bs-campaign-cover img.bs-icon{object-fit:contain;padding:10px}
+.bs-campaign-cover .bs-spec{font-size:20cqw;color:var(--shadow)}
+.bs-campaign-info{min-width:0;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.bs-campaign-info b{font:500 clamp(.92rem,1.25vw,1.12rem)/1.2 DM,sans-serif}
+.bs-campaign-desc{font:400 .79rem/1.35 DM,sans-serif;opacity:.84}
+.bs-campaign-info small{font:400 .74rem/1.3 DM,sans-serif;opacity:.83;white-space:normal}
+.bs-campaign-arrow{opacity:.82}
+.bs-collection-selection{padding:17px 0 15px;border-top:1px solid var(--line);scroll-margin-top:90px}
+.bs-collection-selection h3{margin:5px 0 0;font-size:clamp(1.85rem,3vw,2.8rem)}
+@media(max-width:900px){
+ .bs-campaign-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ .bs-campaign-grid{gap:8px}
+ .bs-campaign-card{grid-template-columns:46px minmax(0,1fr);gap:8px;padding:8px;min-height:85px}
+ .bs-campaign-cover{width:46px;height:65px}
+ .bs-campaign-info b{font-size:.85rem}
+ .bs-campaign-desc,.bs-campaign-arrow{display:none}
+ .bs-campaign-info small{font-size:.68rem}
+ .bs-collection-selection{scroll-margin-top:75px}
+}
