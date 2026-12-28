@@ -428,3 +428,6 @@ html:has(.reading[data-motion=quiet]){scroll-behavior:auto}
  .rd-sheet table{margin:11pt 0}
  .rd-sheet .rd-emergency{font-size:9pt}
 }
+
+.rd-index #insurance-and-suzu {scroll-margin-top:calc(var(--head) + 24px)}
+@media(max-width:780px){.rd-index #insurance-and-suzu {scroll-margin-top:calc(var(--head) + var(--band) + 20px)}}

@@ -1,6 +1,7 @@
 import {stops} from './visit.js'
 import {rooms} from './rooms.js'
 import {services} from './services.js'
+import {insuranceFAQ} from './insurance-faq.mjs'
 
 const still=(id,focal,alt)=>({photo:'/suzu/visit/'+id+'.webp',focal,alt})
 const art={
@@ -46,6 +47,7 @@ const chapters={
   care:services.map((entry,i)=>describe(entry,'care',i))
 }
 export const questions=[
+  [insuranceFAQ.question, insuranceFAQ.answer, 'assessment', null, insuranceFAQ.anchor, insuranceFAQ.source],
   ['Is Suzu open for appointments?', 'We plan to open in Tulsa in summer 2027. Join the email waitlist for the opening date, prices and booking news. Joining does not reserve an appointment.', 'reception'],
   ['Where is Suzu Health located?', 'We’re planning the clinic in Tulsa, Oklahoma. We’ll share the street address and directions once the location is confirmed.', 'garden'],
   ['Will I need to download the app?', 'We’re planning both a mobile app and a web portal. You’ll be able to book a visit, check in and see your plan from a browser. Staff can help at reception. Joining the waitlist does not create a patient account.', 'journal'],
@@ -84,8 +86,8 @@ export function directoryProps(area){
   }
   const [title,lead,image]=data[area]
   const faq=area==='questions'
-  const list=faq?questions.map(([name,answer,id,service])=>({
-    name,answer,cover:art[id],related:service?summaries('care').find(c=>c.slug===service):null
+  const list=faq?questions.map(([name,answer,id,service,anchor,source])=>({
+    name,answer,anchor:anchor||null,source:source||null,cover:art[id],related:service?summaries('care').find(c=>c.slug===service):null
   })):summaries(area)
   return {props:{area,title,lead,list,cover:art[image]}}
 }

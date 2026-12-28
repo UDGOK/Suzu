@@ -15,9 +15,10 @@ export default function Directory({area,title,lead,list,cover}){
       </div>
       <div className="rd-index">
         <span className="rd-caption">{faq?'Before you visit':room?'Choose a room':'What brings you in?'}</span>
-        {list.map(({name,url,answer,related},i)=>faq?
-          <details className="rd-row" key={name} open={i===0}><summary>{name}<Plus/></summary><p>{answer}
+        {list.map(({name,url,answer,related,anchor,source},i)=>faq?
+          <details className="rd-row" key={name} id={anchor||undefined} open={i===0}><summary>{name}<Plus/></summary><p>{answer}
             {related&&<> <Link className="rd-answer-link" href={related.url}>Explore {related.name.toLowerCase()}</Link></>}
+            {source&&<> <a className="rd-answer-link" href={source}>Learn about insurance-covered preventive services.</a></>}
           </p></details>:
           <Link className="rd-row" key={name} href={url} prefetch={false}>
             <span>{number(i+1)}</span><span><Display text={name}/></span><ArrowUpRight/>

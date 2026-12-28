@@ -69,3 +69,8 @@
   .suzu-home .su-gallery span {font-size:1.65rem}
   .suzu-home .su-gallery button {width:44px;height:44px}
 }
+
+.suzu-home .su-positioning {font-size:clamp(1.05rem,1.5vw,1.3rem);line-height:1.6;max-width:36rem;color:var(--ink)}
+.suzu-home .su-positioning span {display:block;color:var(--rust);font-style:italic}
+.suzu-home .su-positioning + .su-read {margin:12px 0 26px}
+.suzu-home #questions details p a {color:var(--rust);text-decoration:underline;text-underline-offset:.2em}

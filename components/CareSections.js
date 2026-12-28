@@ -1,6 +1,7 @@
 import {motionPreference} from './MotionPreference'
 import Link from 'next/link'
 import {stops} from '../data/visit'
+import {carePositioning,insuranceFAQ} from '../data/insurance-faq.mjs'
 import {useEffect, useRef, useState} from 'react'
 import {Box, ChevronLeft, ChevronRight, Plus, ArrowUpRight} from 'lucide-react'
 
@@ -19,6 +20,7 @@ const care = [
   ['Follow-up', 'Compare your latest measurements or photos with earlier ones. Discuss what needs attention now and decide together when to check in again.', 2, 'follow-up']
 ]
 const questions = [
+  [insuranceFAQ.question, insuranceFAQ.answer, insuranceFAQ.url],
   ['Is Suzu open for appointments?', 'We plan to open in Tulsa in summer 2027. Join the email waitlist for the opening date, prices and booking news. Joining does not reserve an appointment.'],
   ['Will there be an app?', 'Yes. We’re planning a mobile app and web portal for booking, digital check-in, results and follow-up. The preview uses fictional data. Patient accounts will be separate from the email waitlist.'],
   ['Will I need a membership?', 'We plan to offer individual visits without a required membership. The final service menu will be available before booking opens.'],
@@ -36,8 +38,10 @@ function Care(){
   const [image, setImage] = useState(care[0][2])
   return <section className="su-panel" id="care" aria-labelledby="care-title">
     <div data-entrance="">
-      <p className="su-eyebrow">The care</p>
-      <h2 id="care-title">What brings<br/>you <em>in?</em></h2>
+      <p className="su-eyebrow">The care we’re planning</p>
+      <h2 id="care-title">Your health.<br/><em>Your skin.</em></h2>
+      <p className="su-positioning">{carePositioning} <span>One connected experience.</span></p>
+      <Link className="su-read" href={insuranceFAQ.url}>Why SUZU if I have insurance? <ArrowUpRight/></Link>
       <div className="su-list">
         {care.map(([name, text, photo, slug], i) => <div className="su-option" key={name}>
           <h3><button aria-expanded={active===i} aria-controls={'care-detail-'+i}
@@ -131,9 +135,9 @@ export default function CareSections(){
         <h2 id="questions-title">Common <br/><em>questions.</em></h2>
       </div>
       <div className="su-list" data-entrance="">
-        {questions.map(([question,answer],i)=><details key={question} open={i===0}>
+        {questions.map(([question,answer,href],i)=><details key={question} open={i===0}>
           <summary>{question}<Plus aria-hidden="true"/></summary>
-          <p>{answer}</p>
+          <p>{answer}{href&&<> <Link href={href}>Read more.</Link></>}</p>
         </details>)}
         <Link className="su-read" href="/questions/">All questions <ArrowUpRight/></Link>
       </div>

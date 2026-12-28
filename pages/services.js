@@ -3,6 +3,7 @@ import {ArrowUpRight,ArrowRight} from 'lucide-react'
 import {ReadingFrame,Cover,Picture,Display,number} from '../components/ReadingFrame'
 import {JoinLink} from '../components/Opening'
 import {menu,serviceCover} from '../data/menu.mjs'
+import {insuranceFAQ} from '../data/insurance-faq.mjs'
 
 export function getStaticProps(){
   return {props:{area:'services',offerings:menu}}
@@ -18,6 +19,7 @@ export default function Services({offerings}){
         <h2>Where to <i>begin.</i></h2>
         <p>Choose an area to explore. We’ll confirm available treatments and prices before booking opens. You can plan an individual visit without a membership.</p>
         <Link className="rd-path digital-link" href="/digital/">Preview the app &amp; portal <ArrowUpRight/></Link>
+        <Link className="rd-path" href={insuranceFAQ.url}>Why SUZU if I have insurance? <ArrowUpRight/></Link>
       </div>
       <nav aria-label="Jump to a service">{offerings.map(({name,id},i)=>
         <a href={'#'+id} key={id}><span>{number(i+1)}</span>{name}<ArrowUpRight/></a>)}</nav>
