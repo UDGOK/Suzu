@@ -1,5 +1,5 @@
 import {useState,useRef,useEffect} from 'react'
-import Link from 'next/link'
+import Plans from './Plans'
 import {ArrowUpRight,Search,RotateCcw} from 'lucide-react'
 import s from './HealthYear.module.css'
 
@@ -17,13 +17,6 @@ const visits=[
  ['First visit','Set a starting point','Choose what you want to track. Discuss your goals, decide about photography and agree on a plan with your clinician.','consult'],
  ['Six months','Review together','Bring earlier records, compare any repeat measurements and ask what deserves a closer look.','journal'],
  ['One year','Look back, plan ahead','Review the year together. Choose what is worth repeating and when you would like to return.','assessment']
-]
-const options=[
- ['Single visit',null,'Choose one visit. Pay for the services you select without an annual commitment.'],
- ['Digital',99,'A personal record library and a timeline for tracking changes. Clinic visits would be separate.'],
- ['Essential',495,'Digital access, an annual health screening and optional skin mapping.'],
- ['Complete',995,'Essential plus expanded assessments, selected lab work and a follow-up review.'],
- ['Signature',1995,'Multiple visits, enhanced skin care and a dedicated contact to help coordinate your year.']
 ]
 // Cross sections of a stylized figure. Project the surface points about the vertical axis.
 const core=[[5,0,1,2],[8,0,9,10],[15,0,12,13],[26,0,11,12],[34,0,6,8],[39,0,7,8],[44,0,26,13],[50,0,30,15],[65,0,26,18],[84,0,20,14],[98,0,23,16],[111,0,27,17],[119,0,24,14],[127,0,5,6]]
@@ -75,8 +68,8 @@ function Vault(){
  <p role="status">{shared?'Sample summary · read only for '+expiry:'Private · no access granted'}</p></details>
 }
 export default function HealthYear(){
- const [index,choose]=useState(0),[query,search]=useState(''),[visit,go]=useState(1),[plan,pick]=useState(0)
- const area=areas[index],step=visits[visit],option=options[plan]
+ const [index,choose]=useState(0),[query,search]=useState(''),[visit,go]=useState(1)
+ const area=areas[index],step=visits[visit]
  const matches=areas.filter(row=>row.slice(0,5).join(' ').toLowerCase().includes(query.trim().toLowerCase()))
  function select(i){choose(i);search('')}
  return <section id="year" className={s.wrap} aria-labelledby="year-title">
@@ -119,14 +112,7 @@ export default function HealthYear(){
     <details><summary>Where can I see my first reading?</summary><p>Choose First visit above. Select Six months or One year to see both entries together.</p></details>
     <details><summary>What could I ask at my next visit?</summary><p>“What could explain changes in my {area[5].toLowerCase()} record? Would it help to repeat anything, and when?”</p></details>
    </details>
-   <div className={s.plans}>
-    <div className={s.label}>Optional membership　 /　 Proposed annual pricing</div>
-    <h3>One visit or a year of care?</h3>
-    <p>We plan to offer individual visits without a membership. These options and prices are under review. No plans are for sale yet.</p>
-    <div className={s.tabs}>{options.map(([name],i)=><button key={name} aria-pressed={plan===i} onClick={()=>pick(i)}>{name}</button>)}</div>
-    <div className={s.choice} aria-live="polite"><strong>{option[1]?'$'+option[1].toLocaleString('en-US')+' / year':'Per visit'}</strong><p>{option[2]}</p></div>
-    <Link className={s.action} href="/waitlist/">Join the opening waitlist <ArrowUpRight size={17}/></Link>
-   </div>
+   <Plans/>
   </div>
  </section>
 }

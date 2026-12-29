@@ -10,6 +10,7 @@ const pages=Object.values(catalog)
 const routes=new Map(allPages.map(page=>[page.url,page]))
 for(const area of ['visit','care','questions'])routes.set('/'+area+'/',directoryProps(area).props)
 routes.set('/',{cover:{photo:'/suzu/motion/garden.webp'}})
+routes.set('/plan/',{cover:{photo:'/suzu/visit/consult.webp'}})
 routes.set('/digital/',{cover:{photo:'/suzu/motion/garden.webp'}})
 routes.set('/tour/',{cover:{photo:tourPoster}})
 routes.set('/services/',{cover:serviceCover,list:menu})
@@ -47,7 +48,7 @@ const robots=['User-agent: *','Disallow: /api/owner/','Allow: /','','Sitemap: '+
 const line=entry=>'- ['+entry.label+']('+entry.url+'): '+entry.description
 const llms=['# Suzu Health','','> '+profile,'',
   'The opening is planned for summer 2027. The public email waitlist is open for updates. Appointments are unavailable. The app and portal preview uses fictional data. Patient accounts, live results and AI-assisted summaries are planned for opening. The street address, exact date and pricing have not been announced. Images and the 3D tour are concept studies.',
-  '','## Clinic information','',...['/','/waitlist/','/digital/','/questions/','/tour/'].map(path=>line(catalog[path])),
+  '','## Clinic information','',...['/','/waitlist/','/plan/','/digital/','/questions/','/tour/'].map(path=>line(catalog[path])),
   '','## Planned care','',line(catalog['/services/']),...pages.filter(p=>p.path.startsWith('/care/')).map(line),
   '','## Rooms and patient experience','',...pages.filter(p=>p.path.startsWith('/visit/')).map(line),''].join('\n')
 for(const [file,content] of Object.entries({'robots.txt':robots,'sitemap.xml':sitemap,'llms.txt':llms})){

@@ -53,6 +53,7 @@ function Care(){
           </div>
         </div>)}
       </div>
+      <div><Link href="/plan/" prefetch={false} className="su-read">Build my visit <ArrowUpRight/></Link></div>
       <Link href="/services/" className="su-read">See all services <ArrowUpRight/></Link>
       <div><Link href="/digital/#year" prefetch={false} className="su-read">Explore your body &amp; a year with SUZU <ArrowUpRight/></Link></div>
     </div>

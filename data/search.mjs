@@ -12,6 +12,7 @@ export const sources={
   diary:'https://migrainetrust.org/live-with-migraine/self-management/keeping-a-migraine-diary/'
 }
 const pages=[
+  ['/plan/','Plan a visit','Plan Your SUZU Visit | Health & Skin Care in Tulsa','Choose your goals and build a private list of questions for a future visit. Compare proposed memberships and explore a fictional care plan.'],
   ['/','Suzu Health','Suzu Health | Skin, Preventive & Migraine Care in Tulsa',
     'Suzu Health opens in Tulsa in summer 2027. Explore skin health, preventive care and adult migraine visits. Join the waitlist for booking news.'],
   ['/digital/','App & portal','Patient App & Web Portal Preview | Suzu Health Tulsa',
@@ -55,6 +56,7 @@ const pages=[
 ]
 // Short lines for the limited space in a messaging app. No tracking parameters.
 const previews={
+  '/plan/':['Plan your visit','Choose what matters to you and explore a sample year of care in Tulsa.'],
   '/':['A quiet arrival','Opening summer 2027 in Tulsa. Explore the clinic and join the waitlist.'],
   '/digital/':['App & portal preview','Try a sample digital visit. Planned for summer 2027 in Tulsa.'],
   '/services/':['Our services','Explore six areas of care planned for summer 2027 in Tulsa.'],

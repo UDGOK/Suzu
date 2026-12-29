@@ -106,6 +106,7 @@ export default function Digital(){
     <section className="dc-guide" aria-labelledby="digital-title">
       <div><span className="dc-label">The digital visit</span>
         <h2 id="digital-title">From check-in<br/>to <i>follow-up.</i></h2>
+        <Link className="dc-explore" href="/plan/">Build your visit <ArrowUpRight size={19}/></Link>
         <Link className="dc-explore" href="/services/">Explore our services <ArrowUpRight size={19}/></Link>
       </div>
       <div>{stages.map(([title,copy],i)=><article key={title}><span>0{i+1}</span><div><h3>{title}</h3><p>{copy}</p></div></article>)}</div>
