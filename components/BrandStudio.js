@@ -1,3 +1,4 @@
+import PdfLinks from './PdfLinks'
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {campaignGroups} from '../lib/brand-campaigns.mjs'
 import {ArrowLeft,ArrowUpRight,Check,ChevronLeft,ChevronRight,Copy,Download,Expand,LogOut,Play,RotateCcw,Search,X} from 'lucide-react'
@@ -67,9 +68,9 @@ function Lightbox({item,close,items,set,format}){
         <div className="bs-notes">
           <div className="bs-kicker">{names[group]}</div>
           <h3 id="bs-asset-title">{item.title}</h3><p>{item.note}</p>
-          {pdf&&<a className="bs-inline" href={call(pdf.path)} target="_blank" rel="noreferrer">Open PDF <ArrowUpRight size={15}/></a>}
+          {pdf&&<PdfLinks key={pdf.path} src={call(pdf.path)} save={call(pdf.path,true)} name={fileName(pdf)}/>}
           {group==='embroidery'&&!pdf&&<a className="bs-inline" href={call('embroidery/sew-out-proof.pdf')} target="_blank" rel="noreferrer">Read shop instructions <ArrowUpRight size={15}/></a>}
-          <div className="bs-dlrows">{item.files.map(f=><Save key={f.path} file={f} className={format===f.ext?'bs-chosen':''} aria-label={'Download '+fileName(f)}>
+          <div className="bs-dlrows">{item.files.filter(f=>f!==pdf).map(f=><Save key={f.path} file={f} className={format===f.ext?'bs-chosen':''} aria-label={'Download '+fileName(f)}>
             <b>{f.ext}</b><span>{f.size} · {size(f.bytes)}</span>
           </Save>)}</div>
         </div>

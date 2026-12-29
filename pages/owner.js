@@ -1,3 +1,4 @@
+import PdfLinks from '../components/PdfLinks'
 import Head from 'next/head'
 import dynamic from 'next/dynamic'
 import OwnerAssets from '../components/OwnerAssets'
@@ -47,7 +48,8 @@ function External({links}) {
 function Document({doc,links=[]}) {
   if(!doc) return null
   const view=['pdf','md'].includes(doc.ext)
-  const read=page=>asset(doc.file)+(page?'#page='+page:'')
+  const file=doc.readingCopy||doc.file
+  const read=page=>asset(file)+(page?'#page='+page:'')
   const pages=links.filter(l=>l.page)
   const open=pages.length===1?pages[0].page:null
   return <div className="ol-doc">
@@ -55,11 +57,13 @@ function Document({doc,links=[]}) {
       <FileText size={21}/>
       <div><a className="ol-title" href={view?read(open):asset(doc.file,true)} target={view?'_blank':undefined} rel="noreferrer">
         {doc.name} {view && <ArrowUpRight size={15}/>}</a>
-        <small>{doc.ext.toUpperCase()} · {size(doc.bytes)}{doc.pages?' · '+doc.pages+' pages':''}{open?' · Opens on p. '+open:''}</small>
+        <small>{doc.ext.toUpperCase()} · {size(doc.readingBytes||doc.bytes)}{doc.pages?' · '+doc.pages+' pages':''}{open?' · Opens on p. '+open:''}</small>
         {!links.length && <p>{doc.description}</p>}
       </div>
-      <a className="ol-download" aria-label={'Download '+doc.name} title="Download file" href={asset(doc.file,true)}><Download size={18}/></a>
+      {doc.ext!=='pdf'&&<a className="ol-download" aria-label={'Download '+doc.name} title="Download file" href={asset(doc.file,true)}><Download size={18}/></a>}
     </div>
+    {doc.ext==='pdf'&&<PdfLinks key={file} src={asset(file)} save={asset(file,true)} name={'SUZU-'+file.split('/').pop()}/>}
+    {doc.readingCopy&&<small>SUZU reading copy · <a className="ol-link" href={asset(doc.file,true)} download={'SUZU-'+doc.file.split('/').pop()}>Download original for printing at scale</a></small>}
     {pages.length>1 && <div className="ol-pages">{pages.map(l=><a key={l.page} href={read(l.page)} target="_blank" rel="noreferrer">
       <span>p. {l.page}</span>{l.label||'Read page'} <ArrowUpRight size={14}/></a>)}</div>}
   </div>

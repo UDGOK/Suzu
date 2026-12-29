@@ -1,5 +1,5 @@
 import {sources} from '../data/search.mjs'
-import {Printer} from 'lucide-react'
+import PdfLinks from './PdfLinks'
 
 export function EmergencyNote({id}){
   return <aside id={id} className="rd-emergency" aria-label="When to get emergency care">
@@ -40,8 +40,8 @@ export function HeadacheDiary(){
       <span className="rd-caption">Four weeks &nbsp; / &nbsp; Two pages</span>
       <h2 id="diary-title">Headache <i>diary.</i></h2>
       <p>Take a minute each day, even on days you feel well. Note what you were able to do, what you missed and what helped.</p>
-      <p>Print both sheets or save them as a PDF. Keep the diary with you and share it with your clinician if you choose. No health information is collected here.</p>
-      <button type="button" className="rd-start" onClick={()=>window.print()}><Printer aria-hidden/>Print blank diary</button>
+      <p>Download both sheets in a single PDF. Keep the diary with you and share it with your clinician if you choose. No health information is collected here.</p>
+      <PdfLinks src="/suzu/guides/SUZU-Headache-Diary.pdf" name="SUZU-Headache-Diary.pdf" print/>
       <a className="rd-answer-link" rel="noreferrer" href={sources.diary}>Diary tips from The Migraine Trust</a>
     </div>
     <Sheet offset={0}/>
