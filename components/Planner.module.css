@@ -23,10 +23,13 @@
 .goals button[aria-pressed=true]{color:#76411f;font-weight:bold;border-color:#975132}
 .page button:disabled{opacity:.55;cursor:default}
 .pills,.tools{gap:8px;flex-wrap:wrap;margin:20px 0}
-.pills button,.cta,.tools button{min-height:44px;padding:9px 17px;border-radius:50px;border:1px solid #aa9e8c;font-size:15px;gap:9px}
+.pills button,.cta,.tools button,.tools a{min-height:44px;padding:9px 17px;border-radius:50px;border:1px solid #aa9e8c;font-size:15px;gap:9px}
 .pills button[aria-pressed=true],.page .cta,.plans .cta{background:var(--pine);color:#fffaf0;border:1px solid var(--pine)}
 .cta{width:fit-content;margin-top:22px}
 .tools .cta{margin:0}
+.tools a{display:inline-flex;align-items:center}
+.tools a:hover{border-color:#3b3028}
+.tools svg{height:18px}
 .pills button:hover,.tools button:hover{border-color:#3b3028}
 .page .cta:hover,.plans .cta:hover{background:#79492e}
 .links{justify-content:center;padding-block:23px}
@@ -86,5 +89,12 @@
  :global(body):has(.page) :global(main)>*:not(.page){display:none!important}
  .page .builder{display:block;background:white}
  .form{padding:0}
+ .form h2{font-size:34px;margin:8pt 0}
+ .form h3{font-size:18pt;margin:10pt 0 4pt}
+ .form p,.question label{font-size:11pt;line-height:1.4}
+ .question label{padding:6pt 0}
+ .question{margin-top:10pt}
+ .form .eyebrow{font-size:10pt}
+ .form input{margin:0}
  .question{break-inside:avoid}
 }

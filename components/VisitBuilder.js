@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import {useState,useRef} from 'react'
-import {Plus,Check,ArrowRight,Printer,RotateCcw} from 'lucide-react'
+import GuideActions from './GuideActions'
+import {Plus,Check,ArrowRight} from 'lucide-react'
 import s from './Planner.module.css'
 
 const goals=[
@@ -33,6 +34,8 @@ export default function VisitBuilder(){
  const [ready,show]=useState(false),[done,tick]=useState([])
  const panel=useRef(null)
  const options=paths[path][2],focus=options[topic]
+ const items=ids.map(i=>({name:goals[i][2],question:goals[i][3],action:goals[i][4],checked:done.includes(i)}))
+ if(focus)items.push({name:focus[0],question:focus[1]})
  const image=goals[ids.at(-1)]?.[1]||'garden'
  function move(next){
   show(next)
@@ -74,7 +77,7 @@ export default function VisitBuilder(){
     <Link href={'/care/'+route+'/'} target="_blank" rel="noopener">Visit guide ↗</Link></div>
    })}
    {focus&&<div className={s.question}><h3>{focus[0]}</h3><p>{focus[1]}</p></div>}
-   <div className={s.tools}><button className={s.cta} onClick={()=>window.print()}><Printer/> Print or save PDF</button><button onClick={()=>move(false)}>Edit choices</button><button onClick={reset}><RotateCcw/>Reset</button></div>
+   <GuideActions track={paths[path][0]} items={items} edit={()=>move(false)} reset={reset}/>
    <small>Save before leaving this page. The waitlist is separate and won’t receive your selections.</small>
   </>}
   </div>
