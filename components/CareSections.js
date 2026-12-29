@@ -54,6 +54,7 @@ function Care(){
         </div>)}
       </div>
       <Link href="/services/" className="su-read">See all services <ArrowUpRight/></Link>
+      <div><Link href="/digital/#year" prefetch={false} className="su-read">Explore your body &amp; a year with SUZU <ArrowUpRight/></Link></div>
     </div>
     <div className="su-art" data-entrance=""><RoomPhoto key={image} index={image}/></div>
   </section>

@@ -1,3 +1,4 @@
+import HealthYear from '../components/HealthYear'
 import {useState} from 'react'
 import Link from 'next/link'
 import {ArrowRight,ArrowUpRight,CalendarDays,Check,FileText,Layers,MessageCircle,Monitor,RotateCcw,Smartphone} from 'lucide-react'
@@ -95,11 +96,13 @@ export default function Digital(){
           <h1>Your care,<br/><i>connected.</i></h1>
           <p>Check in before you arrive. See results as they’re released. Come back to your clinician’s plan whenever you need it.</p>
           <a href="#preview" className="dc-try">Try the interactive preview <ArrowRight size={19}/></a>
+          <a href="#year" className="dc-try">Explore a year of care <ArrowRight size={19}/></a>
           <small>Our app and web portal are planned for opening. Patient accounts aren’t available yet.</small>
         </div>
         <Demo/>
       </div>
     </div>
+    <HealthYear/>
     <section className="dc-guide" aria-labelledby="digital-title">
       <div><span className="dc-label">The digital visit</span>
         <h2 id="digital-title">From check-in<br/>to <i>follow-up.</i></h2>

@@ -19,6 +19,7 @@ export default function Services({offerings}){
         <h2>Where to <i>begin.</i></h2>
         <p>Choose an area to explore. We’ll confirm available treatments and prices before booking opens. You can plan an individual visit without a membership.</p>
         <Link className="rd-path digital-link" href="/digital/">Preview the app &amp; portal <ArrowUpRight/></Link>
+        <Link className="rd-path digital-link" href="/digital/#year">Explore assessments &amp; membership ideas <ArrowUpRight/></Link>
         <Link className="rd-path" href={insuranceFAQ.url}>Why SUZU if I have insurance? <ArrowUpRight/></Link>
       </div>
       <nav aria-label="Jump to a service">{offerings.map(({name,id},i)=>
