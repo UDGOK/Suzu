@@ -8,6 +8,7 @@ import {JoinLink} from './Opening'
 import {MotionToggle} from './MotionPreference'
 import {mountVisit} from './visitMotion'
 
+const homePhoto = src => src.replace(/^(\/suzu\/interiors\/Suzu_(?:Arrival|Conservatory|Corridor|Treatment))\.jpg$/, '$1.webp')
 const Logo = () => <img width="162" height="76" alt="Suzu Longevity and Wellness" src="/suzu/suzu-lockup-light.svg"/>
 const Wave = () => <span aria-hidden className="vu"><b/><b/><b/><b/><b/></span>
 const Play = () => <svg aria-hidden viewBox="0 0 24 24"><path d="M6.5 4 20 12 6.5 20Z" fill="currentColor"/></svg>
@@ -51,7 +52,7 @@ function Opening(){
   return <div id="hero" onTouchStart={e=>{touch.current=e.touches.length===1?e.touches[0]:null}} onTouchEnd={swipe}
     onKeyDown={e=>{if(!e.altKey && ['ArrowLeft','ArrowRight'].includes(e.key))advance(e.key==='ArrowLeft'?-1:1)}}>
     <div className="garden-scene" data-photo={id}>
-      <img key={id} fetchPriority="high" src={id==='Conservatory'?'/suzu/motion/garden.webp':interior(id)} alt={alt}/>
+      <img key={id} fetchPriority="high" src={id==='Conservatory'?'/suzu/motion/garden.webp':homePhoto(interior(id))} alt={alt}/>
       <RoomFilm room="garden"/>
     </div>
     <div className="garden-copy">
@@ -108,7 +109,7 @@ export default function Conservatory(){
         <Opening/>
         <div className="visit-images">
           {stops.map(s=><div key={s.key} className="still" data-room={s.key} style={{'--focal':s.focal+'%'}} hidden>
-            <img decoding="async" fetchPriority="low" src={s.photo} alt={s.alt}/>
+            <img decoding="async" fetchPriority="low" src={homePhoto(s.photo)} alt={s.alt}/>
             {s.key==='garden'&&<RoomFilm room="garden"/>}
             {s.key==='scan'&&<>
               <RoomFilm room="scan"/>

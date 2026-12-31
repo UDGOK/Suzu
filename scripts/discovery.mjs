@@ -6,6 +6,13 @@ import {menu,invitation,serviceCover} from '../data/menu.mjs'
 import {absolute,catalog,profile,tourPoster,tourFilm,filmDate} from '../data/search.mjs'
 import {allPages,directoryProps} from '../data/chapters.js'
 
+// Keep the original photos for other pages and generate the homepage set at build time.
+for(const room of ['Arrival','Conservatory','Corridor','Treatment']){
+  const path='public/suzu/interiors/Suzu_'+room
+  const image=await sharp(path+'.jpg').webp({quality:86}).toFile(path+'.webp')
+  console.log(room+' homepage WebP: '+image.width+'x'+image.height+', '+image.size+' bytes')
+}
+
 const pages=Object.values(catalog)
 const routes=new Map(allPages.map(page=>[page.url,page]))
 for(const area of ['visit','care','questions'])routes.set('/'+area+'/',directoryProps(area).props)

@@ -30,7 +30,7 @@ const questions = [
 
 function RoomPhoto({index}){
   const [file,, alt] = rooms[index]
-  return <img loading="lazy" decoding="async" src={file.startsWith('/')?file:'/suzu/interiors/Suzu_'+file+'.jpg'} alt={alt}/>
+  return <img loading="lazy" decoding="async" src={file.startsWith('/')?file:'/suzu/interiors/Suzu_'+file+'.webp'} alt={alt}/>
 }
 
 function Care(){
