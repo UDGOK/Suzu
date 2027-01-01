@@ -20,7 +20,11 @@ export default function PdfLinks({src,save=src,name,print=false}){
  async function share(){
   if(file){
    try{await navigator.share({files:[file]});say('')}
-   catch(e){if(e.name!=='AbortError')say('Open the PDF and use the share button in the viewer.')}
+   catch(e){
+    say(e.name==='AbortError'
+     ? 'Sharing canceled. Tap Prepare to share to try again.'
+     : 'Open the PDF and use the share button in the viewer.')
+   }
    finally{setFile(null)}
    return
   }
