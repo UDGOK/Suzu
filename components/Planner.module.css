@@ -73,6 +73,9 @@
 @media(max-width:580px){
  .nav img{width:87px}
  .nav nav,.links{font-size:14px}
+ .nav nav a,.links a{display:flex;align-items:center;min-height:44px}
+ .nav{padding-block:13px}
+ .links{padding-block:6px;row-gap:4px}
  .nav nav a:nth-child(2){display:none}
  .photo{min-height:300px;padding-block:32px}
  .photo h1{font-size:54px;margin-block:12px}
